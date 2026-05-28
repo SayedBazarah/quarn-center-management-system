@@ -1,11 +1,10 @@
 import type { Namespace } from 'i18next';
+import type { LangCode } from './locales-config';
 
 import { useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSettingsContext } from 'src/components/settings';
-
-import type { LangCode } from './locales-config';
 
 import { defaultLng, getCurrentLang } from './locales-config';
 

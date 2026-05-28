@@ -1,4 +1,5 @@
 import type { IconButtonProps } from '@mui/material/IconButton';
+import type { LangCode } from 'src/locales';
 
 import { m } from 'framer-motion';
 import { useCallback } from 'react';
@@ -7,8 +8,6 @@ import { usePopover } from 'minimal-shared/hooks';
 import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import IconButton from '@mui/material/IconButton';
-
-import type { LangCode } from 'src/locales';
 
 import { allLangs, useTranslate } from 'src/locales';
 
