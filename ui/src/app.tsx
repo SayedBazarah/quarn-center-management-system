@@ -7,8 +7,8 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 import { usePathname } from 'src/routes/hooks';
 
-import { I18nProvider } from 'src/locales';
 import { themeConfig, ThemeProvider } from 'src/theme';
+import { I18nProvider, useLocaleDirectionSync } from 'src/locales';
 
 import { Snackbar } from 'src/components/snackbar';
 import { ProgressBar } from 'src/components/progress-bar';
@@ -34,6 +34,7 @@ export default function App({ children }: AppProps) {
             modeStorageKey={themeConfig.modeStorageKey}
             defaultMode={themeConfig.defaultMode}
           >
+            <LocaleSync />
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <MotionLazy>
                 <ProgressBar />
@@ -47,6 +48,16 @@ export default function App({ children }: AppProps) {
       </AuthProvider>
     </I18nProvider>
   );
+}
+
+// ----------------------------------------------------------------------
+
+// Reconciles settings.direction + document.dir with the i18n-resolved language
+// on every render. Without it, a stale `app-settings` blob in localStorage (from
+// before the rtl default existed) can flip the page back to ltr after mount.
+function LocaleSync() {
+  useLocaleDirectionSync();
+  return null;
 }
 
 // ----------------------------------------------------------------------
