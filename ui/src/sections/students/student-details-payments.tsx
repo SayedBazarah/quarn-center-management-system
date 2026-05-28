@@ -2,8 +2,8 @@ import type { IStudentItem } from 'src/types/student';
 import type { IPaymentItem } from 'src/types/payment';
 
 import dayjs from 'dayjs';
-import { Trans } from 'react-i18next';
 import { useState } from 'react';
+import { Trans } from 'react-i18next';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';

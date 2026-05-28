@@ -1,8 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { IStudentItem, IStudentTableFilters } from 'src/types/student';
 
-import { varAlpha } from 'minimal-shared/utils';
 import { Trans } from 'react-i18next';
+import { varAlpha } from 'minimal-shared/utils';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 

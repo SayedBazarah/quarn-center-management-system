@@ -1,8 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { ICourseItem, ICourseTableFilters } from 'src/types/course';
 
-import { varAlpha } from 'minimal-shared/utils';
 import { Trans } from 'react-i18next';
+import { varAlpha } from 'minimal-shared/utils';
 import { useState, useEffect, useCallback } from 'react';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 
