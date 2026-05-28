@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { CONFIG } from 'src/global-config';
 
 import { Label } from 'src/components/label';
@@ -86,6 +87,7 @@ export const navData: NavSectionProps['data'] = [
  */
 export function useNavData(): NavSectionProps['data'] {
   const { has, hasAny, frontDeskOnly } = usePermissions();
+  const { t } = useTranslate('nav');
   const canApprove = hasAny('ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT');
   const canReadStudent = has('READ.STUDENT');
   const canReadUser = has('READ.USER');
@@ -94,20 +96,20 @@ export function useNavData(): NavSectionProps['data'] {
   const canReadPayment = has('READ.PAYMENT');
 
   return useMemo(() => {
-    const students = { title: 'Students', path: paths.dashboard.students, icon: ICONS.user };
-    const courses = { title: 'Courses', path: paths.dashboard.courses, icon: ICONS.course };
+    const students = { title: t('items.students'), path: paths.dashboard.students, icon: ICONS.user };
+    const courses = { title: t('items.courses'), path: paths.dashboard.courses, icon: ICONS.course };
 
     // Supervisors & Teachers see only the Students and Courses pages.
     if (frontDeskOnly) {
-      return [{ subheader: 'Management', items: [students, courses] }];
+      return [{ subheader: t('subheaders.management'), items: [students, courses] }];
     }
 
     return [
       {
-        subheader: 'Overview',
+        subheader: t('subheaders.overview'),
         items: [
           {
-            title: 'Analytics',
+            title: t('items.analytics'),
             path: paths.dashboard.analytics,
             icon: ICONS.analytics,
             info: <Label>v{CONFIG.appVersion}</Label>,
@@ -115,26 +117,27 @@ export function useNavData(): NavSectionProps['data'] {
         ],
       },
       {
-        subheader: 'Management',
+        subheader: t('subheaders.management'),
         items: [
           ...(canReadStudent ? [students] : []),
           ...(canApprove
-            ? [{ title: 'Approvals', path: paths.dashboard.approvals, icon: ICONS.order }]
+            ? [{ title: t('items.approvals'), path: paths.dashboard.approvals, icon: ICONS.order }]
             : []),
           ...(canReadUser
-            ? [{ title: 'Users', path: paths.dashboard.users, icon: ICONS.lock }]
+            ? [{ title: t('items.users'), path: paths.dashboard.users, icon: ICONS.lock }]
             : []),
           ...(canReadBranch
-            ? [{ title: 'Branches', path: paths.dashboard.branches, icon: ICONS.banking }]
+            ? [{ title: t('items.branches'), path: paths.dashboard.branches, icon: ICONS.banking }]
             : []),
           ...(canReadCourse ? [courses] : []),
           ...(canReadPayment
-            ? [{ title: 'Subscriptions', path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
+            ? [{ title: t('items.subscriptions'), path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
             : []),
         ],
       },
     ];
   }, [
+    t,
     frontDeskOnly,
     canApprove,
     canReadStudent,

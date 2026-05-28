@@ -1,0 +1,15 @@
+{
+  "subheaders": {
+    "overview": "نظرة عامة",
+    "management": "الإدارة"
+  },
+  "items": {
+    "analytics": "التحليلات",
+    "students": "الطلاب",
+    "users": "المستخدمون",
+    "branches": "الفروع",
+    "courses": "الدورات",
+    "approvals": "الموافقات",
+    "subscriptions": "الاشتراكات"
+  }
+}

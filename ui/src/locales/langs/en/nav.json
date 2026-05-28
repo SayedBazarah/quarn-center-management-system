@@ -1,0 +1,15 @@
+{
+  "subheaders": {
+    "overview": "Overview",
+    "management": "Management"
+  },
+  "items": {
+    "analytics": "Analytics",
+    "students": "Students",
+    "users": "Users",
+    "branches": "Branches",
+    "courses": "Courses",
+    "approvals": "Approvals",
+    "subscriptions": "Subscriptions"
+  }
+}

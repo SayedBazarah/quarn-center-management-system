@@ -1,0 +1,43 @@
+{
+  "app": {
+    "name": "Quran System",
+    "tagline": "Quran center management"
+  },
+  "actions": {
+    "new": "New",
+    "create": "Create",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "close": "Close",
+    "back": "Back",
+    "confirm": "Confirm",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "common": {
+    "loading": "Loading...",
+    "noData": "No data",
+    "yes": "Yes",
+    "no": "No",
+    "active": "Active",
+    "inactive": "Inactive",
+    "all": "All",
+    "status": "Status",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address"
+  },
+  "languageSwitch": {
+    "loading": "Loading...",
+    "success": "Language changed!",
+    "error": "Failed to change language."
+  }
+}

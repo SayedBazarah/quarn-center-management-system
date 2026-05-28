@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useBoolean } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,6 +12,8 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 import { useRouter } from 'src/routes/hooks';
 
+import { useTranslate } from 'src/locales';
+
 import { Iconify } from 'src/components/iconify';
 import { Form, Field } from 'src/components/hook-form';
 
@@ -22,17 +24,16 @@ import { signInWithPassword } from '../../context/jwt';
 
 // ----------------------------------------------------------------------
 
-export type SignInSchemaType = z.infer<typeof SignInSchema>;
-
-export const SignInSchema = z.object({
-  username: z.string().min(1, { message: 'Username is required!' }),
-  password: z.string().min(1, { message: 'Password is required!' }),
-});
+export type SignInSchemaType = {
+  username: string;
+  password: string;
+};
 
 // ----------------------------------------------------------------------
 
 export function JwtSignInView() {
   const router = useRouter();
+  const { t } = useTranslate('auth');
 
   const showPassword = useBoolean();
 
@@ -45,8 +46,17 @@ export function JwtSignInView() {
     password: 'ChangeMe123!',
   };
 
+  const schema = useMemo(
+    () =>
+      z.object({
+        username: z.string().min(1, { message: t('signIn.validation.usernameRequired') }),
+        password: z.string().min(1, { message: t('signIn.validation.passwordRequired') }),
+      }),
+    [t]
+  );
+
   const methods = useForm({
-    resolver: zodResolver(SignInSchema),
+    resolver: zodResolver(schema),
     defaultValues,
   });
 
@@ -70,13 +80,17 @@ export function JwtSignInView() {
 
   const renderForm = () => (
     <Box sx={{ gap: 3, display: 'flex', flexDirection: 'column' }}>
-      <Field.Text name="username" label="Username" slotProps={{ inputLabel: { shrink: true } }} />
+      <Field.Text
+        name="username"
+        label={t('signIn.username')}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
 
       <Box sx={{ gap: 1.5, display: 'flex', flexDirection: 'column' }}>
         <Field.Text
           name="password"
-          label="Password"
-          placeholder="Enter your password"
+          label={t('signIn.password')}
+          placeholder={t('signIn.passwordPlaceholder')}
           type={showPassword.value ? 'text' : 'password'}
           slotProps={{
             inputLabel: { shrink: true },
@@ -102,9 +116,9 @@ export function JwtSignInView() {
         type="submit"
         variant="contained"
         loading={isSubmitting}
-        loadingIndicator="Sign in..."
+        loadingIndicator={`${t('signIn.submit')}...`}
       >
-        Sign in
+        {t('signIn.submit')}
       </Button>
     </Box>
   );
@@ -112,15 +126,16 @@ export function JwtSignInView() {
   return (
     <>
       <FormHead
-        title="Sign in to your account"
-        description="Enter your credentials to access the Quran center dashboard."
+        title={t('signIn.title')}
+        description={t('signIn.description')}
         sx={{ textAlign: { xs: 'center', md: 'left' } }}
       />
 
       <Alert severity="info" sx={{ mb: 3 }}>
-        Use <strong>{defaultValues.username}</strong>
-        {' with password '}
-        <strong>{defaultValues.password}</strong>
+        {t('signIn.demoHint', {
+          username: defaultValues.username,
+          password: defaultValues.password,
+        })}
       </Alert>
 
       {!!errorMessage && (
@@ -135,3 +150,10 @@ export function JwtSignInView() {
     </>
   );
 }
+
+// ----------------------------------------------------------------------
+// Legacy export kept for type compatibility with anything that imported it.
+export const SignInSchema = z.object({
+  username: z.string().min(1),
+  password: z.string().min(1),
+});

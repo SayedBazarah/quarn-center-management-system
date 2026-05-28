@@ -7,6 +7,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 import { usePathname } from 'src/routes/hooks';
 
+import { I18nProvider } from 'src/locales';
 import { themeConfig, ThemeProvider } from 'src/theme';
 
 import { Snackbar } from 'src/components/snackbar';
@@ -26,23 +27,25 @@ export default function App({ children }: AppProps) {
   useScrollToTop();
 
   return (
-    <AuthProvider>
-      <SettingsProvider defaultSettings={defaultSettings}>
-        <ThemeProvider
-          modeStorageKey={themeConfig.modeStorageKey}
-          defaultMode={themeConfig.defaultMode}
-        >
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <MotionLazy>
-              <ProgressBar />
-              <Snackbar />
-              <SettingsDrawer defaultSettings={defaultSettings} />
-              {children}
-            </MotionLazy>
-          </LocalizationProvider>
-        </ThemeProvider>
-      </SettingsProvider>
-    </AuthProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <SettingsProvider defaultSettings={defaultSettings}>
+          <ThemeProvider
+            modeStorageKey={themeConfig.modeStorageKey}
+            defaultMode={themeConfig.defaultMode}
+          >
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <MotionLazy>
+                <ProgressBar />
+                <Snackbar />
+                <SettingsDrawer defaultSettings={defaultSettings} />
+                {children}
+              </MotionLazy>
+            </LocalizationProvider>
+          </ThemeProvider>
+        </SettingsProvider>
+      </AuthProvider>
+    </I18nProvider>
   );
 }
 
