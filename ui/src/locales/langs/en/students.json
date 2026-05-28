@@ -54,6 +54,14 @@
   "row": {
     "reReview": "Re-review"
   },
+  "statusLabels": {
+    "PENDING": "Pending",
+    "ACTIVE": "Active",
+    "LATE": "Late",
+    "GRADUATED": "Graduated",
+    "DROPOUT": "Dropout",
+    "REJECTED": "Rejected"
+  },
   "details": {
     "heading": "Student",
     "editButton": "Edit student",

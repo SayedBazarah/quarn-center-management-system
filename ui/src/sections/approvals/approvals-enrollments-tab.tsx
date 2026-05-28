@@ -3,6 +3,8 @@ import type { IEnrollmentItem } from 'src/types/enrollment';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 
+import { useTranslate } from 'src/locales';
+
 import { EmptyContent } from 'src/components/empty-content';
 import { LoadingScreen } from 'src/components/loading-screen';
 
@@ -18,18 +20,16 @@ type Props = {
 };
 
 export function ApprovalsEnrollmentsTab({ enrollments, loading, error, onChanged }: Props) {
+  const { t } = useTranslate('approvals');
+
   if (loading) return <LoadingScreen />;
 
   if (error || enrollments.length === 0) {
     return (
       <Card>
         <EmptyContent
-          title={error ?? 'No enrollments awaiting approval'}
-          description={
-            error
-              ? undefined
-              : 'New enrollments and admin/teacher changes made by a supervisor will appear here for review.'
-          }
+          title={error ?? t('enrollments.emptyTitle')}
+          description={error ? undefined : t('enrollments.emptySubtitle')}
           sx={{ py: 8 }}
         />
       </Card>

@@ -23,6 +23,39 @@
   },
   "rejectDialog": {
     "title": "Reject reason",
-    "reason": "Reason (optional)"
+    "reason": "Reason (optional)",
+    "rejectStudent": "Reject {{name}}",
+    "rejectStudentFallback": "Reject student",
+    "rejectEnrollment": "Reject enrollment",
+    "rejectCompletion": "Reject completion request",
+    "rejectChange": "Reject change"
+  },
+  "enrollments": {
+    "emptyTitle": "No enrollments awaiting approval",
+    "emptySubtitle": "New enrollments and admin/teacher changes made by a supervisor will appear here for review.",
+    "card": {
+      "newEnrollment": "New enrollment",
+      "completionRequest": "Completion request",
+      "changeRequested": "Change requested",
+      "admin": "Admin",
+      "teacher": "Teacher",
+      "completionExplain": "Mark this enrollment as <strong>completed</strong>. Rejecting leaves it active.",
+      "reassignmentRequested": "Reassignment requested.",
+      "requestedBy": "Requested by {{name}}",
+      "requested": "Requested",
+      "unassigned": "Unassigned",
+      "unknownCourse": "Unknown course",
+      "unknownStudent": "Unknown student"
+    },
+    "toast": {
+      "enrollmentApproved": "Enrollment approved",
+      "completionApproved": "Completion approved",
+      "changeApproved": "Change approved",
+      "approveFailed": "Failed to approve",
+      "enrollmentRejected": "Enrollment rejected",
+      "completionRejected": "Completion rejected",
+      "changeRejected": "Change rejected",
+      "rejectFailed": "Failed to reject"
+    }
   }
 }

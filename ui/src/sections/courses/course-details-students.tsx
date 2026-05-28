@@ -20,7 +20,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { EmptyContent } from 'src/components/empty-content';
 import { LoadingScreen } from 'src/components/loading-screen';
 
-import { getStatusColor, getStatusLabel } from '../students/utils';
+import { getStatusColor, useStudentStatus } from '../students/utils';
 
 // ----------------------------------------------------------------------
 
@@ -28,6 +28,7 @@ type Props = { course: ICourseItem };
 
 export function CourseDetailsStudents({ course }: Props) {
   const { students, loading } = useGetStudentsByCourse(course.id);
+  const { getLabel } = useStudentStatus();
 
   if (loading) {
     return <LoadingScreen />;
@@ -88,7 +89,7 @@ export function CourseDetailsStudents({ course }: Props) {
 
                 <TableCell>
                   <Label variant="soft" color={getStatusColor(student.status)}>
-                    {getStatusLabel(student.status)}
+                    {getLabel(student.status)}
                   </Label>
                 </TableCell>
               </TableRow>

@@ -157,7 +157,11 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
 
       <RejectReasonDialog
         open={!!rejectTarget}
-        title={rejectTarget ? `Reject ${rejectTarget.name}` : 'Reject student'}
+        title={
+          rejectTarget
+            ? t('rejectDialog.rejectStudent', { name: rejectTarget.name })
+            : t('rejectDialog.rejectStudentFallback')
+        }
         onClose={() => setRejectTarget(null)}
         onConfirm={handleReject}
       />

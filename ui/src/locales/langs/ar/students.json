@@ -54,6 +54,14 @@
   "row": {
     "reReview": "إعادة المراجعة"
   },
+  "statusLabels": {
+    "PENDING": "قيد المراجعة",
+    "ACTIVE": "نشط",
+    "LATE": "متأخر",
+    "GRADUATED": "متخرج",
+    "DROPOUT": "منسحب",
+    "REJECTED": "مرفوض"
+  },
   "details": {
     "heading": "الطالب",
     "editButton": "تعديل بيانات الطالب",

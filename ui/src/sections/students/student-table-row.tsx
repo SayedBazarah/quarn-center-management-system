@@ -27,7 +27,7 @@ import { CustomPopover } from 'src/components/custom-popover';
 
 import { usePermissions } from 'src/auth/hooks';
 
-import { getStatusColor, getStatusLabel } from './utils';
+import { getStatusColor, useStudentStatus } from './utils';
 
 // ----------------------------------------------------------------------
 
@@ -49,6 +49,8 @@ export function StudentTableRow({
   onReviewRow,
 }: Props) {
   const { t } = useTranslate(['students', 'common']);
+  const { getLabel } = useStudentStatus();
+  const statusLabel = getLabel(row.status);
 
   const menuActions = usePopover();
   const confirmDialog = useBoolean();
@@ -160,7 +162,7 @@ export function StudentTableRow({
 
         <TableCell>
           <Label variant="soft" color={getStatusColor(row.status)}>
-            {getStatusLabel(row.status)}
+            {statusLabel}
           </Label>
         </TableCell>
 

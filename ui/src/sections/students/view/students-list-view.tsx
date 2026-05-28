@@ -45,14 +45,15 @@ import {
 import { StudentTableRow } from '../student-table-row';
 import { StudentFormDialog } from '../student-form-dialog';
 import { StudentTableToolbar } from '../student-table-toolbar';
-import { getStatusColor, STUDENT_STATUS_OPTIONS } from '../utils';
+import { getStatusColor, useStudentStatus } from '../utils';
 
 // ----------------------------------------------------------------------
 
 export function StudentsListView() {
   const { t } = useTranslate(['students', 'common']);
+  const { options: statusOptions } = useStudentStatus();
 
-  const STATUS_OPTIONS = [{ value: 'all', label: t('common:tabs.all') }, ...STUDENT_STATUS_OPTIONS];
+  const STATUS_OPTIONS = [{ value: 'all', label: t('common:tabs.all') }, ...statusOptions];
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { id: 'name', label: t('list.columns.student') },

@@ -1,16 +1,13 @@
 import type { LabelColor } from 'src/components/label';
 import type { StudentStatus } from 'src/types/student';
 
+import { useMemo } from 'react';
+
+import { useTranslate } from 'src/locales';
+
 // ----------------------------------------------------------------------
 
-export const STUDENT_STATUS_OPTIONS: { value: StudentStatus; label: string }[] = [
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'ACTIVE', label: 'Active' },
-  { value: 'LATE', label: 'Late' },
-  { value: 'GRADUATED', label: 'Graduated' },
-  { value: 'DROPOUT', label: 'Dropout' },
-  { value: 'REJECTED', label: 'Rejected' },
-];
+const STATUS_VALUES: StudentStatus[] = ['PENDING', 'ACTIVE', 'LATE', 'GRADUATED', 'DROPOUT', 'REJECTED'];
 
 export const GENDER_OPTIONS = [
   { value: 'MALE', label: 'Male' },
@@ -36,6 +33,19 @@ export function getStatusColor(status: StudentStatus): LabelColor {
   }
 }
 
-export function getStatusLabel(status: StudentStatus): string {
-  return STUDENT_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
+/**
+ * Status label + options helper, translation-aware. Use inside React components
+ * via the hook so labels update when the user switches language.
+ */
+export function useStudentStatus() {
+  const { t } = useTranslate('students');
+
+  return useMemo(() => {
+    const getLabel = (status: StudentStatus): string =>
+      t(`statusLabels.${status}`, { defaultValue: status });
+
+    const options = STATUS_VALUES.map((value) => ({ value, label: getLabel(value) }));
+
+    return { getLabel, options };
+  }, [t]);
 }

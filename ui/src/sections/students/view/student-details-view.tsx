@@ -24,7 +24,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { usePermissions } from 'src/auth/hooks';
 
-import { getStatusColor, getStatusLabel } from '../utils';
+import { getStatusColor, useStudentStatus } from '../utils';
 import { StudentFormDialog } from '../student-form-dialog';
 import { StudentDetailsInfo } from '../student-details-info';
 import { StudentDetailsLogs } from '../student-details-logs';
@@ -38,6 +38,7 @@ type Props = { id: string };
 
 export function StudentDetailsView({ id }: Props) {
   const { t } = useTranslate(['students', 'common']);
+  const { getLabel } = useStudentStatus();
 
   const TABS = [
     { value: 'info', label: t('details.tabs.info'), icon: <Iconify icon="solar:user-id-bold" /> },
@@ -140,7 +141,7 @@ export function StudentDetailsView({ id }: Props) {
             <Box sx={{ gap: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
               <Typography variant="h5">{student.name}</Typography>
               <Label variant="soft" color={getStatusColor(student.status)}>
-                {getStatusLabel(student.status)}
+                {getLabel(student.status)}
               </Label>
               {canReview && (
                 <Button

@@ -1,6 +1,7 @@
 import type { Namespace } from 'i18next';
 import type { LangCode } from './locales-config';
 
+import dayjs from 'dayjs';
 import { useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,6 +23,7 @@ export function useTranslate(namespace?: Namespace) {
         settings.setState({ direction: dir });
         document.documentElement.lang = lang;
         document.documentElement.dir = dir;
+        dayjs.locale(getCurrentLang(lang).adapterLocale);
       } catch (error) {
         console.error(error);
       }
@@ -53,7 +55,10 @@ export function useLocaleDirectionSync() {
     if (document.documentElement.dir !== dir) document.documentElement.dir = dir;
     if (document.documentElement.lang !== currentLang.value)
       document.documentElement.lang = currentLang.value;
-  }, [currentLang.value, i18n, settings]);
+    // Keep dayjs's global locale aligned with i18n so fDate/fDateTime everywhere
+    // (tables, badges, log captions) format in the user's language.
+    dayjs.locale(currentLang.adapterLocale);
+  }, [currentLang.adapterLocale, currentLang.value, i18n, settings]);
 
   return null;
 }

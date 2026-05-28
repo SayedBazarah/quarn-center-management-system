@@ -23,6 +23,39 @@
   },
   "rejectDialog": {
     "title": "سبب الرفض",
-    "reason": "السبب (اختياري)"
+    "reason": "السبب (اختياري)",
+    "rejectStudent": "رفض {{name}}",
+    "rejectStudentFallback": "رفض الطالب",
+    "rejectEnrollment": "رفض التسجيل",
+    "rejectCompletion": "رفض طلب الإكمال",
+    "rejectChange": "رفض التغيير"
+  },
+  "enrollments": {
+    "emptyTitle": "لا توجد تسجيلات في انتظار الموافقة",
+    "emptySubtitle": "ستظهر هنا التسجيلات الجديدة وتغييرات المشرف/المعلم التي يطلبها المشرف للمراجعة.",
+    "card": {
+      "newEnrollment": "تسجيل جديد",
+      "completionRequest": "طلب إكمال",
+      "changeRequested": "تم طلب تغيير",
+      "admin": "المشرف الإداري",
+      "teacher": "المعلم",
+      "completionExplain": "تعليم هذا التسجيل كـ<strong>مكتمل</strong>. الرفض يُبقيه نشطاً.",
+      "reassignmentRequested": "تم طلب إعادة تعيين.",
+      "requestedBy": "طلبه {{name}}",
+      "requested": "تم الطلب",
+      "unassigned": "غير معيّن",
+      "unknownCourse": "دورة غير معروفة",
+      "unknownStudent": "طالب غير معروف"
+    },
+    "toast": {
+      "enrollmentApproved": "تمت الموافقة على التسجيل",
+      "completionApproved": "تمت الموافقة على الإكمال",
+      "changeApproved": "تمت الموافقة على التغيير",
+      "approveFailed": "تعذّرت الموافقة",
+      "enrollmentRejected": "تم رفض التسجيل",
+      "completionRejected": "تم رفض طلب الإكمال",
+      "changeRejected": "تم رفض التغيير",
+      "rejectFailed": "تعذّر الرفض"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import type { IEnrollmentItem, IEnrollmentStaff } from 'src/types/enrollment';
 
 import { useState } from 'react';
+import { Trans } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -12,6 +13,7 @@ import Typography from '@mui/material/Typography';
 
 import { fDateTime } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
 import { acceptEnrollment, rejectEnrollment } from 'src/actions/enrollment';
 
 import { Label } from 'src/components/label';
@@ -22,14 +24,14 @@ import { RejectReasonDialog } from './reject-reason-dialog';
 
 // ----------------------------------------------------------------------
 
-const staffName = (staff?: IEnrollmentStaff | null) => staff?.name ?? 'Unassigned';
-
 type Props = {
   enrollment: IEnrollmentItem;
   onChanged: () => void;
 };
 
 export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
+  const { t } = useTranslate(['approvals', 'common']);
+
   const [accepting, setAccepting] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
 
@@ -41,14 +43,22 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
   const requestedBy = change?.requestedBy?.name;
   const requestedAt = change?.requestedAt;
 
+  const staffName = (staff?: IEnrollmentStaff | null) =>
+    staff?.name ?? t('enrollments.card.unassigned');
+
   const handleAccept = async () => {
     setAccepting(true);
     try {
       await acceptEnrollment(enrollment.id);
-      toast.success(isNew ? 'Enrollment approved' : isCompletion ? 'Completion approved' : 'Change approved');
+      const msg = isNew
+        ? t('enrollments.toast.enrollmentApproved')
+        : isCompletion
+          ? t('enrollments.toast.completionApproved')
+          : t('enrollments.toast.changeApproved');
+      toast.success(msg);
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to approve');
+      toast.error(err instanceof Error ? err.message : t('enrollments.toast.approveFailed'));
     } finally {
       setAccepting(false);
     }
@@ -57,11 +67,16 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
   const handleReject = async (reason: string) => {
     try {
       await rejectEnrollment(enrollment.id, reason);
-      toast.success(isNew ? 'Enrollment rejected' : isCompletion ? 'Completion rejected' : 'Change rejected');
+      const msg = isNew
+        ? t('enrollments.toast.enrollmentRejected')
+        : isCompletion
+          ? t('enrollments.toast.completionRejected')
+          : t('enrollments.toast.changeRejected');
+      toast.success(msg);
       setRejectOpen(false);
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to reject');
+      toast.error(err instanceof Error ? err.message : t('enrollments.toast.rejectFailed'));
     }
   };
 
@@ -83,6 +98,18 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
     </Box>
   );
 
+  const badgeText = isNew
+    ? t('enrollments.card.newEnrollment')
+    : isCompletion
+      ? t('enrollments.card.completionRequest')
+      : t('enrollments.card.changeRequested');
+
+  const rejectTitle = isNew
+    ? t('rejectDialog.rejectEnrollment')
+    : isCompletion
+      ? t('rejectDialog.rejectCompletion')
+      : t('rejectDialog.rejectChange');
+
   return (
     <>
       <Card sx={{ p: 3 }}>
@@ -96,16 +123,16 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
 
           <Box sx={{ flex: '1 1 auto' }}>
             <Typography variant="subtitle1">
-              {enrollment.courseId?.name ?? 'Unknown course'}
+              {enrollment.courseId?.name ?? t('enrollments.card.unknownCourse')}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-              {student?.name ?? 'Unknown student'}
+              {student?.name ?? t('enrollments.card.unknownStudent')}
               {student?.branchId?.name ? ` · ${student.branchId.name}` : ''}
             </Typography>
           </Box>
 
           <Label variant="soft" color={isNew ? 'warning' : isCompletion ? 'success' : 'info'}>
-            {isNew ? 'New enrollment' : isCompletion ? 'Completion request' : 'Change requested'}
+            {badgeText}
           </Label>
         </Box>
 
@@ -115,13 +142,13 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
           <Stack spacing={1}>
             <Box sx={{ gap: 1, display: 'flex' }}>
               <Typography variant="body2" sx={{ width: 72, color: 'text.secondary' }}>
-                Admin
+                {t('enrollments.card.admin')}
               </Typography>
               <Typography variant="subtitle2">{staffName(enrollment.adminId)}</Typography>
             </Box>
             <Box sx={{ gap: 1, display: 'flex' }}>
               <Typography variant="body2" sx={{ width: 72, color: 'text.secondary' }}>
-                Teacher
+                {t('enrollments.card.teacher')}
               </Typography>
               <Typography variant="subtitle2">{staffName(enrollment.teacherId)}</Typography>
             </Box>
@@ -130,23 +157,31 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
           <Box sx={{ gap: 1, display: 'flex', alignItems: 'center' }}>
             <Iconify icon="solar:check-circle-bold" sx={{ color: 'success.main' }} />
             <Typography variant="body2">
-              Mark this enrollment as <strong>completed</strong>. Rejecting leaves it active.
+              <Trans
+                i18nKey="enrollments.card.completionExplain"
+                ns="approvals"
+                components={{ strong: <strong /> }}
+              />
             </Typography>
           </Box>
         ) : (
           <Stack spacing={1}>
-            {adminChanged && renderDiffRow('Admin', enrollment.adminId, change?.adminId)}
-            {teacherChanged && renderDiffRow('Teacher', enrollment.teacherId, change?.teacherId)}
+            {adminChanged &&
+              renderDiffRow(t('enrollments.card.admin'), enrollment.adminId, change?.adminId)}
+            {teacherChanged &&
+              renderDiffRow(t('enrollments.card.teacher'), enrollment.teacherId, change?.teacherId)}
             {!adminChanged && !teacherChanged && (
               <Typography variant="body2" sx={{ color: 'text.disabled' }}>
-                Reassignment requested.
+                {t('enrollments.card.reassignmentRequested')}
               </Typography>
             )}
           </Stack>
         )}
 
         <Typography variant="caption" sx={{ mt: 2, display: 'block', color: 'text.disabled' }}>
-          {requestedBy ? `Requested by ${requestedBy}` : 'Requested'}
+          {requestedBy
+            ? t('enrollments.card.requestedBy', { name: requestedBy })
+            : t('enrollments.card.requested')}
           {requestedAt ? ` · ${fDateTime(requestedAt)}` : ''}
         </Typography>
 
@@ -158,7 +193,7 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
             loading={accepting}
             onClick={handleAccept}
           >
-            Approve
+            {t('common:actions.approve')}
           </Button>
           <Button
             variant="outlined"
@@ -167,14 +202,14 @@ export function ApprovalEnrollmentCard({ enrollment, onChanged }: Props) {
             disabled={accepting}
             onClick={() => setRejectOpen(true)}
           >
-            Reject
+            {t('common:actions.reject')}
           </Button>
         </Box>
       </Card>
 
       <RejectReasonDialog
         open={rejectOpen}
-        title={isNew ? 'Reject enrollment' : isCompletion ? 'Reject completion request' : 'Reject change'}
+        title={rejectTitle}
         onClose={() => setRejectOpen(false)}
         onConfirm={handleReject}
       />
