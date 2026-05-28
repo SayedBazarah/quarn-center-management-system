@@ -12,6 +12,8 @@ import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
 import InputAdornment from '@mui/material/InputAdornment';
 
+import { useTranslate } from 'src/locales';
+
 import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
@@ -28,6 +30,7 @@ type Props = {
 };
 
 export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
+  const { t } = useTranslate('students');
   const { state: currentFilters, setState: updateFilters } = filters;
 
   const handleFilterName = useCallback(
@@ -110,17 +113,17 @@ export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
         alignItems: { xs: 'flex-end', md: 'center' },
       }}
     >
-      {renderSelect('branch', 'Branch', 'All branches', currentFilters.branch, handleFilterBranch, options.branches)}
-      {renderSelect('shift', 'Shift', 'All shifts', currentFilters.shift, handleFilterShift, options.shifts)}
-      {renderSelect('admin', 'Admin', 'All admins', currentFilters.admin, handleFilterAdmin, options.admins)}
-      {renderSelect('teacher', 'Teacher', 'All teachers', currentFilters.teacher, handleFilterTeacher, options.teachers)}
+      {renderSelect('branch', t('list.toolbar.branch'), t('list.toolbar.allBranches'), currentFilters.branch, handleFilterBranch, options.branches)}
+      {renderSelect('shift', t('list.toolbar.shift'), t('list.toolbar.allShifts'), currentFilters.shift, handleFilterShift, options.shifts)}
+      {renderSelect('admin', t('list.toolbar.admin'), t('list.toolbar.allAdmins'), currentFilters.admin, handleFilterAdmin, options.admins)}
+      {renderSelect('teacher', t('list.toolbar.teacher'), t('list.toolbar.allTeachers'), currentFilters.teacher, handleFilterTeacher, options.teachers)}
 
       <Box sx={{ gap: 2, flexGrow: 1, display: 'flex', alignItems: 'center', width: { xs: 1, md: 'auto' }, minWidth: { md: 200 } }}>
         <TextField
           fullWidth
           value={currentFilters.name}
           onChange={handleFilterName}
-          placeholder="Search by name or phone..."
+          placeholder={t('list.toolbar.search')}
           slotProps={{
             input: {
               startAdornment: (

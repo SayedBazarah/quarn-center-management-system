@@ -1,0 +1,48 @@
+{
+  "list": {
+    "title": "Courses",
+    "newButton": "New course",
+    "columns": {
+      "course": "Course",
+      "duration": "Duration",
+      "price": "Price",
+      "order": "Order",
+      "status": "Status"
+    }
+  },
+  "dialog": {
+    "titleNew": "New course",
+    "titleEdit": "Edit course",
+    "create": "Create course",
+    "fields": {
+      "name": "Course name",
+      "duration": "Duration (optional)",
+      "description": "Description (optional)",
+      "active": "Active course"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 2 characters",
+      "durationMin": "Must be 1 or more",
+      "durationUnitRequired": "Duration unit is required",
+      "priceMin": "Must be 0 or more"
+    },
+    "toast": {
+      "created": "Course created!",
+      "updated": "Course updated!",
+      "createFailed": "Failed to create course",
+      "updateFailed": "Failed to update course"
+    }
+  },
+  "details": {
+    "heading": "Course",
+    "editButton": "Edit course",
+    "tabs": {
+      "info": "Info",
+      "students": "Students"
+    },
+    "notFound": {
+      "title": "Course not found",
+      "subtitle": "This course may have been deleted."
+    }
+  }
+}

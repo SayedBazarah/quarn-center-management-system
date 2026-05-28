@@ -1,15 +1,16 @@
-import { CONFIG } from 'src/global-config';
+import { useTranslate } from 'src/locales';
 
 import { UsersListView } from 'src/sections/users/view';
 
 // ----------------------------------------------------------------------
 
-const metadata = { title: `Users | Dashboard - ${CONFIG.appName}` };
-
 export default function Page() {
+  const { t } = useTranslate(['users', 'common']);
+  const title = `${t('list.title')} | ${t('common:breadcrumbs.dashboard')} - ${t('common:app.name')}`;
+
   return (
     <>
-      <title>{metadata.title}</title>
+      <title>{title}</title>
 
       <UsersListView />
     </>

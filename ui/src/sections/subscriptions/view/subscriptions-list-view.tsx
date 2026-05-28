@@ -23,6 +23,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { useGetBranches } from 'src/actions/branch';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { deletePayment, useGetSubscriptionStatus } from 'src/actions/payment';
@@ -48,24 +49,6 @@ import { SubscriptionCollectDialog } from '../subscription-collect-dialog';
 
 // ----------------------------------------------------------------------
 
-const STATUS_TABS = [
-  { value: 'all', label: 'All' },
-  { value: 'unpaid', label: 'Unpaid' },
-  { value: 'paid', label: 'Paid' },
-];
-
-const TABLE_HEAD: TableHeadCellProps[] = [
-  { id: 'name', label: 'Student' },
-  { id: 'branch', label: 'Branch', width: 160 },
-  { id: 'shift', label: 'Shift', width: 140 },
-  { id: 'amount', label: 'Amount', width: 110 },
-  { id: 'status', label: 'Status', width: 110 },
-  { id: 'collectedBy', label: 'Collected by', width: 160 },
-  { id: '', width: 120 },
-];
-
-// ----------------------------------------------------------------------
-
 function SummaryItem({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <Card sx={{ p: 2.5, flex: '1 1 0', minWidth: 160 }}>
@@ -82,6 +65,24 @@ function SummaryItem({ label, value, color }: { label: string; value: string; co
 // ----------------------------------------------------------------------
 
 export function SubscriptionsListView() {
+  const { t } = useTranslate(['subscriptions', 'common']);
+
+  const STATUS_TABS = [
+    { value: 'all', label: t('list.tabs.all') },
+    { value: 'unpaid', label: t('list.tabs.unpaid') },
+    { value: 'paid', label: t('list.tabs.paid') },
+  ];
+
+  const TABLE_HEAD: TableHeadCellProps[] = [
+    { id: 'name', label: t('list.columns.student') },
+    { id: 'branch', label: t('list.columns.branch'), width: 160 },
+    { id: 'shift', label: t('list.columns.shift'), width: 140 },
+    { id: 'amount', label: t('list.columns.amount'), width: 110 },
+    { id: 'status', label: t('list.columns.status'), width: 110 },
+    { id: 'collectedBy', label: t('list.columns.collectedBy'), width: 160 },
+    { id: '', width: 120 },
+  ];
+
   const table = useTable({ defaultRowsPerPage: 10 });
 
   const collectDialog = useBoolean();
@@ -148,8 +149,11 @@ export function SubscriptionsListView() {
     <>
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Subscriptions"
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Subscriptions' }]}
+          heading={t('list.title')}
+          links={[
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title') },
+          ]}
           sx={{ mb: { xs: 3, md: 5 } }}
         />
 
@@ -164,7 +168,7 @@ export function SubscriptionsListView() {
           }}
         >
           <DatePicker
-            label="Month"
+            label={t('list.toolbar.month')}
             views={['year', 'month']}
             openTo="month"
             value={month}
@@ -178,17 +182,17 @@ export function SubscriptionsListView() {
           />
 
           <FormControl sx={{ width: 220 }}>
-            <InputLabel id="sub-branch-label">Branch</InputLabel>
+            <InputLabel id="sub-branch-label">{t('list.toolbar.branch')}</InputLabel>
             <Select
               labelId="sub-branch-label"
-              label="Branch"
+              label={t('list.toolbar.branch')}
               value={branch}
               onChange={(event) => {
                 setBranch(event.target.value);
                 table.onResetPage();
               }}
             >
-              <MenuItem value="all">All branches</MenuItem>
+              <MenuItem value="all">{t('list.toolbar.allBranches')}</MenuItem>
               {branches.map((b) => (
                 <MenuItem key={b.id} value={b.id}>
                   {b.name}
@@ -203,7 +207,7 @@ export function SubscriptionsListView() {
               setSearch(event.target.value);
               table.onResetPage();
             }}
-            placeholder="Search student…"
+            placeholder={t('list.toolbar.search')}
             sx={{ flex: '1 1 240px' }}
             slotProps={{
               input: {
@@ -219,11 +223,22 @@ export function SubscriptionsListView() {
 
         {/* Summary */}
         <Box sx={{ mb: 3, gap: 2, display: 'flex', flexWrap: 'wrap' }}>
-          <SummaryItem label={`Active students · ${monthLabel}`} value={String(summary?.students ?? 0)} />
-          <SummaryItem label="Paid" value={String(summary?.paid ?? 0)} color="success.main" />
-          <SummaryItem label="Unpaid" value={String(summary?.unpaid ?? 0)} color="warning.main" />
           <SummaryItem
-            label="Collected / Expected"
+            label={`${t('list.summary.totalStudents')} · ${monthLabel}`}
+            value={String(summary?.students ?? 0)}
+          />
+          <SummaryItem
+            label={t('common:status.paid')}
+            value={String(summary?.paid ?? 0)}
+            color="success.main"
+          />
+          <SummaryItem
+            label={t('list.summary.unpaid')}
+            value={String(summary?.unpaid ?? 0)}
+            color="warning.main"
+          />
+          <SummaryItem
+            label={t('list.summary.collected')}
             value={`${(summary?.collected ?? 0).toLocaleString()} / ${(summary?.expected ?? 0).toLocaleString()}`}
           />
         </Box>

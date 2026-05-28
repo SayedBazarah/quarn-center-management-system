@@ -1,6 +1,7 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { IBranchItem, IBranchTableFilters } from 'src/types/branch';
 
+import { Trans } from 'react-i18next';
 import { varAlpha } from 'minimal-shared/utils';
 import { useState, useEffect, useCallback } from 'react';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
@@ -17,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { deleteBranch, useGetBranches } from 'src/actions/branch';
 
@@ -45,23 +47,23 @@ import { BranchTableToolbar } from '../branch-table-toolbar';
 
 // ----------------------------------------------------------------------
 
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-];
-
-const TABLE_HEAD: TableHeadCellProps[] = [
-  { id: 'name', label: 'Branch' },
-  { id: 'address', label: 'Address' },
-  { id: 'phone', label: 'Phone', width: 200 },
-  { id: 'status', label: 'Status', width: 110 },
-  { id: '', width: 100 },
-];
-
-// ----------------------------------------------------------------------
-
 export function BranchesListView() {
+  const { t } = useTranslate(['branches', 'common']);
+
+  const STATUS_OPTIONS = [
+    { value: 'all', label: t('common:tabs.all') },
+    { value: 'active', label: t('common:tabs.active') },
+    { value: 'inactive', label: t('common:tabs.inactive') },
+  ];
+
+  const TABLE_HEAD: TableHeadCellProps[] = [
+    { id: 'name', label: t('list.columns.branch') },
+    { id: 'address', label: t('list.columns.address') },
+    { id: 'phone', label: t('list.columns.phone'), width: 200 },
+    { id: 'status', label: t('list.columns.status'), width: 110 },
+    { id: '', width: 100 },
+  ];
+
   const table = useTable();
 
   const confirmDialog = useBoolean();
@@ -98,12 +100,12 @@ export function BranchesListView() {
         await deleteBranch(id);
         setTableData((prev) => prev.filter((row) => row.id !== id));
         table.onUpdatePageDeleteRow(dataInPage.length);
-        toast.success('Delete success!');
+        toast.success(t('common:delete.success'));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Delete failed');
+        toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
       }
     },
-    [dataInPage.length, table]
+    [dataInPage.length, table, t]
   );
 
   const handleDeleteRows = useCallback(async () => {
@@ -111,11 +113,11 @@ export function BranchesListView() {
       await Promise.all(table.selected.map((id) => deleteBranch(id)));
       setTableData((prev) => prev.filter((row) => !table.selected.includes(row.id)));
       table.onUpdatePageDeleteRows(dataInPage.length, dataFiltered.length);
-      toast.success('Delete success!');
+      toast.success(t('common:delete.success'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
     }
-  }, [dataFiltered.length, dataInPage.length, table]);
+  }, [dataFiltered.length, dataInPage.length, table, t]);
 
   const handleFilterStatus = useCallback(
     (event: React.SyntheticEvent, newValue: string) => {
@@ -129,11 +131,14 @@ export function BranchesListView() {
     <ConfirmDialog
       open={confirmDialog.value}
       onClose={confirmDialog.onFalse}
-      title="Delete"
+      title={t('common:delete.title')}
       content={
-        <>
-          Are you sure want to delete <strong>{table.selected.length}</strong> branches?
-        </>
+        <Trans
+          i18nKey="delete.confirmBulkBranches"
+          ns="common"
+          values={{ count: table.selected.length }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button
@@ -144,7 +149,7 @@ export function BranchesListView() {
             confirmDialog.onFalse();
           }}
         >
-          Delete
+          {t('common:actions.delete')}
         </Button>
       }
     />
@@ -154,15 +159,18 @@ export function BranchesListView() {
     <>
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Branches"
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Branches' }]}
+          heading={t('list.title')}
+          links={[
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title') },
+          ]}
           action={
             <Button
               onClick={createDialog.onTrue}
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              New branch
+              {t('list.newButton')}
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}

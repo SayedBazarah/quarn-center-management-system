@@ -1,15 +1,16 @@
-import { CONFIG } from 'src/global-config';
+import { useTranslate } from 'src/locales';
 
 import { BranchesListView } from 'src/sections/branches/view';
 
 // ----------------------------------------------------------------------
 
-const metadata = { title: `Branches | Dashboard - ${CONFIG.appName}` };
-
 export default function Page() {
+  const { t } = useTranslate(['branches', 'common']);
+  const title = `${t('list.title')} | ${t('common:breadcrumbs.dashboard')} - ${t('common:app.name')}`;
+
   return (
     <>
-      <title>{metadata.title}</title>
+      <title>{title}</title>
 
       <BranchesListView />
     </>

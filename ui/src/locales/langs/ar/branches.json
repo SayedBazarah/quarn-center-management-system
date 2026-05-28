@@ -1,0 +1,88 @@
+{
+  "list": {
+    "title": "الفروع",
+    "newButton": "فرع جديد",
+    "columns": {
+      "branch": "الفرع",
+      "address": "العنوان",
+      "phone": "الهاتف",
+      "status": "الحالة"
+    }
+  },
+  "dialog": {
+    "titleNew": "فرع جديد",
+    "titleEdit": "تعديل الفرع",
+    "create": "إنشاء الفرع",
+    "fields": {
+      "name": "اسم الفرع",
+      "active": "فرع نشط"
+    },
+    "validation": {
+      "nameMin": "يجب ألا يقل الاسم عن حرفين"
+    },
+    "toast": {
+      "created": "تم إنشاء الفرع!",
+      "updated": "تم تحديث الفرع!",
+      "createFailed": "تعذّر إنشاء الفرع",
+      "updateFailed": "تعذّر تحديث الفرع"
+    }
+  },
+  "shiftDialog": {
+    "titleNew": "فترة جديدة",
+    "titleEdit": "تعديل الفترة",
+    "create": "إنشاء الفترة",
+    "fields": {
+      "name": "اسم الفترة",
+      "active": "فترة نشطة"
+    },
+    "placeholders": {
+      "name": "مثال: صباحي",
+      "startTime": "08:00",
+      "endTime": "11:00"
+    },
+    "validation": {
+      "nameMin": "يجب ألا يقل الاسم عن حرفين",
+      "timeFormat": "الصيغة المتوقعة HH:mm (24 ساعة)",
+      "feeMin": "يجب أن يكون 0 أو أكثر"
+    },
+    "toast": {
+      "created": "تم إنشاء الفترة!",
+      "updated": "تم تحديث الفترة!",
+      "createFailed": "تعذّر إنشاء الفترة",
+      "updateFailed": "تعذّر تحديث الفترة"
+    }
+  },
+  "details": {
+    "heading": "الفرع",
+    "editButton": "تعديل الفرع",
+    "tabs": {
+      "info": "البيانات",
+      "shifts": "الفترات",
+      "students": "الطلاب"
+    },
+    "notFound": {
+      "title": "الفرع غير موجود",
+      "subtitle": "ربما تم حذف هذا الفرع."
+    },
+    "noAddress": "لا يوجد عنوان"
+  },
+  "shifts": {
+    "newButton": "فترة جديدة",
+    "emptyTitle": "لا توجد فترات بعد",
+    "emptySubtitle": "أضف فترة لتحديد مواعيد الحصص والرسوم التي يدفعها الطلاب.",
+    "columns": {
+      "shift": "الفترة",
+      "time": "الوقت",
+      "registrationFee": "رسوم التسجيل",
+      "monthlyFee": "الرسوم الشهرية",
+      "status": "الحالة",
+      "actions": "إجراءات"
+    },
+    "deleteTitle": "حذف الفترة",
+    "deleteConfirm": "هل أنت متأكد من حذف <strong>{{name}}</strong>؟",
+    "toast": {
+      "deleted": "تم حذف الفترة!",
+      "deleteFailed": "فشل الحذف"
+    }
+  }
+}

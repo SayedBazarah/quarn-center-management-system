@@ -1,15 +1,16 @@
-import { CONFIG } from 'src/global-config';
+import { useTranslate } from 'src/locales';
 
 import { AnalyticsOverviewView } from 'src/sections/analytics/view';
 
 // ----------------------------------------------------------------------
 
-const metadata = { title: `Analytics | Dashboard - ${CONFIG.appName}` };
-
 export default function Page() {
+  const { t } = useTranslate(['nav', 'common']);
+  const title = `${t('items.analytics')} | ${t('common:breadcrumbs.dashboard')} - ${t('common:app.name')}`;
+
   return (
     <>
-      <title>{metadata.title}</title>
+      <title>{title}</title>
 
       <AnalyticsOverviewView />
     </>

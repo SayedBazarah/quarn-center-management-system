@@ -16,6 +16,7 @@ import TableContainer from '@mui/material/TableContainer';
 
 import { fDate } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
 import { acceptStudent, rejectStudent } from 'src/actions/student';
 
 import { Label } from 'src/components/label';
@@ -37,6 +38,8 @@ type Props = {
 };
 
 export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Props) {
+  const { t } = useTranslate(['approvals', 'common']);
+
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<IStudentItem | null>(null);
 
@@ -44,10 +47,10 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
     setBusyId(student.id);
     try {
       await acceptStudent(student.id);
-      toast.success(`${student.name} accepted`);
+      toast.success(t('students.toast.accepted', { name: student.name }));
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to accept student');
+      toast.error(err instanceof Error ? err.message : t('students.toast.acceptFailed'));
     } finally {
       setBusyId(null);
     }
@@ -57,11 +60,11 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
     if (!rejectTarget) return;
     try {
       await rejectStudent(rejectTarget.id, reason);
-      toast.success(`${rejectTarget.name} rejected`);
+      toast.success(t('students.toast.rejected', { name: rejectTarget.name }));
       setRejectTarget(null);
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to reject student');
+      toast.error(err instanceof Error ? err.message : t('students.toast.rejectFailed'));
     }
   };
 
@@ -71,10 +74,8 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
     return (
       <Card>
         <EmptyContent
-          title={error ?? 'No students awaiting approval'}
-          description={
-            error ? undefined : 'New students added by a supervisor will appear here for review.'
-          }
+          title={error ?? t('students.emptyTitle')}
+          description={error ? undefined : t('students.emptySubtitle')}
           sx={{ py: 8 }}
         />
       </Card>
@@ -89,11 +90,11 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
             <Table sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell>Student</TableCell>
-                  <TableCell>Branch</TableCell>
-                  <TableCell>Shift</TableCell>
-                  <TableCell>Registered</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t('students.columns.student')}</TableCell>
+                  <TableCell>{t('students.columns.branch')}</TableCell>
+                  <TableCell>{t('students.columns.shift')}</TableCell>
+                  <TableCell>{t('students.columns.registered')}</TableCell>
+                  <TableCell align="right">{t('students.columns.actions')}</TableCell>
                 </TableRow>
               </TableHead>
 
@@ -132,7 +133,7 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
                           loading={busyId === student.id}
                           onClick={() => handleAccept(student)}
                         >
-                          Accept
+                          {t('common:actions.accept')}
                         </Button>
                         <Button
                           size="small"
@@ -142,7 +143,7 @@ export function ApprovalsStudentsTab({ students, loading, error, onChanged }: Pr
                           disabled={busyId === student.id}
                           onClick={() => setRejectTarget(student)}
                         >
-                          Reject
+                          {t('common:actions.reject')}
                         </Button>
                       </Box>
                     </TableCell>

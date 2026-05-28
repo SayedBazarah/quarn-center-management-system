@@ -10,6 +10,8 @@ import CardHeader from '@mui/material/CardHeader';
 
 import { fDateTime } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
+
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 
@@ -30,19 +32,20 @@ function DetailRow({ icon, label, value }: { icon: string; label: string; value?
 }
 
 export function UserDetailsInfo({ user }: Props) {
+  const { t } = useTranslate(['users', 'common']);
   const genderLabel = GENDER_OPTIONS.find((g) => g.value === user.gender)?.label;
 
   return (
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 6 }}>
         <Card>
-          <CardHeader title="Account" />
+          <CardHeader title={t('details.info.headers.account')} />
           <Stack spacing={2} sx={{ p: 3 }}>
-            <DetailRow icon="solar:user-rounded-bold" label="Full name" value={user.name} />
-            <DetailRow icon="solar:user-id-bold" label="Username" value={`@${user.username}`} />
+            <DetailRow icon="solar:user-rounded-bold" label={t('common:fields.fullName')} value={user.name} />
+            <DetailRow icon="solar:user-id-bold" label={t('common:fields.username')} value={`@${user.username}`} />
             <DetailRow
               icon="solar:shield-keyhole-bold-duotone"
-              label="Role"
+              label={t('common:fields.role')}
               value={
                 <Label variant="soft" color={getRoleColor(user.roleId?.name)}>
                   {user.roleId?.name ?? '—'}
@@ -51,10 +54,10 @@ export function UserDetailsInfo({ user }: Props) {
             />
             <DetailRow
               icon="solar:check-circle-bold"
-              label="Status"
+              label={t('common:fields.status')}
               value={
                 <Label variant="soft" color={user.isActive ? 'success' : 'default'}>
-                  {user.isActive ? 'Active' : 'Inactive'}
+                  {user.isActive ? t('common:status.active') : t('common:status.inactive')}
                 </Label>
               }
             />
@@ -63,12 +66,12 @@ export function UserDetailsInfo({ user }: Props) {
           <Stack spacing={2} sx={{ p: 3 }}>
             <DetailRow
               icon="solar:clock-circle-bold"
-              label="Last login"
-              value={user.lastLoginAt ? fDateTime(user.lastLoginAt) : 'Never'}
+              label={t('common:fields.lastLogin')}
+              value={user.lastLoginAt ? fDateTime(user.lastLoginAt) : t('common:status.never')}
             />
             <DetailRow
               icon="solar:calendar-date-bold"
-              label="Created"
+              label={t('common:fields.createdAt')}
               value={fDateTime(user.createdAt)}
             />
           </Stack>
@@ -77,24 +80,24 @@ export function UserDetailsInfo({ user }: Props) {
 
       <Grid size={{ xs: 12, md: 6 }}>
         <Card>
-          <CardHeader title="Contact" />
+          <CardHeader title={t('details.info.headers.contact')} />
           <Stack spacing={2} sx={{ p: 3 }}>
-            <DetailRow icon="solar:letter-bold" label="Email" value={user.email} />
-            <DetailRow icon="solar:phone-bold" label="Phone" value={user.phone} />
-            <DetailRow icon="solar:user-id-bold" label="National ID" value={user.nationalId} />
-            <DetailRow icon="solar:user-rounded-bold" label="Gender" value={genderLabel} />
+            <DetailRow icon="solar:letter-bold" label={t('common:fields.email')} value={user.email} />
+            <DetailRow icon="solar:phone-bold" label={t('common:fields.phone')} value={user.phone} />
+            <DetailRow icon="solar:user-id-bold" label={t('common:fields.nationalId')} value={user.nationalId} />
+            <DetailRow icon="solar:user-rounded-bold" label={t('common:fields.gender')} value={genderLabel} />
           </Stack>
         </Card>
 
         <Card sx={{ mt: 3 }}>
           <CardHeader
-            title="Branch access"
-            subheader={user.branchIds.length === 0 ? 'Full access (all branches)' : undefined}
+            title={t('details.info.headers.branchAccess')}
+            subheader={user.branchIds.length === 0 ? t('details.info.fullAccess') : undefined}
           />
           <Box sx={{ p: 3 }}>
             {user.branchIds.length === 0 ? (
               <Label variant="soft" color="info" startIcon={<Iconify icon="solar:home-angle-bold-duotone" />}>
-                All branches
+                {t('details.info.allBranches')}
               </Label>
             ) : (
               <Box sx={{ gap: 1, display: 'flex', flexWrap: 'wrap' }}>

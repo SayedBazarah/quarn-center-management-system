@@ -4,32 +4,35 @@ import Typography from '@mui/material/Typography';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
+import { useTranslate } from 'src/locales';
+
 import { Iconify } from 'src/components/iconify';
 
 import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
-const STATS = [
-  { label: 'Students', value: '—', icon: 'solar:users-group-rounded-bold' },
-  { label: 'Branches', value: '—', icon: 'solar:home-angle-bold-duotone' },
-  { label: 'Courses', value: '—', icon: 'solar:notebook-bold-duotone' },
-  { label: 'Staff users', value: '—', icon: 'solar:shield-keyhole-bold-duotone' },
-] as const;
-
-// ----------------------------------------------------------------------
-
 export function AnalyticsOverviewView() {
   const { user } = useAuthContext();
+  const { t } = useTranslate(['analytics']);
+
+  const stats = [
+    { label: t('tiles.students'), value: '—', icon: 'solar:users-group-rounded-bold' },
+    { label: t('tiles.branches'), value: '—', icon: 'solar:home-angle-bold-duotone' },
+    { label: t('tiles.courses'), value: '—', icon: 'solar:notebook-bold-duotone' },
+    { label: t('tiles.staffUsers'), value: '—', icon: 'solar:shield-keyhole-bold-duotone' },
+  ] as const;
 
   return (
     <DashboardContent maxWidth="xl">
       <Typography variant="h4" sx={{ mb: 1 }}>
-        Welcome back{user?.displayName ? `, ${user.displayName}` : ''} 👋
+        {user?.displayName
+          ? t('welcome', { name: user.displayName })
+          : t('welcomeNoName')}
       </Typography>
 
       <Typography variant="body2" sx={{ mb: 5, color: 'text.secondary' }}>
-        Overview of your Quran center.
+        {t('subtitle')}
       </Typography>
 
       <Box
@@ -43,7 +46,7 @@ export function AnalyticsOverviewView() {
           },
         }}
       >
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <Card
             key={stat.label}
             sx={{

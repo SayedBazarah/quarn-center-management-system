@@ -7,6 +7,8 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
+import { useTranslate } from 'src/locales';
+
 // ----------------------------------------------------------------------
 
 type Props = {
@@ -18,7 +20,9 @@ type Props = {
 };
 
 /** Collects a required reason, then calls `onConfirm`. Used to reject items. */
-export function RejectReasonDialog({ open, title = 'Reject', label = 'Reason', onClose, onConfirm }: Props) {
+export function RejectReasonDialog({ open, title, label, onClose, onConfirm }: Props) {
+  const { t } = useTranslate(['approvals', 'common']);
+
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,7 +46,7 @@ export function RejectReasonDialog({ open, title = 'Reject', label = 'Reason', o
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">
-      <DialogTitle>{title}</DialogTitle>
+      <DialogTitle>{title ?? t('rejectDialog.title')}</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
@@ -51,7 +55,7 @@ export function RejectReasonDialog({ open, title = 'Reject', label = 'Reason', o
           minRows={2}
           maxRows={4}
           margin="dense"
-          label={label}
+          label={label ?? t('rejectDialog.reason')}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           placeholder="Briefly explain the reason..."
@@ -59,7 +63,7 @@ export function RejectReasonDialog({ open, title = 'Reject', label = 'Reason', o
       </DialogContent>
       <DialogActions>
         <Button color="inherit" onClick={handleClose} disabled={submitting}>
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           variant="contained"
@@ -68,7 +72,7 @@ export function RejectReasonDialog({ open, title = 'Reject', label = 'Reason', o
           loading={submitting}
           disabled={!reason.trim()}
         >
-          Reject
+          {t('common:actions.reject')}
         </Button>
       </DialogActions>
     </Dialog>

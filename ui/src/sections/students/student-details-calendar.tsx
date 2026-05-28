@@ -1,9 +1,13 @@
 import type { IStudentItem } from 'src/types/student';
 
+import { Trans } from 'react-i18next';
+
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+
+import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
@@ -17,6 +21,7 @@ const WEEK_DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const CLASS_DAYS = new Set(['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu']);
 
 export function StudentDetailsCalendar({ student }: Props) {
+  const { t } = useTranslate(['students', 'common']);
   const shift = student.shiftId;
 
   return (
@@ -24,13 +29,18 @@ export function StudentDetailsCalendar({ student }: Props) {
       <Card sx={{ p: 3 }}>
         <Box sx={{ gap: 1.5, display: 'flex', alignItems: 'center', mb: 2 }}>
           <Iconify icon="solar:calendar-date-bold" sx={{ color: 'primary.main' }} />
-          <Typography variant="subtitle1">Weekly schedule</Typography>
+          <Typography variant="subtitle1">{t('details.calendar.weekly')}</Typography>
         </Box>
 
         {shift ? (
           <>
             <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-              Recurring class time based on the assigned <strong>{shift.name}</strong> shift.
+              <Trans
+                i18nKey="details.calendar.weeklyHelper"
+                ns="students"
+                values={{ shift: shift.name }}
+                components={{ strong: <strong /> }}
+              />
             </Typography>
 
             <Box
@@ -59,7 +69,7 @@ export function StudentDetailsCalendar({ student }: Props) {
                   >
                     <Typography variant="subtitle2">{day}</Typography>
                     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-                      {isClassDay ? `${shift.startTime ?? '—'}–${shift.endTime ?? '—'}` : 'Off'}
+                      {isClassDay ? `${shift.startTime ?? '—'}–${shift.endTime ?? '—'}` : t('common:misc.off')}
                     </Typography>
                   </Box>
                 );
@@ -68,15 +78,15 @@ export function StudentDetailsCalendar({ student }: Props) {
           </>
         ) : (
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            No shift assigned, so there is no recurring schedule yet.
+            {t('details.calendar.noShift')}
           </Typography>
         )}
       </Card>
 
       <Card>
         <EmptyContent
-          title="Session calendar coming soon"
-          description="Per-session attendance and a full month calendar will appear here once the Sessions module is wired to the API."
+          title={t('details.calendar.comingTitle')}
+          description={t('details.calendar.comingSubtitle')}
           sx={{ py: 8 }}
         />
       </Card>

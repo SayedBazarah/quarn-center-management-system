@@ -17,18 +17,12 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
+import { useTranslate } from 'src/locales';
 import { collectSubscription } from 'src/actions/payment';
 
 import { toast } from 'src/components/snackbar';
 
 // ----------------------------------------------------------------------
-
-const METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: 'CASH', label: 'Cash' },
-  { value: 'CARD', label: 'Card' },
-  { value: 'TRANSFER', label: 'Bank transfer' },
-  { value: 'OTHER', label: 'Other' },
-];
 
 type Props = {
   open: boolean;
@@ -51,6 +45,15 @@ export function SubscriptionCollectDialog({
   period,
   fee,
 }: Props) {
+  const { t } = useTranslate(['subscriptions', 'common']);
+
+  const METHODS: { value: PaymentMethod; label: string }[] = [
+    { value: 'CASH', label: t('common:paymentMethods.cash') },
+    { value: 'CARD', label: 'Card' },
+    { value: 'TRANSFER', label: t('common:paymentMethods.bankTransfer') },
+    { value: 'OTHER', label: 'Other' },
+  ];
+
   const [amount, setAmount] = useState<string>(String(fee));
   const [method, setMethod] = useState<PaymentMethod>('CASH');
   const [note, setNote] = useState('');
@@ -76,10 +79,10 @@ export function SubscriptionCollectDialog({
         method,
         note: note.trim() || undefined,
       });
-      toast.success(`Subscription collected for ${monthLabel}`);
+      toast.success(t('collectDialog.toast.collected'));
       onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to collect subscription');
+      toast.error(err instanceof Error ? err.message : t('collectDialog.toast.failed'));
     } finally {
       setSubmitting(false);
     }
@@ -87,7 +90,7 @@ export function SubscriptionCollectDialog({
 
   return (
     <Dialog fullWidth maxWidth="xs" open={open} onClose={onClose}>
-      <DialogTitle sx={{ pb: 2 }}>Collect subscription</DialogTitle>
+      <DialogTitle sx={{ pb: 2 }}>{t('collectDialog.title')}</DialogTitle>
 
       <DialogContent>
         <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
@@ -99,7 +102,7 @@ export function SubscriptionCollectDialog({
           <TextField
             fullWidth
             type="number"
-            label="Amount"
+            label={t('common:fields.amount')}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             helperText={`Default is the shift fee (${fee.toLocaleString()}). Adjust for a partial or discounted payment.`}
@@ -107,10 +110,12 @@ export function SubscriptionCollectDialog({
           />
 
           <FormControl fullWidth>
-            <InputLabel id="collect-method-label">Method</InputLabel>
+            <InputLabel id="collect-method-label">
+              {t('common:fields.paymentMethod')}
+            </InputLabel>
             <Select
               labelId="collect-method-label"
-              label="Method"
+              label={t('common:fields.paymentMethod')}
               value={method}
               onChange={(event) => setMethod(event.target.value as PaymentMethod)}
             >
@@ -126,7 +131,7 @@ export function SubscriptionCollectDialog({
             fullWidth
             multiline
             minRows={2}
-            label="Note (optional)"
+            label={t('collectDialog.fields.note')}
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
@@ -135,10 +140,10 @@ export function SubscriptionCollectDialog({
 
       <DialogActions>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button variant="contained" onClick={handleSubmit} loading={submitting}>
-          Collect
+          {t('common:actions.collect')}
         </Button>
       </DialogActions>
     </Dialog>

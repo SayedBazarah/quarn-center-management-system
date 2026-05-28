@@ -2,6 +2,7 @@ import type { TableHeadCellProps } from 'src/components/table';
 import type { ICourseItem, ICourseTableFilters } from 'src/types/course';
 
 import { varAlpha } from 'minimal-shared/utils';
+import { Trans } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 
@@ -17,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { deleteCourse, useGetCourses } from 'src/actions/course';
 
@@ -45,24 +47,24 @@ import { CourseTableToolbar } from '../course-table-toolbar';
 
 // ----------------------------------------------------------------------
 
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-];
-
-const TABLE_HEAD: TableHeadCellProps[] = [
-  { id: 'name', label: 'Course' },
-  { id: 'duration', label: 'Duration', width: 160 },
-  { id: 'price', label: 'Price', width: 160 },
-  { id: 'order', label: 'Order', width: 100 },
-  { id: 'status', label: 'Status', width: 110 },
-  { id: '', width: 100 },
-];
-
-// ----------------------------------------------------------------------
-
 export function CoursesListView() {
+  const { t } = useTranslate(['courses', 'common']);
+
+  const STATUS_OPTIONS = [
+    { value: 'all', label: t('common:tabs.all') },
+    { value: 'active', label: t('common:tabs.active') },
+    { value: 'inactive', label: t('common:tabs.inactive') },
+  ];
+
+  const TABLE_HEAD: TableHeadCellProps[] = [
+    { id: 'name', label: t('list.columns.course') },
+    { id: 'duration', label: t('list.columns.duration'), width: 160 },
+    { id: 'price', label: t('list.columns.price'), width: 160 },
+    { id: 'order', label: t('list.columns.order'), width: 100 },
+    { id: 'status', label: t('list.columns.status'), width: 110 },
+    { id: '', width: 100 },
+  ];
+
   const table = useTable({ defaultOrderBy: 'order', defaultOrder: 'asc' });
 
   const confirmDialog = useBoolean();
@@ -99,12 +101,12 @@ export function CoursesListView() {
         await deleteCourse(id);
         setTableData((prev) => prev.filter((row) => row.id !== id));
         table.onUpdatePageDeleteRow(dataInPage.length);
-        toast.success('Delete success!');
+        toast.success(t('common:delete.success'));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Delete failed');
+        toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
       }
     },
-    [dataInPage.length, table]
+    [dataInPage.length, table, t]
   );
 
   const handleDeleteRows = useCallback(async () => {
@@ -112,11 +114,11 @@ export function CoursesListView() {
       await Promise.all(table.selected.map((id) => deleteCourse(id)));
       setTableData((prev) => prev.filter((row) => !table.selected.includes(row.id)));
       table.onUpdatePageDeleteRows(dataInPage.length, dataFiltered.length);
-      toast.success('Delete success!');
+      toast.success(t('common:delete.success'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
     }
-  }, [dataFiltered.length, dataInPage.length, table]);
+  }, [dataFiltered.length, dataInPage.length, table, t]);
 
   const handleFilterStatus = useCallback(
     (event: React.SyntheticEvent, newValue: string) => {
@@ -130,11 +132,14 @@ export function CoursesListView() {
     <ConfirmDialog
       open={confirmDialog.value}
       onClose={confirmDialog.onFalse}
-      title="Delete"
+      title={t('common:delete.title')}
       content={
-        <>
-          Are you sure want to delete <strong>{table.selected.length}</strong> courses?
-        </>
+        <Trans
+          i18nKey="delete.confirmBulkCourses"
+          ns="common"
+          values={{ count: table.selected.length }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button
@@ -145,7 +150,7 @@ export function CoursesListView() {
             confirmDialog.onFalse();
           }}
         >
-          Delete
+          {t('common:actions.delete')}
         </Button>
       }
     />
@@ -155,15 +160,18 @@ export function CoursesListView() {
     <>
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Courses"
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Courses' }]}
+          heading={t('list.title')}
+          links={[
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title') },
+          ]}
           action={
             <Button
               onClick={createDialog.onTrue}
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              New course
+              {t('list.newButton')}
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -222,7 +230,7 @@ export function CoursesListView() {
                 )
               }
               action={
-                <Tooltip title="Delete">
+                <Tooltip title={t('common:actions.delete')}>
                   <IconButton color="primary" onClick={confirmDialog.onTrue}>
                     <Iconify icon="solar:trash-bin-trash-bold" />
                   </IconButton>

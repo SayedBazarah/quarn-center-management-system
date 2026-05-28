@@ -1,0 +1,40 @@
+{
+  "list": {
+    "title": "Subscriptions",
+    "tabs": {
+      "all": "All",
+      "unpaid": "Unpaid",
+      "paid": "Paid"
+    },
+    "columns": {
+      "student": "Student",
+      "branch": "Branch",
+      "shift": "Shift",
+      "amount": "Amount",
+      "status": "Status",
+      "collectedBy": "Collected by"
+    },
+    "summary": {
+      "totalStudents": "Total students",
+      "unpaid": "Unpaid",
+      "collected": "Collected",
+      "pending": "Pending"
+    },
+    "toolbar": {
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "month": "Month",
+      "search": "Search by name or phone..."
+    }
+  },
+  "collectDialog": {
+    "title": "Collect subscription",
+    "fields": {
+      "note": "Note (optional)"
+    },
+    "toast": {
+      "collected": "Subscription collected!",
+      "failed": "Failed to collect subscription"
+    }
+  }
+}

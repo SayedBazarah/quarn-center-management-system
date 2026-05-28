@@ -1,0 +1,170 @@
+{
+  "list": {
+    "title": "Students",
+    "newButton": "New student",
+    "columns": {
+      "student": "Student",
+      "branch": "Branch",
+      "shift": "Shift",
+      "status": "Status"
+    },
+    "toolbar": {
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "shift": "Shift",
+      "allShifts": "All shifts",
+      "admin": "Admin",
+      "allAdmins": "All admins",
+      "teacher": "Teacher",
+      "allTeachers": "All teachers",
+      "search": "Search by name or phone..."
+    }
+  },
+  "dialog": {
+    "titleNew": "New student",
+    "titleEdit": "Edit student",
+    "create": "Create student",
+    "sections": {
+      "personal": "Personal details",
+      "assignment": "Assignment",
+      "guardian": "Guardian (optional)"
+    },
+    "fields": {
+      "parentName": "Parent name",
+      "parentPhone": "Parent phone"
+    },
+    "hints": {
+      "noBranches": "No branches found. Create a branch & shift first so students can be assigned.",
+      "noShifts": "No shifts in this branch",
+      "selectBranch": "Select a branch first"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 3 characters",
+      "phoneRequired": "Phone number is required",
+      "branchRequired": "Branch is required",
+      "shiftRequired": "Shift is required"
+    },
+    "toast": {
+      "created": "Student created!",
+      "updated": "Student updated!",
+      "createFailed": "Failed to create student",
+      "updateFailed": "Failed to update student"
+    }
+  },
+  "row": {
+    "reReview": "Re-review"
+  },
+  "details": {
+    "heading": "Student",
+    "editButton": "Edit student",
+    "tabs": {
+      "info": "Info",
+      "courses": "Courses",
+      "payments": "Payments",
+      "calendar": "Calendar",
+      "logs": "Logs"
+    },
+    "notFound": {
+      "title": "Student not found",
+      "subtitle": "This student may have been deleted."
+    },
+    "shiftSuffix": "{{shift}} shift",
+    "info": {
+      "headers": {
+        "personal": "Personal details",
+        "guardian": "Guardian",
+        "assignment": "Assignment"
+      },
+      "labels": {
+        "parent": "Parent",
+        "parentPhone": "Parent phone"
+      }
+    },
+    "courses": {
+      "enroll": "Enroll to course",
+      "emptyTitle": "Not enrolled in any course",
+      "emptySubtitle": "Use \"Enroll to course\" to enroll this student. Each enrollment has its own admin, teacher and notes.",
+      "blockedNotActive": "This student must be accepted (active) before they can be enrolled in a course.",
+      "blockedFinishFirst": "Finish the current enrollment (mark it completed or dropped) before enrolling in a new course."
+    },
+    "calendar": {
+      "weekly": "Weekly schedule",
+      "weeklyHelper": "Recurring class time based on the assigned <strong>{{shift}}</strong> shift.",
+      "noShift": "No shift assigned, so there is no recurring schedule yet.",
+      "comingTitle": "Session calendar coming soon",
+      "comingSubtitle": "Per-session attendance and a full month calendar will appear here once the Sessions module is wired to the API."
+    },
+    "payments": {
+      "collectButton": "Collect {{period}}",
+      "emptyTitle": "No payments yet",
+      "emptySubtitle": "Collected monthly subscriptions will appear here, along with who collected each.",
+      "undoTitle": "Undo payment",
+      "undoConfirm": "Remove the recorded subscription for <strong>{{period}}</strong>?",
+      "undoTooltip": "Undo payment",
+      "removed": "Payment removed",
+      "removeFailed": "Failed to remove payment",
+      "blockedNotActive": "Only active students have a monthly subscription to collect.",
+      "blockedAlreadyPaid": "{{period}} has already been collected."
+    },
+    "logs": {
+      "title": "Activity log",
+      "empty": "No activity yet",
+      "graduated": "Graduated",
+      "fired": "Fired (dropped out)",
+      "rejected": "Application rejected",
+      "accepted": "Accepted as active student",
+      "created": "Student record created",
+      "reasonPrefix": "Reason: {{reason}}"
+    }
+  },
+  "enrollDialog": {
+    "title": "Enroll to course",
+    "fields": {
+      "course": "Course",
+      "admin": "Admin (optional)",
+      "teacher": "Teacher (optional)"
+    },
+    "helper": "The monthly \"late\" countdown is measured from this date.",
+    "noMoreCourses": "No more active courses available to enroll in.",
+    "enroll": "Enroll",
+    "toast": {
+      "enrolled": "Student enrolled!",
+      "submitted": "Enrollment submitted — awaiting approval",
+      "failed": "Failed to enroll student"
+    }
+  },
+  "enrollmentCard": {
+    "unknownCourse": "Unknown course",
+    "starts": "Starts {{date}}",
+    "completionPendingTip": "A completion request is awaiting approval",
+    "changePendingTip": "An admin/teacher change is awaiting approval",
+    "completionPending": "Completion pending",
+    "changePending": "Change pending",
+    "actions": {
+      "markActive": "Mark as active",
+      "markCompleted": "Mark as completed",
+      "markDropped": "Mark as dropped",
+      "requestCompletion": "Request completion",
+      "unenroll": "Un-enroll"
+    },
+    "rejected": "This enrollment was rejected and can no longer be changed. Create a new enrollment to re-enroll the student.",
+    "notes": {
+      "count": "Notes ({{count}})",
+      "empty": "No notes yet. Add the first note below.",
+      "placeholder": "Add a note..."
+    },
+    "unenrollConfirm": "Remove the enrollment in <strong>{{course}}</strong>? Its notes will be deleted too.",
+    "toast": {
+      "noteAdded": "Note added!",
+      "noteFailed": "Failed to add note",
+      "updated": "Enrollment updated!",
+      "completionRequested": "Completion requested — awaiting approval",
+      "adminUpdated": "Admin updated!",
+      "teacherUpdated": "Teacher updated!",
+      "changeRequested": "Change requested — awaiting approval",
+      "updateFailed": "Update failed",
+      "removed": "Enrollment removed!",
+      "deleteFailed": "Delete failed"
+    }
+  }
+}

@@ -2,6 +2,7 @@ import type { IStudentItem } from 'src/types/student';
 import type { IPaymentItem } from 'src/types/payment';
 
 import dayjs from 'dayjs';
+import { Trans } from 'react-i18next';
 import { useState } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 
@@ -16,6 +17,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { fDate } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
 import { deletePayment, useGetPaymentsByStudent } from 'src/actions/payment';
 
 import { Label } from 'src/components/label';
@@ -39,6 +41,7 @@ const BILLABLE = ['ACTIVE', 'LATE'];
 type Props = { student: IStudentItem };
 
 export function StudentDetailsPayments({ student }: Props) {
+  const { t } = useTranslate(['students', 'common']);
   const collectDialog = useBoolean();
   const confirmDelete = useBoolean();
   const [target, setTarget] = useState<IPaymentItem | null>(null);
@@ -56,19 +59,19 @@ export function StudentDetailsPayments({ student }: Props) {
   const billable = BILLABLE.includes(student.status);
 
   const collectDisabledReason = !billable
-    ? 'Only active students have a monthly subscription to collect.'
+    ? t('details.payments.blockedNotActive')
     : paidThisMonth
-      ? `${periodLabel(currentPeriod)} has already been collected.`
+      ? t('details.payments.blockedAlreadyPaid', { period: periodLabel(currentPeriod) })
       : '';
 
   const handleDelete = async () => {
     if (!target) return;
     try {
       await deletePayment(target._id);
-      toast.success('Payment removed');
+      toast.success(t('details.payments.removed'));
       refetch();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to remove payment');
+      toast.error(err instanceof Error ? err.message : t('details.payments.removeFailed'));
     } finally {
       confirmDelete.onFalse();
       setTarget(null);
@@ -79,15 +82,18 @@ export function StudentDetailsPayments({ student }: Props) {
     <ConfirmDialog
       open={confirmDelete.value}
       onClose={confirmDelete.onFalse}
-      title="Undo payment"
+      title={t('details.payments.undoTitle')}
       content={
-        <>
-          Remove the recorded subscription for <strong>{periodLabel(target?.period)}</strong>?
-        </>
+        <Trans
+          i18nKey="details.payments.undoConfirm"
+          ns="students"
+          values={{ period: periodLabel(target?.period) }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button variant="contained" color="error" onClick={handleDelete}>
-          Undo
+          {t('common:actions.undo')}
         </Button>
       }
     />
@@ -105,7 +111,7 @@ export function StudentDetailsPayments({ student }: Props) {
                 onClick={collectDialog.onTrue}
                 disabled={!!collectDisabledReason}
               >
-                Collect {periodLabel(currentPeriod)}
+                {t('details.payments.collectButton', { period: periodLabel(currentPeriod) })}
               </Button>
             </Box>
           </Tooltip>
@@ -117,8 +123,8 @@ export function StudentDetailsPayments({ student }: Props) {
       ) : payments.length === 0 ? (
         <Card>
           <EmptyContent
-            title="No payments yet"
-            description="Collected monthly subscriptions will appear here, along with who collected each."
+            title={t('details.payments.emptyTitle')}
+            description={t('details.payments.emptySubtitle')}
             sx={{ py: 8 }}
           />
         </Card>
@@ -142,7 +148,7 @@ export function StudentDetailsPayments({ student }: Props) {
                   </Box>
 
                   <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    Collected by {payment.collectedBy?.name ?? 'Unknown'} · {fDate(payment.collectedAt)}
+                    Collected by {payment.collectedBy?.name ?? t('common:misc.unknown')} · {fDate(payment.collectedAt)}
                   </Typography>
 
                   {payment.note && (
@@ -153,7 +159,7 @@ export function StudentDetailsPayments({ student }: Props) {
                 </Box>
 
                 {canCollect && (
-                  <Tooltip title="Undo payment" placement="top" arrow>
+                  <Tooltip title={t('details.payments.undoTooltip')} placement="top" arrow>
                     <IconButton
                       color="default"
                       onClick={() => {

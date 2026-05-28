@@ -15,6 +15,7 @@ import TableHead from '@mui/material/TableHead';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { useTranslate } from 'src/locales';
 import { useGetEnrollmentsByStaff } from 'src/actions/enrollment';
 
 import { Label } from 'src/components/label';
@@ -30,17 +31,18 @@ function statusColor(status: EnrollmentStatus): LabelColor {
   return status === 'ACTIVE' ? 'success' : status === 'COMPLETED' ? 'info' : 'error';
 }
 
-function roleFor(enrollment: IEnrollmentItem, userId: string): string {
-  const asAdmin = enrollment.adminId?._id === userId;
-  const asTeacher = enrollment.teacherId?._id === userId;
-  if (asAdmin && asTeacher) return 'Admin & Teacher';
-  if (asAdmin) return 'Admin';
-  if (asTeacher) return 'Teacher';
-  return '—';
-}
-
 export function UserDetailsStudents({ user }: Props) {
+  const { t } = useTranslate(['users', 'common']);
   const { enrollments, loading } = useGetEnrollmentsByStaff(user.id);
+
+  const roleFor = (enrollment: IEnrollmentItem, userId: string): string => {
+    const asAdmin = enrollment.adminId?._id === userId;
+    const asTeacher = enrollment.teacherId?._id === userId;
+    if (asAdmin && asTeacher) return t('details.studentsTab.adminTeacher');
+    if (asAdmin) return t('details.studentsTab.adminOnly');
+    if (asTeacher) return t('details.studentsTab.teacherOnly');
+    return t('common:misc.deletedDash');
+  };
 
   if (loading) {
     return <LoadingScreen />;
@@ -50,8 +52,8 @@ export function UserDetailsStudents({ user }: Props) {
     return (
       <Card>
         <EmptyContent
-          title="No students"
-          description="This staff member isn’t assigned to any course enrollments yet."
+          title={t('details.studentsTab.emptyTitle')}
+          description={t('details.studentsTab.emptySubtitle')}
           sx={{ py: 8 }}
         />
       </Card>
@@ -64,10 +66,10 @@ export function UserDetailsStudents({ user }: Props) {
         <Table sx={{ minWidth: 720 }}>
           <TableHead>
             <TableRow>
-              <TableCell>Student</TableCell>
-              <TableCell>Course</TableCell>
-              <TableCell>Assigned as</TableCell>
-              <TableCell>Status</TableCell>
+              <TableCell>{t('details.studentsTab.columns.student')}</TableCell>
+              <TableCell>{t('details.studentsTab.columns.course')}</TableCell>
+              <TableCell>{t('details.studentsTab.columns.assignedAs')}</TableCell>
+              <TableCell>{t('details.studentsTab.columns.status')}</TableCell>
             </TableRow>
           </TableHead>
 
@@ -94,7 +96,7 @@ export function UserDetailsStudents({ user }: Props) {
                           </Link>
                         ) : (
                           <Box component="span" sx={{ typography: 'body2' }}>
-                            Unknown student
+                            {t('details.studentsTab.unknownStudent')}
                           </Box>
                         )}
                         <Box component="div" sx={{ color: 'text.disabled', typography: 'caption' }}>
@@ -105,7 +107,7 @@ export function UserDetailsStudents({ user }: Props) {
                   </TableCell>
 
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                    {enrollment.courseId?.name ?? '—'}
+                    {enrollment.courseId?.name ?? t('common:misc.deletedDash')}
                   </TableCell>
 
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{roleFor(enrollment, user.id)}</TableCell>

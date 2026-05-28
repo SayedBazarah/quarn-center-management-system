@@ -17,6 +17,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
+import { useTranslate } from 'src/locales';
 import { useGetCourses } from 'src/actions/course';
 import { createEnrollment } from 'src/actions/enrollment';
 
@@ -46,6 +47,7 @@ export function StudentEnrollDialog({
   admins,
   teachers,
 }: Props) {
+  const { t } = useTranslate(['students', 'common']);
   const { courses, loading } = useGetCourses();
   const { has } = usePermissions();
   // A non-approver (Supervisor) creates a PENDING enrollment that awaits approval.
@@ -81,10 +83,12 @@ export function StudentEnrollDialog({
         adminId: adminId || undefined,
         teacherId: teacherId || undefined,
       });
-      toast.success(isApprover ? 'Student enrolled!' : 'Enrollment submitted — awaiting approval');
+      toast.success(
+        isApprover ? t('enrollDialog.toast.enrolled') : t('enrollDialog.toast.submitted')
+      );
       onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to enroll student');
+      toast.error(err instanceof Error ? err.message : t('enrollDialog.toast.failed'));
     } finally {
       setSubmitting(false);
     }
@@ -92,20 +96,20 @@ export function StudentEnrollDialog({
 
   return (
     <Dialog fullWidth maxWidth="xs" open={open} onClose={onClose}>
-      <DialogTitle sx={{ pb: 2 }}>Enroll to course</DialogTitle>
+      <DialogTitle sx={{ pb: 2 }}>{t('enrollDialog.title')}</DialogTitle>
 
       <DialogContent>
         {!loading && available.length === 0 ? (
           <Alert severity="info" sx={{ mt: 1 }}>
-            No more active courses available to enroll in.
+            {t('enrollDialog.noMoreCourses')}
           </Alert>
         ) : (
           <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
             <FormControl fullWidth>
-              <InputLabel id="enroll-course-label">Course</InputLabel>
+              <InputLabel id="enroll-course-label">{t('enrollDialog.fields.course')}</InputLabel>
               <Select
                 labelId="enroll-course-label"
-                label="Course"
+                label={t('enrollDialog.fields.course')}
                 value={courseId}
                 onChange={(event) => setCourseId(event.target.value)}
                 disabled={loading}
@@ -119,27 +123,27 @@ export function StudentEnrollDialog({
             </FormControl>
 
             <DatePicker
-              label="Start date"
+              label={t('common:fields.startDate')}
               value={startDate}
               onChange={(value) => setStartDate(value)}
               slotProps={{
                 textField: {
                   fullWidth: true,
-                  helperText: 'The monthly “late” countdown is measured from this date.',
+                  helperText: t('enrollDialog.helper'),
                 },
               }}
             />
 
             <FormControl fullWidth>
-              <InputLabel id="enroll-admin-label">Admin (optional)</InputLabel>
+              <InputLabel id="enroll-admin-label">{t('enrollDialog.fields.admin')}</InputLabel>
               <Select
                 labelId="enroll-admin-label"
-                label="Admin (optional)"
+                label={t('enrollDialog.fields.admin')}
                 value={adminId}
                 onChange={(event) => setAdminId(event.target.value)}
               >
                 <MenuItem value="">
-                  <em>None</em>
+                  <em>{t('common:misc.none')}</em>
                 </MenuItem>
                 {admins.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
@@ -150,15 +154,15 @@ export function StudentEnrollDialog({
             </FormControl>
 
             <FormControl fullWidth>
-              <InputLabel id="enroll-teacher-label">Teacher (optional)</InputLabel>
+              <InputLabel id="enroll-teacher-label">{t('enrollDialog.fields.teacher')}</InputLabel>
               <Select
                 labelId="enroll-teacher-label"
-                label="Teacher (optional)"
+                label={t('enrollDialog.fields.teacher')}
                 value={teacherId}
                 onChange={(event) => setTeacherId(event.target.value)}
               >
                 <MenuItem value="">
-                  <em>None</em>
+                  <em>{t('common:misc.none')}</em>
                 </MenuItem>
                 {teachers.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
@@ -173,10 +177,10 @@ export function StudentEnrollDialog({
 
       <DialogActions>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button variant="contained" onClick={handleSubmit} loading={submitting} disabled={!courseId}>
-          Enroll
+          {t('enrollDialog.enroll')}
         </Button>
       </DialogActions>
     </Dialog>

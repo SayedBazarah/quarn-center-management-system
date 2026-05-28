@@ -1,15 +1,16 @@
-import { CONFIG } from 'src/global-config';
+import { useTranslate } from 'src/locales';
 
 import { StudentsListView } from 'src/sections/students/view';
 
 // ----------------------------------------------------------------------
 
-const metadata = { title: `Students | Dashboard - ${CONFIG.appName}` };
-
 export default function Page() {
+  const { t } = useTranslate(['students', 'common']);
+  const title = `${t('list.title')} | ${t('common:breadcrumbs.dashboard')} - ${t('common:app.name')}`;
+
   return (
     <>
-      <title>{metadata.title}</title>
+      <title>{title}</title>
 
       <StudentsListView />
     </>

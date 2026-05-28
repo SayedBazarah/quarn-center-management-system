@@ -15,6 +15,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
+import { useTranslate } from 'src/locales';
 import { createUser, updateUser, useUserFormOptions } from 'src/actions/user';
 
 import { toast } from 'src/components/snackbar';
@@ -24,27 +25,32 @@ import { GENDER_OPTIONS } from './utils';
 
 // ----------------------------------------------------------------------
 
-const strongPassword = zod
-  .string()
-  .min(8, { error: 'Password must be at least 8 characters' })
-  .refine((p) => /[a-z]/.test(p), { error: 'Must contain a lowercase letter' })
-  .refine((p) => /[A-Z]/.test(p), { error: 'Must contain an uppercase letter' })
-  .refine((p) => /\d/.test(p), { error: 'Must contain a number' });
+type TFn = (key: string) => string;
 
-function makeSchema(isEdit: boolean) {
+function makeStrongPassword(t: TFn) {
+  return zod
+    .string()
+    .min(8, { error: t('dialog.validation.passwordMin') })
+    .refine((p) => /[a-z]/.test(p), { error: t('dialog.validation.passwordLower') })
+    .refine((p) => /[A-Z]/.test(p), { error: t('dialog.validation.passwordUpper') })
+    .refine((p) => /\d/.test(p), { error: t('dialog.validation.passwordDigit') });
+}
+
+function makeSchema(isEdit: boolean, t: TFn) {
+  const strongPassword = makeStrongPassword(t);
   return zod.object({
-    name: zod.string().min(3, { error: 'Name must be at least 3 characters' }),
+    name: zod.string().min(3, { error: t('dialog.validation.nameMin') }),
     username: zod
       .string()
-      .min(3, { error: 'Username must be at least 3 characters' })
-      .regex(/^[a-z0-9_.]+$/, { error: 'Lowercase letters, numbers, _ and . only' }),
+      .min(3, { error: t('dialog.validation.usernameMin') })
+      .regex(/^[a-z0-9_.]+$/, { error: t('dialog.validation.usernameChars') }),
     // On edit, blank means "keep current"; otherwise it must be strong.
     password: isEdit ? zod.union([zod.literal(''), strongPassword]).optional() : strongPassword,
     email: zod.string().optional(),
     phone: zod.string().optional(),
     nationalId: zod.string().optional(),
     gender: zod.string().optional(),
-    roleId: zod.string().min(1, { error: 'Role is required' }),
+    roleId: zod.string().min(1, { error: t('dialog.validation.roleRequired') }),
     branchIds: zod.array(zod.string()),
     isActive: zod.boolean(),
   });
@@ -92,12 +98,13 @@ type Props = {
 };
 
 export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props) {
+  const { t } = useTranslate(['users', 'common']);
   const isEdit = !!currentUser;
 
   const { roles, branches } = useUserFormOptions(open);
 
   const defaultValues = useMemo(() => toFormValues(currentUser), [currentUser]);
-  const schema = useMemo(() => makeSchema(isEdit), [isEdit]);
+  const schema = useMemo(() => makeSchema(isEdit, t), [isEdit, t]);
 
   const methods = useForm<UserFormSchemaType>({
     mode: 'onSubmit',
@@ -128,14 +135,20 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
     try {
       if (isEdit) {
         await updateUser(currentUser!.id, payload);
-        toast.success('User updated!');
+        toast.success(t('dialog.toast.updated'));
       } else {
         await createUser(payload);
-        toast.success('User created!');
+        toast.success(t('dialog.toast.created'));
       }
       onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Failed to ${isEdit ? 'update' : 'create'} user`);
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : isEdit
+            ? t('dialog.toast.updateFailed')
+            : t('dialog.toast.createFailed')
+      );
     }
   });
 
@@ -144,11 +157,13 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
   return (
     <Dialog fullWidth maxWidth="md" open={open} onClose={handleClose}>
       <Form methods={methods} onSubmit={onSubmit}>
-        <DialogTitle sx={{ pb: 2 }}>{isEdit ? 'Edit user' : 'New user'}</DialogTitle>
+        <DialogTitle sx={{ pb: 2 }}>
+          {isEdit ? t('dialog.titleEdit') : t('dialog.titleNew')}
+        </DialogTitle>
 
         <DialogContent sx={{ typography: 'body2' }}>
           <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            Account
+            {t('dialog.sections.account')}
           </Typography>
 
           <Box
@@ -159,14 +174,14 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
               gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
             }}
           >
-            <Field.Text name="name" label="Full name" />
-            <Field.Text name="username" label="Username" disabled={isEdit} />
+            <Field.Text name="name" label={t('common:fields.fullName')} />
+            <Field.Text name="username" label={t('common:fields.username')} disabled={isEdit} />
             <Field.Text
               name="password"
-              label={isEdit ? 'New password (leave blank to keep)' : 'Password'}
+              label={isEdit ? t('dialog.fields.newPassword') : t('common:fields.password')}
               type="password"
             />
-            <Field.Select name="roleId" label="Role">
+            <Field.Select name="roleId" label={t('common:fields.role')}>
               {roles.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
@@ -178,7 +193,7 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
           <Divider sx={{ my: 3, borderStyle: 'dashed' }} />
 
           <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            Contact & scope
+            {t('dialog.sections.contactScope')}
           </Typography>
 
           <Box
@@ -189,13 +204,13 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
               gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
             }}
           >
-            <Field.Text name="email" label="Email address (optional)" />
-            <Field.Text name="phone" label="Phone number (optional)" />
-            <Field.Text name="nationalId" label="National ID (optional)" />
+            <Field.Text name="email" label={`${t('common:fields.email')} ${t('common:misc.optional')}`} />
+            <Field.Text name="phone" label={`${t('common:fields.phoneNumber')} ${t('common:misc.optional')}`} />
+            <Field.Text name="nationalId" label={`${t('common:fields.nationalId')} ${t('common:misc.optional')}`} />
 
-            <Field.Select name="gender" label="Gender (optional)">
+            <Field.Select name="gender" label={`${t('common:fields.gender')} ${t('common:misc.optional')}`}>
               <MenuItem value="">
-                <em>None</em>
+                <em>{t('common:misc.none')}</em>
               </MenuItem>
               {GENDER_OPTIONS.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
@@ -209,24 +224,24 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
                 checkbox
                 chip
                 name="branchIds"
-                label="Branches"
-                placeholder="All branches (leave empty for full access)"
+                label={t('common:fields.branches')}
+                placeholder={t('dialog.fields.branchesAll')}
                 options={branchOptions}
               />
             </Box>
           </Box>
 
           <Box sx={{ mt: 3 }}>
-            <Field.Switch name="isActive" label="Active account" />
+            <Field.Switch name="isActive" label={t('dialog.fields.activeAccount')} />
           </Box>
         </DialogContent>
 
         <DialogActions>
           <Button variant="outlined" color="inherit" onClick={handleClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" variant="contained" loading={isSubmitting}>
-            {isEdit ? 'Save changes' : 'Create user'}
+            {isEdit ? t('common:actions.saveChanges') : t('dialog.create')}
           </Button>
         </DialogActions>
       </Form>

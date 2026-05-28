@@ -1,0 +1,11 @@
+{
+  "welcome": "مرحباً بعودتك، {{name}} 👋",
+  "welcomeNoName": "مرحباً بعودتك 👋",
+  "subtitle": "نظرة عامة على مركز تحفيظ القرآن.",
+  "tiles": {
+    "students": "الطلاب",
+    "branches": "الفروع",
+    "courses": "الدورات",
+    "staffUsers": "الموظفون"
+  }
+}

@@ -2,6 +2,7 @@ import type { TableHeadCellProps } from 'src/components/table';
 import type { IStudentItem, IStudentTableFilters } from 'src/types/student';
 
 import { varAlpha } from 'minimal-shared/utils';
+import { Trans } from 'react-i18next';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
 
@@ -17,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetAllEnrollments } from 'src/actions/enrollment';
 import { deleteStudent, reviewStudent, useGetStudents } from 'src/actions/student';
@@ -47,19 +49,19 @@ import { getStatusColor, STUDENT_STATUS_OPTIONS } from '../utils';
 
 // ----------------------------------------------------------------------
 
-const STATUS_OPTIONS = [{ value: 'all', label: 'All' }, ...STUDENT_STATUS_OPTIONS];
-
-const TABLE_HEAD: TableHeadCellProps[] = [
-  { id: 'name', label: 'Student' },
-  { id: 'branch', label: 'Branch', width: 160 },
-  { id: 'shift', label: 'Shift', width: 140 },
-  { id: 'status', label: 'Status', width: 110 },
-  { id: '', width: 100 },
-];
-
-// ----------------------------------------------------------------------
-
 export function StudentsListView() {
+  const { t } = useTranslate(['students', 'common']);
+
+  const STATUS_OPTIONS = [{ value: 'all', label: t('common:tabs.all') }, ...STUDENT_STATUS_OPTIONS];
+
+  const TABLE_HEAD: TableHeadCellProps[] = [
+    { id: 'name', label: t('list.columns.student') },
+    { id: 'branch', label: t('list.columns.branch'), width: 160 },
+    { id: 'shift', label: t('list.columns.shift'), width: 140 },
+    { id: 'status', label: t('list.columns.status'), width: 110 },
+    { id: '', width: 100 },
+  ];
+
   const table = useTable();
 
   const confirmDialog = useBoolean();
@@ -156,12 +158,12 @@ export function StudentsListView() {
         await deleteStudent(id);
         setTableData((prev) => prev.filter((row) => row.id !== id));
         table.onUpdatePageDeleteRow(dataInPage.length);
-        toast.success('Delete success!');
+        toast.success(t('common:delete.success'));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Delete failed');
+        toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
       }
     },
-    [dataInPage.length, table]
+    [dataInPage.length, table, t]
   );
 
   const handleReviewRow = useCallback(
@@ -182,11 +184,11 @@ export function StudentsListView() {
       await Promise.all(table.selected.map((id) => deleteStudent(id)));
       setTableData((prev) => prev.filter((row) => !table.selected.includes(row.id)));
       table.onUpdatePageDeleteRows(dataInPage.length, dataFiltered.length);
-      toast.success('Delete success!');
+      toast.success(t('common:delete.success'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
     }
-  }, [dataFiltered.length, dataInPage.length, table]);
+  }, [dataFiltered.length, dataInPage.length, table, t]);
 
   const handleFilterStatus = useCallback(
     (event: React.SyntheticEvent, newValue: string) => {
@@ -200,11 +202,14 @@ export function StudentsListView() {
     <ConfirmDialog
       open={confirmDialog.value}
       onClose={confirmDialog.onFalse}
-      title="Delete"
+      title={t('common:delete.title')}
       content={
-        <>
-          Are you sure want to delete <strong>{table.selected.length}</strong> students?
-        </>
+        <Trans
+          i18nKey="delete.confirmBulkStudents"
+          ns="common"
+          values={{ count: table.selected.length }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button
@@ -215,7 +220,7 @@ export function StudentsListView() {
             confirmDialog.onFalse();
           }}
         >
-          Delete
+          {t('common:actions.delete')}
         </Button>
       }
     />
@@ -225,15 +230,18 @@ export function StudentsListView() {
     <>
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Students"
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Students' }]}
+          heading={t('list.title')}
+          links={[
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title') },
+          ]}
           action={
             <Button
               onClick={createDialog.onTrue}
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              New student
+              {t('list.newButton')}
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -293,7 +301,7 @@ export function StudentsListView() {
                 )
               }
               action={
-                <Tooltip title="Delete">
+                <Tooltip title={t('common:actions.delete')}>
                   <IconButton color="primary" onClick={confirmDialog.onTrue}>
                     <Iconify icon="solar:trash-bin-trash-bold" />
                   </IconButton>

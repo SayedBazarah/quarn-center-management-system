@@ -1,0 +1,92 @@
+{
+  "list": {
+    "title": "Users",
+    "newButton": "New user",
+    "columns": {
+      "name": "Name",
+      "contact": "Contact",
+      "role": "Role",
+      "branches": "Branches",
+      "status": "Status"
+    },
+    "toolbar": {
+      "role": "Role",
+      "allRoles": "All roles",
+      "search": "Search by name, username or email..."
+    },
+    "allBranches": "All branches"
+  },
+  "dialog": {
+    "titleNew": "New user",
+    "titleEdit": "Edit user",
+    "create": "Create user",
+    "sections": {
+      "account": "Account",
+      "contactScope": "Contact & scope"
+    },
+    "fields": {
+      "newPassword": "New password (leave blank to keep)",
+      "branchesAll": "All branches (leave empty for full access)",
+      "activeAccount": "Active account"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 3 characters",
+      "usernameMin": "Username must be at least 3 characters",
+      "usernameChars": "Lowercase letters, numbers, _ and . only",
+      "passwordMin": "Password must be at least 8 characters",
+      "passwordLower": "Must contain a lowercase letter",
+      "passwordUpper": "Must contain an uppercase letter",
+      "passwordDigit": "Must contain a number",
+      "roleRequired": "Role is required"
+    },
+    "toast": {
+      "created": "User created!",
+      "updated": "User updated!",
+      "createFailed": "Failed to create user",
+      "updateFailed": "Failed to update user"
+    }
+  },
+  "details": {
+    "heading": "User",
+    "editButton": "Edit user",
+    "tabs": {
+      "info": "Info",
+      "permissions": "Permissions",
+      "students": "Students"
+    },
+    "notFound": {
+      "title": "User not found",
+      "subtitle": "This user may have been deleted."
+    },
+    "info": {
+      "headers": {
+        "account": "Account",
+        "contact": "Contact",
+        "branchAccess": "Branch access"
+      },
+      "fullAccess": "Full access (all branches)",
+      "allBranches": "All branches"
+    },
+    "permissions": {
+      "superAdmin": "Super administrator",
+      "superAdminDesc": "The <strong>{{role}}</strong> role bypasses all permission checks and has full access to every part of the system.",
+      "noneTitle": "No permissions",
+      "noneSubtitle": "This role has no permissions assigned.",
+      "countSuffix": "{{count}} permissions"
+    },
+    "studentsTab": {
+      "emptyTitle": "No students",
+      "emptySubtitle": "This staff member isn't assigned to any course enrollments yet.",
+      "columns": {
+        "student": "Student",
+        "course": "Course",
+        "assignedAs": "Assigned as",
+        "status": "Status"
+      },
+      "adminTeacher": "Admin & Teacher",
+      "adminOnly": "Admin",
+      "teacherOnly": "Teacher",
+      "unknownStudent": "Unknown student"
+    }
+  }
+}

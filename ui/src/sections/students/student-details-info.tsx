@@ -10,6 +10,8 @@ import CardHeader from '@mui/material/CardHeader';
 
 import { fDate } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
+
 import { Iconify } from 'src/components/iconify';
 
 import { GENDER_OPTIONS } from './utils';
@@ -29,6 +31,8 @@ function DetailRow({ icon, label, value }: { icon: string; label: string; value?
 }
 
 export function StudentDetailsInfo({ student }: Props) {
+  const { t } = useTranslate(['students', 'common']);
+
   const genderLabel = GENDER_OPTIONS.find((g) => g.value === student.gender)?.label;
 
   const fee = student.shiftId
@@ -39,49 +43,49 @@ export function StudentDetailsInfo({ student }: Props) {
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 6 }}>
         <Card>
-          <CardHeader title="Personal details" />
+          <CardHeader title={t('details.info.headers.personal')} />
           <Stack spacing={2} sx={{ p: 3 }}>
-            <DetailRow icon="solar:phone-bold" label="Phone" value={student.phone} />
-            <DetailRow icon="solar:letter-bold" label="Email" value={student.email} />
-            <DetailRow icon="solar:user-id-bold" label="National ID" value={student.nationalId} />
-            <DetailRow icon="solar:user-rounded-bold" label="Gender" value={genderLabel} />
+            <DetailRow icon="solar:phone-bold" label={t('common:fields.phone')} value={student.phone} />
+            <DetailRow icon="solar:letter-bold" label={t('common:fields.email')} value={student.email} />
+            <DetailRow icon="solar:user-id-bold" label={t('common:fields.nationalId')} value={student.nationalId} />
+            <DetailRow icon="solar:user-rounded-bold" label={t('common:fields.gender')} value={genderLabel} />
             <DetailRow
               icon="solar:calendar-date-bold"
-              label="Birth date"
+              label={t('common:fields.birthDate')}
               value={student.birthDate ? fDate(student.birthDate) : undefined}
             />
-            <DetailRow icon="solar:flag-bold" label="Address" value={student.address} />
+            <DetailRow icon="solar:flag-bold" label={t('common:fields.address')} value={student.address} />
           </Stack>
         </Card>
 
         <Card sx={{ mt: 3 }}>
-          <CardHeader title="Guardian" />
+          <CardHeader title={t('details.info.headers.guardian')} />
           <Stack spacing={2} sx={{ p: 3 }}>
-            <DetailRow icon="solar:users-group-rounded-bold" label="Parent" value={student.parentName} />
-            <DetailRow icon="solar:phone-bold" label="Parent phone" value={student.parentPhone} />
+            <DetailRow icon="solar:users-group-rounded-bold" label={t('details.info.labels.parent')} value={student.parentName} />
+            <DetailRow icon="solar:phone-bold" label={t('details.info.labels.parentPhone')} value={student.parentPhone} />
           </Stack>
         </Card>
       </Grid>
 
       <Grid size={{ xs: 12, md: 6 }}>
         <Card>
-          <CardHeader title="Assignment" />
+          <CardHeader title={t('details.info.headers.assignment')} />
           <Stack spacing={2} sx={{ p: 3 }}>
-            <DetailRow icon="solar:home-angle-bold-duotone" label="Branch" value={student.branchId?.name} />
-            <DetailRow icon="solar:clock-circle-bold" label="Shift" value={student.shiftId?.name} />
+            <DetailRow icon="solar:home-angle-bold-duotone" label={t('common:fields.branch')} value={student.branchId?.name} />
+            <DetailRow icon="solar:clock-circle-bold" label={t('common:fields.shift')} value={student.shiftId?.name} />
           </Stack>
           <Divider sx={{ borderStyle: 'dashed' }} />
           <Stack spacing={2} sx={{ p: 3 }}>
-            <DetailRow icon="solar:wad-of-money-bold" label="Fees" value={fee} />
+            <DetailRow icon="solar:wad-of-money-bold" label={t('common:misc.fees')} value={fee} />
             <DetailRow
               icon="solar:bill-list-bold"
-              label="Registration"
+              label={t('common:misc.registration')}
               value={
                 <Typography
                   variant="body2"
                   sx={{ color: student.registrationFeePaid ? 'success.main' : 'warning.main' }}
                 >
-                  {student.registrationFeePaid ? 'Paid' : 'Not paid'}
+                  {student.registrationFeePaid ? t('common:status.paid') : t('common:status.unpaid')}
                 </Typography>
               }
             />

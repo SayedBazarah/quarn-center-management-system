@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 
+import { useTranslate } from 'src/locales';
 import { useStudentFormOptions } from 'src/actions/student';
 import { useGetEnrollmentsByStudent } from 'src/actions/enrollment';
 
@@ -27,6 +28,7 @@ import { StudentEnrollmentCard } from './student-enrollment-card';
 type Props = { student: IStudentItem };
 
 export function StudentDetailsCourses({ student }: Props) {
+  const { t } = useTranslate('students');
   const enrollDialog = useBoolean();
 
   const { enrollments, loading, error, refetch } = useGetEnrollmentsByStudent(student.id);
@@ -53,9 +55,9 @@ export function StudentDetailsCourses({ student }: Props) {
   );
   const studentActive = student.status === 'ACTIVE';
   const enrollDisabledReason = !studentActive
-    ? 'This student must be accepted (active) before they can be enrolled in a course.'
+    ? t('details.courses.blockedNotActive')
     : hasOpenEnrollment
-      ? 'Finish the current enrollment (mark it completed or dropped) before enrolling in a new course.'
+      ? t('details.courses.blockedFinishFirst')
       : '';
 
   // Only staff who work in the student's branch can be assigned (staff may
@@ -78,7 +80,7 @@ export function StudentDetailsCourses({ student }: Props) {
                 onClick={enrollDialog.onTrue}
                 disabled={!!enrollDisabledReason}
               >
-                Enroll to course
+                {t('details.courses.enroll')}
               </Button>
             </Box>
           </Tooltip>
@@ -90,8 +92,8 @@ export function StudentDetailsCourses({ student }: Props) {
       ) : enrollments.length === 0 ? (
         <Card>
           <EmptyContent
-            title="Not enrolled in any course"
-            description="Use “Enroll to course” to enroll this student. Each enrollment has its own admin, teacher and notes."
+            title={t('details.courses.emptyTitle')}
+            description={t('details.courses.emptySubtitle')}
             sx={{ py: 8 }}
           />
         </Card>

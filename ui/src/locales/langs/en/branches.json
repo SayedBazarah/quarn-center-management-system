@@ -1,0 +1,88 @@
+{
+  "list": {
+    "title": "Branches",
+    "newButton": "New branch",
+    "columns": {
+      "branch": "Branch",
+      "address": "Address",
+      "phone": "Phone",
+      "status": "Status"
+    }
+  },
+  "dialog": {
+    "titleNew": "New branch",
+    "titleEdit": "Edit branch",
+    "create": "Create branch",
+    "fields": {
+      "name": "Branch name",
+      "active": "Active branch"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 2 characters"
+    },
+    "toast": {
+      "created": "Branch created!",
+      "updated": "Branch updated!",
+      "createFailed": "Failed to create branch",
+      "updateFailed": "Failed to update branch"
+    }
+  },
+  "shiftDialog": {
+    "titleNew": "New shift",
+    "titleEdit": "Edit shift",
+    "create": "Create shift",
+    "fields": {
+      "name": "Shift name",
+      "active": "Active shift"
+    },
+    "placeholders": {
+      "name": "e.g. Morning",
+      "startTime": "08:00",
+      "endTime": "11:00"
+    },
+    "validation": {
+      "nameMin": "Name must be at least 2 characters",
+      "timeFormat": "Expected HH:mm (24h)",
+      "feeMin": "Must be 0 or more"
+    },
+    "toast": {
+      "created": "Shift created!",
+      "updated": "Shift updated!",
+      "createFailed": "Failed to create shift",
+      "updateFailed": "Failed to update shift"
+    }
+  },
+  "details": {
+    "heading": "Branch",
+    "editButton": "Edit branch",
+    "tabs": {
+      "info": "Info",
+      "shifts": "Shifts",
+      "students": "Students"
+    },
+    "notFound": {
+      "title": "Branch not found",
+      "subtitle": "This branch may have been deleted."
+    },
+    "noAddress": "No address"
+  },
+  "shifts": {
+    "newButton": "New shift",
+    "emptyTitle": "No shifts yet",
+    "emptySubtitle": "Add a shift to define class times and the fees students pay.",
+    "columns": {
+      "shift": "Shift",
+      "time": "Time",
+      "registrationFee": "Registration fee",
+      "monthlyFee": "Monthly fee",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "deleteTitle": "Delete shift",
+    "deleteConfirm": "Are you sure want to delete <strong>{{name}}</strong>?",
+    "toast": {
+      "deleted": "Shift deleted!",
+      "deleteFailed": "Delete failed"
+    }
+  }
+}

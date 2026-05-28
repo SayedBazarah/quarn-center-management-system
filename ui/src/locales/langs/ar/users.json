@@ -1,0 +1,92 @@
+{
+  "list": {
+    "title": "المستخدمون",
+    "newButton": "مستخدم جديد",
+    "columns": {
+      "name": "الاسم",
+      "contact": "بيانات التواصل",
+      "role": "الدور",
+      "branches": "الفروع",
+      "status": "الحالة"
+    },
+    "toolbar": {
+      "role": "الدور",
+      "allRoles": "كل الأدوار",
+      "search": "ابحث بالاسم أو اسم المستخدم أو البريد..."
+    },
+    "allBranches": "كل الفروع"
+  },
+  "dialog": {
+    "titleNew": "مستخدم جديد",
+    "titleEdit": "تعديل المستخدم",
+    "create": "إنشاء المستخدم",
+    "sections": {
+      "account": "الحساب",
+      "contactScope": "التواصل والنطاق"
+    },
+    "fields": {
+      "newPassword": "كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)",
+      "branchesAll": "كل الفروع (اتركها فارغة للوصول الكامل)",
+      "activeAccount": "حساب نشط"
+    },
+    "validation": {
+      "nameMin": "يجب ألا يقل الاسم عن 3 أحرف",
+      "usernameMin": "يجب ألا يقل اسم المستخدم عن 3 أحرف",
+      "usernameChars": "أحرف صغيرة وأرقام و _ و . فقط",
+      "passwordMin": "يجب ألا تقل كلمة المرور عن 8 أحرف",
+      "passwordLower": "يجب أن تحتوي على حرف صغير",
+      "passwordUpper": "يجب أن تحتوي على حرف كبير",
+      "passwordDigit": "يجب أن تحتوي على رقم",
+      "roleRequired": "الدور مطلوب"
+    },
+    "toast": {
+      "created": "تم إنشاء المستخدم!",
+      "updated": "تم تحديث المستخدم!",
+      "createFailed": "تعذّر إنشاء المستخدم",
+      "updateFailed": "تعذّر تحديث المستخدم"
+    }
+  },
+  "details": {
+    "heading": "المستخدم",
+    "editButton": "تعديل المستخدم",
+    "tabs": {
+      "info": "البيانات",
+      "permissions": "الصلاحيات",
+      "students": "الطلاب"
+    },
+    "notFound": {
+      "title": "المستخدم غير موجود",
+      "subtitle": "ربما تم حذف هذا المستخدم."
+    },
+    "info": {
+      "headers": {
+        "account": "الحساب",
+        "contact": "بيانات التواصل",
+        "branchAccess": "صلاحية الفروع"
+      },
+      "fullAccess": "وصول كامل (جميع الفروع)",
+      "allBranches": "كل الفروع"
+    },
+    "permissions": {
+      "superAdmin": "مدير عام",
+      "superAdminDesc": "دور <strong>{{role}}</strong> يتجاوز جميع فحوصات الصلاحيات ويملك وصولاً كاملاً لكل أجزاء النظام.",
+      "noneTitle": "لا توجد صلاحيات",
+      "noneSubtitle": "هذا الدور لا يملك أي صلاحيات معيّنة.",
+      "countSuffix": "{{count}} صلاحية"
+    },
+    "studentsTab": {
+      "emptyTitle": "لا يوجد طلاب",
+      "emptySubtitle": "هذا الموظف غير معيّن في أي تسجيلات دورات بعد.",
+      "columns": {
+        "student": "الطالب",
+        "course": "الدورة",
+        "assignedAs": "معيّن كـ",
+        "status": "الحالة"
+      },
+      "adminTeacher": "مشرف ومعلم",
+      "adminOnly": "مشرف",
+      "teacherOnly": "معلم",
+      "unknownStudent": "طالب غير معروف"
+    }
+  }
+}

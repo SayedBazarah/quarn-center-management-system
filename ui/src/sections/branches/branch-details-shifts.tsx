@@ -1,6 +1,7 @@
 import type { IShiftItem, IBranchItem } from 'src/types/branch';
 
 import { useState } from 'react';
+import { Trans } from 'react-i18next';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -14,6 +15,7 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import IconButton from '@mui/material/IconButton';
 
+import { useTranslate } from 'src/locales';
 import { deleteShift } from 'src/actions/branch';
 
 import { Label } from 'src/components/label';
@@ -34,6 +36,8 @@ type Props = {
 };
 
 export function BranchDetailsShifts({ branch, onChanged }: Props) {
+  const { t } = useTranslate(['branches', 'common']);
+
   const shifts = branch.shifts ?? [];
 
   const formDialog = useBoolean();
@@ -56,10 +60,10 @@ export function BranchDetailsShifts({ branch, onChanged }: Props) {
     if (!pendingDelete) return;
     try {
       await deleteShift(branch.id, pendingDelete._id);
-      toast.success('Shift deleted!');
+      toast.success(t('shifts.toast.deleted'));
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('shifts.toast.deleteFailed'));
     } finally {
       confirmDialog.onFalse();
       setPendingDelete(null);
@@ -70,15 +74,15 @@ export function BranchDetailsShifts({ branch, onChanged }: Props) {
     <>
       <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
         <Button variant="contained" startIcon={<Iconify icon="mingcute:add-line" />} onClick={handleNew}>
-          New shift
+          {t('shifts.newButton')}
         </Button>
       </Box>
 
       <Card>
         {shifts.length === 0 ? (
           <EmptyContent
-            title="No shifts yet"
-            description="Add a shift to define class times and the fees students pay."
+            title={t('shifts.emptyTitle')}
+            description={t('shifts.emptySubtitle')}
             sx={{ py: 8 }}
           />
         ) : (
@@ -86,12 +90,12 @@ export function BranchDetailsShifts({ branch, onChanged }: Props) {
             <Table sx={{ minWidth: 720 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell>Shift</TableCell>
-                  <TableCell>Time</TableCell>
-                  <TableCell>Registration fee</TableCell>
-                  <TableCell>Monthly fee</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t('shifts.columns.shift')}</TableCell>
+                  <TableCell>{t('shifts.columns.time')}</TableCell>
+                  <TableCell>{t('shifts.columns.registrationFee')}</TableCell>
+                  <TableCell>{t('shifts.columns.monthlyFee')}</TableCell>
+                  <TableCell>{t('shifts.columns.status')}</TableCell>
+                  <TableCell align="right">{t('shifts.columns.actions')}</TableCell>
                 </TableRow>
               </TableHead>
 
@@ -106,16 +110,16 @@ export function BranchDetailsShifts({ branch, onChanged }: Props) {
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>{fFee(shift.subscriptionFee)}</TableCell>
                     <TableCell>
                       <Label variant="soft" color={shift.isActive ? 'success' : 'default'}>
-                        {shift.isActive ? 'Active' : 'Inactive'}
+                        {shift.isActive ? t('common:status.active') : t('common:status.inactive')}
                       </Label>
                     </TableCell>
                     <TableCell align="right">
-                      <Tooltip title="Edit" placement="top" arrow>
+                      <Tooltip title={t('common:actions.edit')} placement="top" arrow>
                         <IconButton onClick={() => handleEdit(shift)}>
                           <Iconify icon="solar:pen-bold" />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Delete" placement="top" arrow>
+                      <Tooltip title={t('common:actions.delete')} placement="top" arrow>
                         <IconButton
                           color="error"
                           onClick={() => {
@@ -149,15 +153,18 @@ export function BranchDetailsShifts({ branch, onChanged }: Props) {
       <ConfirmDialog
         open={confirmDialog.value}
         onClose={confirmDialog.onFalse}
-        title="Delete shift"
+        title={t('shifts.deleteTitle')}
         content={
-          <>
-            Are you sure want to delete <strong>{pendingDelete?.name}</strong>?
-          </>
+          <Trans
+            i18nKey="shifts.deleteConfirm"
+            ns="branches"
+            values={{ name: pendingDelete?.name ?? '' }}
+            components={{ strong: <strong /> }}
+          />
         }
         action={
           <Button variant="contained" color="error" onClick={handleConfirmDelete}>
-            Delete
+            {t('common:actions.delete')}
           </Button>
         }
       />

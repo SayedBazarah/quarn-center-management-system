@@ -1,6 +1,7 @@
 import type { IUserItem } from 'src/types/user';
 
 import { useMemo } from 'react';
+import { Trans } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -9,6 +10,7 @@ import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
+import { useTranslate } from 'src/locales';
 import { useGetRole } from 'src/actions/user';
 
 import { Label } from 'src/components/label';
@@ -21,6 +23,7 @@ import { LoadingScreen } from 'src/components/loading-screen';
 type Props = { user: IUserItem };
 
 export function UserDetailsPermissions({ user }: Props) {
+  const { t } = useTranslate(['users', 'common']);
   const { role, loading } = useGetRole(user.roleId?._id);
 
   const grouped = useMemo(() => {
@@ -43,9 +46,13 @@ export function UserDetailsPermissions({ user }: Props) {
           icon={<Iconify icon="solar:shield-keyhole-bold-duotone" />}
           sx={{ alignItems: 'center' }}
         >
-          <Typography variant="subtitle2">Super administrator</Typography>
-          The <strong>{role.name}</strong> role bypasses all permission checks and has full access to
-          every part of the system.
+          <Typography variant="subtitle2">{t('details.permissions.superAdmin')}</Typography>
+          <Trans
+            i18nKey="details.permissions.superAdminDesc"
+            ns="users"
+            values={{ role: role.name }}
+            components={{ strong: <strong /> }}
+          />
         </Alert>
       </Card>
     );
@@ -54,7 +61,11 @@ export function UserDetailsPermissions({ user }: Props) {
   if (!role || grouped.length === 0) {
     return (
       <Card>
-        <EmptyContent title="No permissions" description="This role has no permissions assigned." sx={{ py: 8 }} />
+        <EmptyContent
+          title={t('details.permissions.noneTitle')}
+          description={t('details.permissions.noneSubtitle')}
+          sx={{ py: 8 }}
+        />
       </Card>
     );
   }
@@ -66,7 +77,7 @@ export function UserDetailsPermissions({ user }: Props) {
       <Box sx={{ mb: 3, gap: 1, display: 'flex', alignItems: 'center' }}>
         <Iconify icon="solar:shield-keyhole-bold-duotone" sx={{ color: 'primary.main' }} />
         <Typography variant="subtitle1">{role.name}</Typography>
-        <Label color="primary">{total} permissions</Label>
+        <Label color="primary">{t('details.permissions.countSuffix', { count: total })}</Label>
       </Box>
 
       {role.description && (

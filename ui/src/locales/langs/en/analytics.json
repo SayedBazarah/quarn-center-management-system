@@ -1,0 +1,11 @@
+{
+  "welcome": "Welcome back, {{name}} 👋",
+  "welcomeNoName": "Welcome back 👋",
+  "subtitle": "Overview of your Quran center.",
+  "tiles": {
+    "students": "Students",
+    "branches": "Branches",
+    "courses": "Courses",
+    "staffUsers": "Staff users"
+  }
+}

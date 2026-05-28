@@ -2,6 +2,7 @@ import type { LabelColor } from 'src/components/label';
 import type { IStudentOption } from 'src/types/student';
 import type { IEnrollmentItem, IEnrollmentStaff, EnrollmentStatus } from 'src/types/enrollment';
 
+import { Trans } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { useBoolean, usePopover } from 'minimal-shared/hooks';
 
@@ -23,6 +24,7 @@ import FormControl from '@mui/material/FormControl';
 
 import { fDate, fDateTime } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
 import { deleteEnrollment, updateEnrollment, addEnrollmentNote } from 'src/actions/enrollment';
 
 import { Label } from 'src/components/label';
@@ -53,12 +55,6 @@ function statusColor(status: EnrollmentStatus): LabelColor {
   }
 }
 
-const STATUS_ACTIONS: { value: EnrollmentStatus; label: string; icon: string }[] = [
-  { value: 'ACTIVE', label: 'Mark as active', icon: 'solar:play-circle-bold' },
-  { value: 'COMPLETED', label: 'Mark as completed', icon: 'solar:check-circle-bold' },
-  { value: 'DROPPED', label: 'Mark as dropped', icon: 'solar:close-circle-bold' },
-];
-
 type Props = {
   enrollment: IEnrollmentItem;
   admins: IStudentOption[];
@@ -67,6 +63,14 @@ type Props = {
 };
 
 export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged }: Props) {
+  const { t } = useTranslate(['students', 'common']);
+
+  const STATUS_ACTIONS: { value: EnrollmentStatus; label: string; icon: string }[] = [
+    { value: 'ACTIVE', label: t('enrollmentCard.actions.markActive'), icon: 'solar:play-circle-bold' },
+    { value: 'COMPLETED', label: t('enrollmentCard.actions.markCompleted'), icon: 'solar:check-circle-bold' },
+    { value: 'DROPPED', label: t('enrollmentCard.actions.markDropped'), icon: 'solar:close-circle-bold' },
+  ];
+
   const menuActions = usePopover();
   const confirmDialog = useBoolean();
 
@@ -121,10 +125,10 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
     try {
       await addEnrollmentNote(enrollment.id, text);
       setNoteText('');
-      toast.success('Note added!');
+      toast.success(t('enrollmentCard.toast.noteAdded'));
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to add note');
+      toast.error(err instanceof Error ? err.message : t('enrollmentCard.toast.noteFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -136,10 +140,14 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
     try {
       await updateEnrollment(enrollment.id, { status });
       // A non-approver's status change is a request staged for approval.
-      toast.success(isApprover ? 'Enrollment updated!' : 'Completion requested — awaiting approval');
+      toast.success(
+        isApprover
+          ? t('enrollmentCard.toast.updated')
+          : t('enrollmentCard.toast.completionRequested')
+      );
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Update failed');
+      toast.error(err instanceof Error ? err.message : t('enrollmentCard.toast.updateFailed'));
     }
   };
 
@@ -152,14 +160,14 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
       const staged = !isApprover && enrollment.status === 'ACTIVE';
       toast.success(
         staged
-          ? 'Change requested — awaiting approval'
+          ? t('enrollmentCard.toast.changeRequested')
           : field === 'adminId'
-            ? 'Admin updated!'
-            : 'Teacher updated!'
+            ? t('enrollmentCard.toast.adminUpdated')
+            : t('enrollmentCard.toast.teacherUpdated')
       );
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Update failed');
+      toast.error(err instanceof Error ? err.message : t('enrollmentCard.toast.updateFailed'));
     } finally {
       setAssigning(false);
     }
@@ -168,10 +176,10 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
   const handleDelete = async () => {
     try {
       await deleteEnrollment(enrollment.id);
-      toast.success('Enrollment removed!');
+      toast.success(t('enrollmentCard.toast.removed'));
       onChanged();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('enrollmentCard.toast.deleteFailed'));
     } finally {
       confirmDialog.onFalse();
     }
@@ -195,7 +203,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
         {canRequestComplete && (
           <MenuItem onClick={() => handleSetStatus('COMPLETED')}>
             <Iconify icon="solar:check-circle-bold" />
-            Request completion
+            {t('enrollmentCard.actions.requestCompletion')}
           </MenuItem>
         )}
         {canDelete && (
@@ -207,7 +215,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
             sx={{ color: 'error.main' }}
           >
             <Iconify icon="solar:trash-bin-trash-bold" />
-            Un-enroll
+            {t('enrollmentCard.actions.unenroll')}
           </MenuItem>
         )}
       </MenuList>
@@ -226,9 +234,9 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
         </Avatar>
 
         <Box sx={{ flex: '1 1 auto' }}>
-          <Typography variant="subtitle1">{enrollment.courseId?.name ?? 'Unknown course'}</Typography>
+          <Typography variant="subtitle1">{enrollment.courseId?.name ?? t('enrollmentCard.unknownCourse')}</Typography>
           <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-            Starts {fDate(enrollment.startDate)}
+            {t('enrollmentCard.starts', { date: fDate(enrollment.startDate) })}
           </Typography>
         </Box>
 
@@ -250,14 +258,14 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
           <Tooltip
             title={
               enrollment.pendingChange.status
-                ? 'A completion request is awaiting approval'
-                : 'An admin/teacher change is awaiting approval'
+                ? t('enrollmentCard.completionPendingTip')
+                : t('enrollmentCard.changePendingTip')
             }
             arrow
           >
             <Box component="span" sx={{ display: 'inline-flex' }}>
               <Label variant="soft" color="info" startIcon={<Iconify icon="solar:clock-circle-bold" />}>
-                {enrollment.pendingChange.status ? 'Completion pending' : 'Change pending'}
+                {enrollment.pendingChange.status ? t('enrollmentCard.completionPending') : t('enrollmentCard.changePending')}
               </Label>
             </Box>
           </Tooltip>
@@ -285,15 +293,15 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
         }}
       >
         <FormControl fullWidth size="small" disabled={assigning || !canEditAssignment}>
-          <InputLabel id={`admin-${enrollment.id}`}>Admin</InputLabel>
+          <InputLabel id={`admin-${enrollment.id}`}>{t('enrollDialog.fields.admin')}</InputLabel>
           <Select
             labelId={`admin-${enrollment.id}`}
-            label="Admin"
+            label={t('enrollDialog.fields.admin')}
             value={enrollment.adminId?._id ?? ''}
             onChange={(event) => handleAssign('adminId', event.target.value)}
           >
             <MenuItem value="">
-              <em>Unassigned</em>
+              <em>{t('common:misc.unassigned')}</em>
             </MenuItem>
             {adminOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
@@ -304,15 +312,15 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
         </FormControl>
 
         <FormControl fullWidth size="small" disabled={assigning || !canEditAssignment}>
-          <InputLabel id={`teacher-${enrollment.id}`}>Teacher</InputLabel>
+          <InputLabel id={`teacher-${enrollment.id}`}>{t('enrollDialog.fields.teacher')}</InputLabel>
           <Select
             labelId={`teacher-${enrollment.id}`}
-            label="Teacher"
+            label={t('enrollDialog.fields.teacher')}
             value={enrollment.teacherId?._id ?? ''}
             onChange={(event) => handleAssign('teacherId', event.target.value)}
           >
             <MenuItem value="">
-              <em>Unassigned</em>
+              <em>{t('common:misc.unassigned')}</em>
             </MenuItem>
             {teacherOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
@@ -325,8 +333,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
 
       {isRejected && (
         <Typography variant="caption" sx={{ mt: 1.5, display: 'block', color: 'text.disabled', fontStyle: 'italic' }}>
-          This enrollment was rejected and can no longer be changed. Create a new enrollment to
-          re-enroll the student.
+          {t('enrollmentCard.rejected')}
         </Typography>
       )}
 
@@ -334,13 +341,13 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
 
       {/* Notes */}
       <Typography variant="subtitle2" sx={{ mb: 2 }}>
-        Notes ({enrollment.notes.length})
+        {t('enrollmentCard.notes.count', { count: enrollment.notes.length })}
       </Typography>
 
       <Stack spacing={2.5}>
         {enrollment.notes.length === 0 ? (
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
-            No notes yet. Add the first note below.
+            {t('enrollmentCard.notes.empty')}
           </Typography>
         ) : (
           enrollment.notes
@@ -365,7 +372,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
                   </Avatar>
                   <Box sx={{ flex: '1 1 auto' }}>
                     <Box sx={{ gap: 1, display: 'flex', alignItems: 'baseline', flexWrap: 'wrap' }}>
-                      <Typography variant="subtitle2">{note.authorId?.name ?? 'Unknown'}</Typography>
+                      <Typography variant="subtitle2">{note.authorId?.name ?? t('common:misc.unknown')}</Typography>
                       <Typography variant="caption" sx={{ color: 'text.disabled' }}>
                         {fDateTime(note.createdAt)}
                       </Typography>
@@ -387,7 +394,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
           size="small"
           multiline
           maxRows={4}
-          placeholder="Add a note..."
+          placeholder={t('enrollmentCard.notes.placeholder')}
           value={noteText}
           onChange={(event) => setNoteText(event.target.value)}
           onKeyDown={(event) => {
@@ -401,7 +408,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
           disabled={!noteText.trim()}
           sx={{ flexShrink: 0 }}
         >
-          Add
+          {t('common:actions.addNote')}
         </Button>
       </Box>
 
@@ -410,16 +417,18 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
       <ConfirmDialog
         open={confirmDialog.value}
         onClose={confirmDialog.onFalse}
-        title="Un-enroll"
+        title={t('enrollmentCard.actions.unenroll')}
         content={
-          <>
-            Remove the enrollment in <strong>{enrollment.courseId?.name}</strong>? Its notes will be
-            deleted too.
-          </>
+          <Trans
+            i18nKey="enrollmentCard.unenrollConfirm"
+            ns="students"
+            values={{ course: enrollment.courseId?.name ?? '' }}
+            components={{ strong: <strong /> }}
+          />
         }
         action={
           <Button variant="contained" color="error" onClick={handleDelete}>
-            Un-enroll
+            {t('enrollmentCard.actions.unenroll')}
           </Button>
         }
       />

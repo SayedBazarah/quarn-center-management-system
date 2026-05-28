@@ -1,0 +1,40 @@
+{
+  "list": {
+    "title": "الاشتراكات",
+    "tabs": {
+      "all": "الكل",
+      "unpaid": "غير مدفوع",
+      "paid": "مدفوع"
+    },
+    "columns": {
+      "student": "الطالب",
+      "branch": "الفرع",
+      "shift": "الفترة",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "collectedBy": "حصّله"
+    },
+    "summary": {
+      "totalStudents": "إجمالي الطلاب",
+      "unpaid": "غير مدفوع",
+      "collected": "مُحصَّل",
+      "pending": "متبقي"
+    },
+    "toolbar": {
+      "branch": "الفرع",
+      "allBranches": "كل الفروع",
+      "month": "الشهر",
+      "search": "ابحث بالاسم أو الهاتف..."
+    }
+  },
+  "collectDialog": {
+    "title": "تحصيل اشتراك",
+    "fields": {
+      "note": "ملاحظة (اختياري)"
+    },
+    "toast": {
+      "collected": "تم تحصيل الاشتراك!",
+      "failed": "تعذّر تحصيل الاشتراك"
+    }
+  }
+}

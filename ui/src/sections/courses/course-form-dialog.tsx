@@ -14,6 +14,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import InputAdornment from '@mui/material/InputAdornment';
 
+import { useTranslate } from 'src/locales';
 import { createCourse, updateCourse } from 'src/actions/course';
 
 import { toast } from 'src/components/snackbar';
@@ -23,23 +24,27 @@ import { CURRENCY, DURATION_UNIT_OPTIONS } from './utils';
 
 // ----------------------------------------------------------------------
 
-export const CourseFormSchema = zod.object({
-  name: zod.string().min(2, { error: 'Name must be at least 2 characters' }),
-  // `Field.Text type="number"` stores a string; coerce on parse. Blank duration
-  // becomes undefined (optional) rather than coercing to 0.
-  duration: zod.preprocess(
-    (v) => (v === '' || v === null || v === undefined ? undefined : v),
-    zod.coerce.number().int().min(1, { error: 'Must be 1 or more' }).optional()
-  ),
-  durationUnit: zod.string().min(1, { error: 'Duration unit is required' }),
-  price: zod.coerce.number().min(0, { error: 'Must be 0 or more' }),
-  order: zod.coerce.number().int(),
-  description: zod.string().optional(),
-  isActive: zod.boolean(),
-});
+type TFn = (key: string) => string;
 
-export type CourseFormSchemaType = zod.output<typeof CourseFormSchema>;
-type CourseFormInput = zod.input<typeof CourseFormSchema>;
+function makeCourseFormSchema(t: TFn) {
+  return zod.object({
+    name: zod.string().min(2, { error: t('dialog.validation.nameMin') }),
+    // `Field.Text type="number"` stores a string; coerce on parse. Blank duration
+    // becomes undefined (optional) rather than coercing to 0.
+    duration: zod.preprocess(
+      (v) => (v === '' || v === null || v === undefined ? undefined : v),
+      zod.coerce.number().int().min(1, { error: t('dialog.validation.durationMin') }).optional()
+    ),
+    durationUnit: zod.string().min(1, { error: t('dialog.validation.durationUnitRequired') }),
+    price: zod.coerce.number().min(0, { error: t('dialog.validation.priceMin') }),
+    order: zod.coerce.number().int(),
+    description: zod.string().optional(),
+    isActive: zod.boolean(),
+  });
+}
+
+export type CourseFormSchemaType = zod.output<ReturnType<typeof makeCourseFormSchema>>;
+type CourseFormInput = zod.input<ReturnType<typeof makeCourseFormSchema>>;
 
 const emptyValues: CourseFormSchemaType = {
   name: '',
@@ -74,13 +79,15 @@ type Props = {
 };
 
 export function CourseFormDialog({ open, onClose, onSuccess, currentCourse }: Props) {
+  const { t } = useTranslate(['courses', 'common']);
   const isEdit = !!currentCourse;
 
   const defaultValues = useMemo(() => toFormValues(currentCourse), [currentCourse]);
+  const schema = useMemo(() => makeCourseFormSchema(t), [t]);
 
   const methods = useForm<CourseFormInput, any, CourseFormSchemaType>({
     mode: 'onSubmit',
-    resolver: zodResolver(CourseFormSchema),
+    resolver: zodResolver(schema),
     defaultValues,
   });
 
@@ -104,25 +111,33 @@ export function CourseFormDialog({ open, onClose, onSuccess, currentCourse }: Pr
     try {
       if (isEdit) {
         await updateCourse(currentCourse!.id, payload);
-        toast.success('Course updated!');
+        toast.success(t('dialog.toast.updated'));
       } else {
         await createCourse(payload);
-        toast.success('Course created!');
+        toast.success(t('dialog.toast.created'));
       }
       onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Failed to ${isEdit ? 'update' : 'create'} course`);
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : isEdit
+            ? t('dialog.toast.updateFailed')
+            : t('dialog.toast.createFailed')
+      );
     }
   });
 
   return (
     <Dialog fullWidth maxWidth="sm" open={open} onClose={handleClose}>
       <Form methods={methods} onSubmit={onSubmit}>
-        <DialogTitle sx={{ pb: 2 }}>{isEdit ? 'Edit course' : 'New course'}</DialogTitle>
+        <DialogTitle sx={{ pb: 2 }}>
+          {isEdit ? t('dialog.titleEdit') : t('dialog.titleNew')}
+        </DialogTitle>
 
         <DialogContent sx={{ typography: 'body2' }}>
           <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
-            <Field.Text name="name" label="Course name" />
+            <Field.Text name="name" label={t('dialog.fields.name')} />
 
             <Box
               sx={{
@@ -131,8 +146,8 @@ export function CourseFormDialog({ open, onClose, onSuccess, currentCourse }: Pr
                 gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
               }}
             >
-              <Field.Text name="duration" label="Duration (optional)" type="number" />
-              <Field.Select name="durationUnit" label="Duration unit">
+              <Field.Text name="duration" label={t('dialog.fields.duration')} type="number" />
+              <Field.Select name="durationUnit" label={t('common:fields.durationUnit')}>
                 {DURATION_UNIT_OPTIONS.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}
@@ -150,7 +165,7 @@ export function CourseFormDialog({ open, onClose, onSuccess, currentCourse }: Pr
             >
               <Field.Text
                 name="price"
-                label="Price"
+                label={t('common:fields.price')}
                 type="number"
                 slotProps={{
                   input: {
@@ -160,24 +175,29 @@ export function CourseFormDialog({ open, onClose, onSuccess, currentCourse }: Pr
               />
               <Field.Text
                 name="order"
-                label="Display order"
+                label={t('common:fields.order')}
                 type="number"
                 helperText="Lower numbers appear first"
               />
             </Box>
 
-            <Field.Text name="description" label="Description (optional)" multiline rows={3} />
+            <Field.Text
+              name="description"
+              label={t('dialog.fields.description')}
+              multiline
+              rows={3}
+            />
 
-            <Field.Switch name="isActive" label="Active course" />
+            <Field.Switch name="isActive" label={t('dialog.fields.active')} />
           </Box>
         </DialogContent>
 
         <DialogActions>
           <Button variant="outlined" color="inherit" onClick={handleClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" variant="contained" loading={isSubmitting}>
-            {isEdit ? 'Save changes' : 'Create course'}
+            {isEdit ? t('common:actions.saveChanges') : t('dialog.create')}
           </Button>
         </DialogActions>
       </Form>

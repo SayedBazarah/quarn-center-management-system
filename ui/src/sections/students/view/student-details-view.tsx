@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { reviewStudent, useGetStudent } from 'src/actions/student';
 
@@ -33,17 +34,19 @@ import { StudentDetailsCalendar } from '../student-details-calendar';
 
 // ----------------------------------------------------------------------
 
-const TABS = [
-  { value: 'info', label: 'Info', icon: <Iconify icon="solar:user-id-bold" /> },
-  { value: 'courses', label: 'Courses', icon: <Iconify icon="solar:notebook-bold-duotone" /> },
-  { value: 'payments', label: 'Payments', icon: <Iconify icon="solar:bill-list-bold-duotone" /> },
-  { value: 'calendar', label: 'Calendar', icon: <Iconify icon="solar:calendar-date-bold" /> },
-  { value: 'logs', label: 'Logs', icon: <Iconify icon="solar:clock-circle-bold" /> },
-];
-
 type Props = { id: string };
 
 export function StudentDetailsView({ id }: Props) {
+  const { t } = useTranslate(['students', 'common']);
+
+  const TABS = [
+    { value: 'info', label: t('details.tabs.info'), icon: <Iconify icon="solar:user-id-bold" /> },
+    { value: 'courses', label: t('details.tabs.courses'), icon: <Iconify icon="solar:notebook-bold-duotone" /> },
+    { value: 'payments', label: t('details.tabs.payments'), icon: <Iconify icon="solar:bill-list-bold-duotone" /> },
+    { value: 'calendar', label: t('details.tabs.calendar'), icon: <Iconify icon="solar:calendar-date-bold" /> },
+    { value: 'logs', label: t('details.tabs.logs'), icon: <Iconify icon="solar:clock-circle-bold" /> },
+  ];
+
   const tabs = useTabs('info');
   const editDialog = useBoolean();
   const reviewing = useBoolean();
@@ -72,18 +75,18 @@ export function StudentDetailsView({ id }: Props) {
     return (
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Student"
+          heading={t('details.heading')}
           backHref={paths.dashboard.student.root}
           links={[
-            { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Students', href: paths.dashboard.student.root },
-            { name: 'Not found' },
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title'), href: paths.dashboard.student.root },
+            { name: t('common:breadcrumbs.notFound') },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
         />
         <EmptyContent
-          title="Student not found"
-          description={error ?? 'This student may have been deleted.'}
+          title={t('details.notFound.title')}
+          description={error ?? t('details.notFound.subtitle')}
           sx={{ py: 10 }}
         />
       </DashboardContent>
@@ -111,8 +114,8 @@ export function StudentDetailsView({ id }: Props) {
         heading={student.name}
         backHref={paths.dashboard.student.root}
         links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Students', href: paths.dashboard.student.root },
+          { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+          { name: t('list.title'), href: paths.dashboard.student.root },
           { name: student.name },
         ]}
         action={
@@ -121,7 +124,7 @@ export function StudentDetailsView({ id }: Props) {
             variant="contained"
             startIcon={<Iconify icon="solar:pen-bold" />}
           >
-            Edit student
+            {t('details.editButton')}
           </Button>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
@@ -147,7 +150,7 @@ export function StudentDetailsView({ id }: Props) {
                   loading={reviewing.value}
                   startIcon={<Iconify icon="solar:restart-bold" />}
                 >
-                  Re-review
+                  {t('row.reReview')}
                 </Button>
               )}
             </Box>
@@ -157,7 +160,7 @@ export function StudentDetailsView({ id }: Props) {
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
               {student.branchId?.name}
-              {student.shiftId?.name ? ` · ${student.shiftId.name} shift` : ''}
+              {student.shiftId?.name ? ` · ${t('details.shiftSuffix', { shift: student.shiftId.name })}` : ''}
             </Typography>
           </Stack>
         </Box>

@@ -12,6 +12,8 @@ import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
 import InputAdornment from '@mui/material/InputAdornment';
 
+import { useTranslate } from 'src/locales';
+
 import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
@@ -23,6 +25,7 @@ type Props = {
 };
 
 export function UserTableToolbar({ filters, options, onResetPage }: Props) {
+  const { t } = useTranslate(['users', 'common']);
   const { state: currentFilters, setState: updateFilters } = filters;
 
   const handleFilterName = useCallback(
@@ -53,15 +56,15 @@ export function UserTableToolbar({ filters, options, onResetPage }: Props) {
       }}
     >
       <FormControl sx={{ flexShrink: 0, width: { xs: 1, md: 220 } }}>
-        <InputLabel htmlFor="filter-role-select">Role</InputLabel>
+        <InputLabel htmlFor="filter-role-select">{t('list.toolbar.role')}</InputLabel>
         <Select
-          label="Role"
+          label={t('list.toolbar.role')}
           value={currentFilters.role}
           onChange={handleFilterRole}
           inputProps={{ id: 'filter-role-select' }}
           MenuProps={{ slotProps: { paper: { sx: { maxHeight: 240 } } } }}
         >
-          <MenuItem value="all">All roles</MenuItem>
+          <MenuItem value="all">{t('list.toolbar.allRoles')}</MenuItem>
           {options.roles.map((option) => (
             <MenuItem key={option.value} value={option.value}>
               {option.label}
@@ -75,7 +78,7 @@ export function UserTableToolbar({ filters, options, onResetPage }: Props) {
           fullWidth
           value={currentFilters.name}
           onChange={handleFilterName}
-          placeholder="Search by name, username or email..."
+          placeholder={t('list.toolbar.search')}
           slotProps={{
             input: {
               startAdornment: (

@@ -1,0 +1,48 @@
+{
+  "list": {
+    "title": "الدورات",
+    "newButton": "دورة جديدة",
+    "columns": {
+      "course": "الدورة",
+      "duration": "المدة",
+      "price": "السعر",
+      "order": "الترتيب",
+      "status": "الحالة"
+    }
+  },
+  "dialog": {
+    "titleNew": "دورة جديدة",
+    "titleEdit": "تعديل الدورة",
+    "create": "إنشاء الدورة",
+    "fields": {
+      "name": "اسم الدورة",
+      "duration": "المدة (اختياري)",
+      "description": "الوصف (اختياري)",
+      "active": "دورة نشطة"
+    },
+    "validation": {
+      "nameMin": "يجب ألا يقل الاسم عن حرفين",
+      "durationMin": "يجب أن تكون 1 أو أكثر",
+      "durationUnitRequired": "وحدة المدة مطلوبة",
+      "priceMin": "يجب أن يكون 0 أو أكثر"
+    },
+    "toast": {
+      "created": "تم إنشاء الدورة!",
+      "updated": "تم تحديث الدورة!",
+      "createFailed": "تعذّر إنشاء الدورة",
+      "updateFailed": "تعذّر تحديث الدورة"
+    }
+  },
+  "details": {
+    "heading": "الدورة",
+    "editButton": "تعديل الدورة",
+    "tabs": {
+      "info": "البيانات",
+      "students": "الطلاب"
+    },
+    "notFound": {
+      "title": "الدورة غير موجودة",
+      "subtitle": "ربما تم حذف هذه الدورة."
+    }
+  }
+}

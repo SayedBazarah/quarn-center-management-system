@@ -1,5 +1,6 @@
 import type { IUserItem } from 'src/types/user';
 
+import { Trans } from 'react-i18next';
 import { useBoolean, usePopover } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -16,6 +17,8 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 
 import { RouterLink } from 'src/routes/components';
+
+import { useTranslate } from 'src/locales';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
@@ -35,12 +38,13 @@ type Props = {
 };
 
 export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDeleteRow }: Props) {
+  const { t } = useTranslate(['users', 'common']);
   const menuActions = usePopover();
   const confirmDialog = useBoolean();
 
   const branchLabel =
     row.branchIds.length === 0
-      ? 'All branches'
+      ? t('list.allBranches')
       : row.branchIds.map((b) => b.name).join(', ');
 
   const renderMenuActions = () => (
@@ -54,7 +58,7 @@ export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDelete
         <li>
           <MenuItem component={RouterLink} href={detailsHref} onClick={() => menuActions.onClose()}>
             <Iconify icon="solar:eye-bold" />
-            View details
+            {t('common:actions.viewDetails')}
           </MenuItem>
         </li>
 
@@ -66,7 +70,7 @@ export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDelete
           sx={{ color: 'error.main' }}
         >
           <Iconify icon="solar:trash-bin-trash-bold" />
-          Delete
+          {t('common:actions.delete')}
         </MenuItem>
       </MenuList>
     </CustomPopover>
@@ -76,15 +80,18 @@ export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDelete
     <ConfirmDialog
       open={confirmDialog.value}
       onClose={confirmDialog.onFalse}
-      title="Delete"
+      title={t('common:delete.title')}
       content={
-        <>
-          Are you sure want to delete <strong>{row.name}</strong>?
-        </>
+        <Trans
+          i18nKey="delete.confirmSingle"
+          ns="common"
+          values={{ name: row.name }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button variant="contained" color="error" onClick={onDeleteRow}>
-          Delete
+          {t('common:actions.delete')}
         </Button>
       }
     />
@@ -134,13 +141,13 @@ export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDelete
 
         <TableCell>
           <Label variant="soft" color={row.isActive ? 'success' : 'default'}>
-            {row.isActive ? 'Active' : 'Inactive'}
+            {row.isActive ? t('common:status.active') : t('common:status.inactive')}
           </Label>
         </TableCell>
 
         <TableCell>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-            <Tooltip title="View details" placement="top" arrow>
+            <Tooltip title={t('common:actions.viewDetails')} placement="top" arrow>
               <IconButton component={RouterLink} href={detailsHref}>
                 <Iconify icon="solar:eye-bold" />
               </IconButton>

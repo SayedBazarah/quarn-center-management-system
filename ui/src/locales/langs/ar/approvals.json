@@ -1,0 +1,28 @@
+{
+  "title": "الموافقات",
+  "tabs": {
+    "students": "طلاب جدد",
+    "enrollments": "التسجيلات والتغييرات"
+  },
+  "students": {
+    "columns": {
+      "student": "الطالب",
+      "branch": "الفرع",
+      "shift": "الفترة",
+      "registered": "تاريخ التسجيل",
+      "actions": "إجراءات"
+    },
+    "emptyTitle": "لا يوجد طلاب في انتظار الموافقة",
+    "emptySubtitle": "سيظهر هنا الطلاب الجدد الذين يضيفهم المشرف للمراجعة.",
+    "toast": {
+      "accepted": "تم قبول {{name}}",
+      "acceptFailed": "تعذّر قبول الطالب",
+      "rejected": "تم رفض {{name}}",
+      "rejectFailed": "تعذّر رفض الطالب"
+    }
+  },
+  "rejectDialog": {
+    "title": "سبب الرفض",
+    "reason": "السبب (اختياري)"
+  }
+}

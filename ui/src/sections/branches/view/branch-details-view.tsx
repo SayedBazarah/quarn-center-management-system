@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { useGetBranch } from 'src/actions/branch';
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -27,15 +28,17 @@ import { BranchDetailsStudents } from '../branch-details-students';
 
 // ----------------------------------------------------------------------
 
-const TABS = [
-  { value: 'info', label: 'Info', icon: <Iconify icon="solar:home-angle-bold-duotone" /> },
-  { value: 'shifts', label: 'Shifts', icon: <Iconify icon="solar:clock-circle-bold" /> },
-  { value: 'students', label: 'Students', icon: <Iconify icon="solar:users-group-rounded-bold" /> },
-];
-
 type Props = { id: string };
 
 export function BranchDetailsView({ id }: Props) {
+  const { t } = useTranslate(['branches', 'common']);
+
+  const TABS = [
+    { value: 'info', label: t('details.tabs.info'), icon: <Iconify icon="solar:home-angle-bold-duotone" /> },
+    { value: 'shifts', label: t('details.tabs.shifts'), icon: <Iconify icon="solar:clock-circle-bold" /> },
+    { value: 'students', label: t('details.tabs.students'), icon: <Iconify icon="solar:users-group-rounded-bold" /> },
+  ];
+
   const tabs = useTabs('info');
   const editDialog = useBoolean();
 
@@ -49,18 +52,18 @@ export function BranchDetailsView({ id }: Props) {
     return (
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Branch"
+          heading={t('details.heading')}
           backHref={paths.dashboard.branch.root}
           links={[
-            { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Branches', href: paths.dashboard.branch.root },
-            { name: 'Not found' },
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title'), href: paths.dashboard.branch.root },
+            { name: t('common:breadcrumbs.notFound') },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
         />
         <EmptyContent
-          title="Branch not found"
-          description={error ?? 'This branch may have been deleted.'}
+          title={t('details.notFound.title')}
+          description={error ?? t('details.notFound.subtitle')}
           sx={{ py: 10 }}
         />
       </DashboardContent>
@@ -73,8 +76,8 @@ export function BranchDetailsView({ id }: Props) {
         heading={branch.name}
         backHref={paths.dashboard.branch.root}
         links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Branches', href: paths.dashboard.branch.root },
+          { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+          { name: t('list.title'), href: paths.dashboard.branch.root },
           { name: branch.name },
         ]}
         action={
@@ -83,7 +86,7 @@ export function BranchDetailsView({ id }: Props) {
             variant="contained"
             startIcon={<Iconify icon="solar:pen-bold" />}
           >
-            Edit branch
+            {t('details.editButton')}
           </Button>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
@@ -102,11 +105,11 @@ export function BranchDetailsView({ id }: Props) {
             <Box sx={{ gap: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
               <Typography variant="h5">{branch.name}</Typography>
               <Label variant="soft" color={branch.isActive ? 'success' : 'default'}>
-                {branch.isActive ? 'Active' : 'Inactive'}
+                {branch.isActive ? t('common:status.active') : t('common:status.inactive')}
               </Label>
             </Box>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              {branch.address || 'No address'}
+              {branch.address || t('details.noAddress')}
               {branch.phone ? ` · ${branch.phone}` : ''}
             </Typography>
           </Stack>

@@ -13,6 +13,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import InputAdornment from '@mui/material/InputAdornment';
 
+import { useTranslate } from 'src/locales';
 import { createShift, updateShift } from 'src/actions/branch';
 
 import { toast } from 'src/components/snackbar';
@@ -22,24 +23,24 @@ import { CURRENCY } from './utils';
 
 // ----------------------------------------------------------------------
 
-const timeField = zod
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: 'Expected HH:mm (24h)' })
-  .or(zod.literal(''))
-  .optional();
+export type ShiftFormSchemaType = {
+  name: string;
+  startTime?: string;
+  endTime?: string;
+  registrationFee: number;
+  subscriptionFee: number;
+  isActive: boolean;
+};
 
-export const ShiftFormSchema = zod.object({
-  name: zod.string().min(2, { error: 'Name must be at least 2 characters' }),
-  startTime: timeField,
-  endTime: timeField,
-  // `Field.Text type="number"` stores a string; coerce it to a number on parse.
-  registrationFee: zod.coerce.number().min(0, { error: 'Must be 0 or more' }),
-  subscriptionFee: zod.coerce.number().min(0, { error: 'Must be 0 or more' }),
-  isActive: zod.boolean(),
-});
-
-export type ShiftFormSchemaType = zod.output<typeof ShiftFormSchema>;
-type ShiftFormInput = zod.input<typeof ShiftFormSchema>;
+type ShiftFormInput = {
+  name: string;
+  startTime?: string;
+  endTime?: string;
+  // `Field.Text type="number"` stores a string; zod.coerce.number() accepts unknown.
+  registrationFee: unknown;
+  subscriptionFee: unknown;
+  isActive: boolean;
+};
 
 const emptyValues: ShiftFormSchemaType = {
   name: '',
@@ -73,9 +74,29 @@ type Props = {
 };
 
 export function ShiftFormDialog({ open, onClose, onSuccess, branchId, currentShift }: Props) {
+  const { t } = useTranslate(['branches', 'common']);
+
   const isEdit = !!currentShift;
 
   const defaultValues = useMemo(() => toFormValues(currentShift), [currentShift]);
+
+  const ShiftFormSchema = useMemo(() => {
+    const timeField = zod
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: t('shiftDialog.validation.timeFormat') })
+      .or(zod.literal(''))
+      .optional();
+
+    return zod.object({
+      name: zod.string().min(2, { error: t('shiftDialog.validation.nameMin') }),
+      startTime: timeField,
+      endTime: timeField,
+      // `Field.Text type="number"` stores a string; coerce it to a number on parse.
+      registrationFee: zod.coerce.number().min(0, { error: t('shiftDialog.validation.feeMin') }),
+      subscriptionFee: zod.coerce.number().min(0, { error: t('shiftDialog.validation.feeMin') }),
+      isActive: zod.boolean(),
+    });
+  }, [t]);
 
   const methods = useForm<ShiftFormInput, any, ShiftFormSchemaType>({
     mode: 'onSubmit',
@@ -102,25 +123,37 @@ export function ShiftFormDialog({ open, onClose, onSuccess, branchId, currentShi
     try {
       if (isEdit) {
         await updateShift(branchId, currentShift!._id, data);
-        toast.success('Shift updated!');
+        toast.success(t('shiftDialog.toast.updated'));
       } else {
         await createShift(branchId, data);
-        toast.success('Shift created!');
+        toast.success(t('shiftDialog.toast.created'));
       }
       onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Failed to ${isEdit ? 'update' : 'create'} shift`);
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : isEdit
+            ? t('shiftDialog.toast.updateFailed')
+            : t('shiftDialog.toast.createFailed')
+      );
     }
   });
 
   return (
     <Dialog fullWidth maxWidth="sm" open={open} onClose={handleClose}>
       <Form methods={methods} onSubmit={onSubmit}>
-        <DialogTitle sx={{ pb: 2 }}>{isEdit ? 'Edit shift' : 'New shift'}</DialogTitle>
+        <DialogTitle sx={{ pb: 2 }}>
+          {isEdit ? t('shiftDialog.titleEdit') : t('shiftDialog.titleNew')}
+        </DialogTitle>
 
         <DialogContent sx={{ typography: 'body2' }}>
           <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
-            <Field.Text name="name" label="Shift name" placeholder="e.g. Morning" />
+            <Field.Text
+              name="name"
+              label={t('shiftDialog.fields.name')}
+              placeholder={t('shiftDialog.placeholders.name')}
+            />
 
             <Box
               sx={{
@@ -129,8 +162,16 @@ export function ShiftFormDialog({ open, onClose, onSuccess, branchId, currentShi
                 gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
               }}
             >
-              <Field.Text name="startTime" label="Start time" placeholder="08:00" />
-              <Field.Text name="endTime" label="End time" placeholder="11:00" />
+              <Field.Text
+                name="startTime"
+                label={t('common:fields.startTime')}
+                placeholder={t('shiftDialog.placeholders.startTime')}
+              />
+              <Field.Text
+                name="endTime"
+                label={t('common:fields.endTime')}
+                placeholder={t('shiftDialog.placeholders.endTime')}
+              />
             </Box>
 
             <Box
@@ -142,7 +183,7 @@ export function ShiftFormDialog({ open, onClose, onSuccess, branchId, currentShi
             >
               <Field.Text
                 name="registrationFee"
-                label="Registration fee"
+                label={t('common:fields.registrationFee')}
                 type="number"
                 slotProps={{
                   input: {
@@ -152,7 +193,7 @@ export function ShiftFormDialog({ open, onClose, onSuccess, branchId, currentShi
               />
               <Field.Text
                 name="subscriptionFee"
-                label="Monthly fee"
+                label={t('common:fields.monthlyFee')}
                 type="number"
                 slotProps={{
                   input: {
@@ -162,16 +203,16 @@ export function ShiftFormDialog({ open, onClose, onSuccess, branchId, currentShi
               />
             </Box>
 
-            <Field.Switch name="isActive" label="Active shift" />
+            <Field.Switch name="isActive" label={t('shiftDialog.fields.active')} />
           </Box>
         </DialogContent>
 
         <DialogActions>
           <Button variant="outlined" color="inherit" onClick={handleClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" variant="contained" loading={isSubmitting}>
-            {isEdit ? 'Save changes' : 'Create shift'}
+            {isEdit ? t('common:actions.saveChanges') : t('shiftDialog.create')}
           </Button>
         </DialogActions>
       </Form>

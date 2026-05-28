@@ -1,0 +1,170 @@
+{
+  "list": {
+    "title": "الطلاب",
+    "newButton": "طالب جديد",
+    "columns": {
+      "student": "الطالب",
+      "branch": "الفرع",
+      "shift": "الفترة",
+      "status": "الحالة"
+    },
+    "toolbar": {
+      "branch": "الفرع",
+      "allBranches": "كل الفروع",
+      "shift": "الفترة",
+      "allShifts": "كل الفترات",
+      "admin": "المشرف الإداري",
+      "allAdmins": "كل المشرفين",
+      "teacher": "المعلم",
+      "allTeachers": "كل المعلمين",
+      "search": "ابحث بالاسم أو الهاتف..."
+    }
+  },
+  "dialog": {
+    "titleNew": "طالب جديد",
+    "titleEdit": "تعديل بيانات الطالب",
+    "create": "إنشاء الطالب",
+    "sections": {
+      "personal": "البيانات الشخصية",
+      "assignment": "التعيين",
+      "guardian": "ولي الأمر (اختياري)"
+    },
+    "fields": {
+      "parentName": "اسم ولي الأمر",
+      "parentPhone": "هاتف ولي الأمر"
+    },
+    "hints": {
+      "noBranches": "لا توجد فروع. أنشئ فرعاً وفترة أولاً ليتم تعيين الطلاب.",
+      "noShifts": "لا توجد فترات في هذا الفرع",
+      "selectBranch": "اختر الفرع أولاً"
+    },
+    "validation": {
+      "nameMin": "يجب ألا يقل الاسم عن 3 أحرف",
+      "phoneRequired": "رقم الهاتف مطلوب",
+      "branchRequired": "الفرع مطلوب",
+      "shiftRequired": "الفترة مطلوبة"
+    },
+    "toast": {
+      "created": "تم إنشاء الطالب!",
+      "updated": "تم تحديث بيانات الطالب!",
+      "createFailed": "تعذّر إنشاء الطالب",
+      "updateFailed": "تعذّر تحديث بيانات الطالب"
+    }
+  },
+  "row": {
+    "reReview": "إعادة المراجعة"
+  },
+  "details": {
+    "heading": "الطالب",
+    "editButton": "تعديل بيانات الطالب",
+    "tabs": {
+      "info": "البيانات",
+      "courses": "الدورات",
+      "payments": "المدفوعات",
+      "calendar": "التقويم",
+      "logs": "السجل"
+    },
+    "notFound": {
+      "title": "الطالب غير موجود",
+      "subtitle": "ربما تم حذف هذا الطالب."
+    },
+    "shiftSuffix": "فترة {{shift}}",
+    "info": {
+      "headers": {
+        "personal": "البيانات الشخصية",
+        "guardian": "ولي الأمر",
+        "assignment": "التعيين"
+      },
+      "labels": {
+        "parent": "ولي الأمر",
+        "parentPhone": "هاتف ولي الأمر"
+      }
+    },
+    "courses": {
+      "enroll": "تسجيل في دورة",
+      "emptyTitle": "غير مسجّل في أي دورة",
+      "emptySubtitle": "استخدم \"تسجيل في دورة\" لتسجيل الطالب. لكل تسجيل مشرفه ومعلمه وملاحظاته.",
+      "blockedNotActive": "يجب قبول الطالب (نشط) قبل تسجيله في دورة.",
+      "blockedFinishFirst": "أنهِ التسجيل الحالي (مكتمل أو منسحب) قبل التسجيل في دورة جديدة."
+    },
+    "calendar": {
+      "weekly": "الجدول الأسبوعي",
+      "weeklyHelper": "موعد الحصة المتكرر حسب فترة <strong>{{shift}}</strong>.",
+      "noShift": "لا توجد فترة معيّنة، لذا لا يوجد جدول متكرر بعد.",
+      "comingTitle": "تقويم الحصص قريباً",
+      "comingSubtitle": "سيظهر هنا حضور كل حصة وتقويم الشهر كاملاً عند ربط وحدة الحصص بالواجهة."
+    },
+    "payments": {
+      "collectButton": "تحصيل {{period}}",
+      "emptyTitle": "لا توجد مدفوعات بعد",
+      "emptySubtitle": "ستظهر هنا الاشتراكات الشهرية المُحصَّلة مع اسم من حصّلها.",
+      "undoTitle": "إلغاء الدفعة",
+      "undoConfirm": "إلغاء الاشتراك المسجّل لـ <strong>{{period}}</strong>؟",
+      "undoTooltip": "إلغاء الدفعة",
+      "removed": "تم إلغاء الدفعة",
+      "removeFailed": "تعذّر إلغاء الدفعة",
+      "blockedNotActive": "الاشتراك الشهري يُحصَّل للطلاب النشطين فقط.",
+      "blockedAlreadyPaid": "تم تحصيل {{period}} مسبقاً."
+    },
+    "logs": {
+      "title": "سجل النشاط",
+      "empty": "لا يوجد نشاط بعد",
+      "graduated": "تخرّج",
+      "fired": "فُصل (منسحب)",
+      "rejected": "تم رفض الطلب",
+      "accepted": "تم القبول كطالب نشط",
+      "created": "تم إنشاء سجل الطالب",
+      "reasonPrefix": "السبب: {{reason}}"
+    }
+  },
+  "enrollDialog": {
+    "title": "التسجيل في دورة",
+    "fields": {
+      "course": "الدورة",
+      "admin": "المشرف الإداري (اختياري)",
+      "teacher": "المعلم (اختياري)"
+    },
+    "helper": "يُحتسب العد الشهري لـ\"المتأخر\" بدءاً من هذا التاريخ.",
+    "noMoreCourses": "لا توجد دورات نشطة متاحة للتسجيل.",
+    "enroll": "تسجيل",
+    "toast": {
+      "enrolled": "تم تسجيل الطالب!",
+      "submitted": "تم إرسال التسجيل — في انتظار الموافقة",
+      "failed": "تعذّر تسجيل الطالب"
+    }
+  },
+  "enrollmentCard": {
+    "unknownCourse": "دورة غير معروفة",
+    "starts": "يبدأ {{date}}",
+    "completionPendingTip": "طلب الإكمال في انتظار الموافقة",
+    "changePendingTip": "تغيير المشرف/المعلم في انتظار الموافقة",
+    "completionPending": "إكمال قيد المراجعة",
+    "changePending": "تغيير قيد المراجعة",
+    "actions": {
+      "markActive": "تعيين كنشط",
+      "markCompleted": "تعيين كمكتمل",
+      "markDropped": "تعيين كمنسحب",
+      "requestCompletion": "طلب الإكمال",
+      "unenroll": "إلغاء التسجيل"
+    },
+    "rejected": "تم رفض هذا التسجيل ولا يمكن تعديله. أنشئ تسجيلاً جديداً لإعادة تسجيل الطالب.",
+    "notes": {
+      "count": "الملاحظات ({{count}})",
+      "empty": "لا توجد ملاحظات بعد. أضف أول ملاحظة أدناه.",
+      "placeholder": "أضف ملاحظة..."
+    },
+    "unenrollConfirm": "هل تريد إزالة التسجيل في <strong>{{course}}</strong>؟ سيتم حذف ملاحظاته أيضاً.",
+    "toast": {
+      "noteAdded": "تمت إضافة الملاحظة!",
+      "noteFailed": "تعذّرت إضافة الملاحظة",
+      "updated": "تم تحديث التسجيل!",
+      "completionRequested": "تم طلب الإكمال — في انتظار الموافقة",
+      "adminUpdated": "تم تحديث المشرف!",
+      "teacherUpdated": "تم تحديث المعلم!",
+      "changeRequested": "تم طلب التغيير — في انتظار الموافقة",
+      "updateFailed": "فشل التحديث",
+      "removed": "تم إلغاء التسجيل!",
+      "deleteFailed": "فشل الحذف"
+    }
+  }
+}

@@ -6,6 +6,7 @@ import Tabs from '@mui/material/Tabs';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetPendingStudents } from 'src/actions/student';
 import { useGetPendingEnrollments } from 'src/actions/enrollment';
@@ -31,6 +32,8 @@ const tabLabel = (text: string, count: number, active: boolean) => (
 );
 
 export function ApprovalsView() {
+  const { t } = useTranslate(['approvals', 'common']);
+
   const { has } = usePermissions();
   const canApproveStudents = has('ACCEPT.STUDENT');
   const canApproveEnrollments = has('ACCEPT.ENROLLMENT');
@@ -45,8 +48,11 @@ export function ApprovalsView() {
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Approvals"
-        links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Approvals' }]}
+        heading={t('title')}
+        links={[
+          { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+          { name: t('title') },
+        ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
@@ -54,7 +60,7 @@ export function ApprovalsView() {
         {canApproveStudents && (
           <Tab
             value="students"
-            label={tabLabel('New students', students.students.length, tab === 'students')}
+            label={tabLabel(t('tabs.students'), students.students.length, tab === 'students')}
             icon={<Iconify icon="solar:user-plus-bold" />}
             iconPosition="start"
           />
@@ -63,7 +69,7 @@ export function ApprovalsView() {
           <Tab
             value="enrollments"
             label={tabLabel(
-              'Enrollments & changes',
+              t('tabs.enrollments'),
               enrollments.enrollments.length,
               tab === 'enrollments'
             )}

@@ -1,6 +1,7 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { IUserItem, IUserTableFilters } from 'src/types/user';
 
+import { Trans } from 'react-i18next';
 import { varAlpha } from 'minimal-shared/utils';
 import { useBoolean, useSetState } from 'minimal-shared/hooks';
 import { useMemo, useState, useEffect, useCallback } from 'react';
@@ -17,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { deleteUser, useGetUsers } from 'src/actions/user';
 
@@ -45,24 +47,24 @@ import { UserTableToolbar } from '../user-table-toolbar';
 
 // ----------------------------------------------------------------------
 
-const STATUS_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-];
-
-const TABLE_HEAD: TableHeadCellProps[] = [
-  { id: 'name', label: 'Name' },
-  { id: 'contact', label: 'Contact', width: 220 },
-  { id: 'role', label: 'Role', width: 140 },
-  { id: 'branches', label: 'Branches', width: 220 },
-  { id: 'status', label: 'Status', width: 110 },
-  { id: '', width: 100 },
-];
-
-// ----------------------------------------------------------------------
-
 export function UsersListView() {
+  const { t } = useTranslate(['users', 'common']);
+
+  const STATUS_OPTIONS = [
+    { value: 'all', label: t('common:tabs.all') },
+    { value: 'active', label: t('common:tabs.active') },
+    { value: 'inactive', label: t('common:tabs.inactive') },
+  ];
+
+  const TABLE_HEAD: TableHeadCellProps[] = [
+    { id: 'name', label: t('list.columns.name') },
+    { id: 'contact', label: t('list.columns.contact'), width: 220 },
+    { id: 'role', label: t('list.columns.role'), width: 140 },
+    { id: 'branches', label: t('list.columns.branches'), width: 220 },
+    { id: 'status', label: t('list.columns.status'), width: 110 },
+    { id: '', width: 100 },
+  ];
+
   const table = useTable();
 
   const confirmDialog = useBoolean();
@@ -108,12 +110,12 @@ export function UsersListView() {
         await deleteUser(id);
         setTableData((prev) => prev.filter((row) => row.id !== id));
         table.onUpdatePageDeleteRow(dataInPage.length);
-        toast.success('Delete success!');
+        toast.success(t('common:delete.success'));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Delete failed');
+        toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
       }
     },
-    [dataInPage.length, table]
+    [dataInPage.length, table, t]
   );
 
   const handleDeleteRows = useCallback(async () => {
@@ -121,11 +123,11 @@ export function UsersListView() {
       await Promise.all(table.selected.map((id) => deleteUser(id)));
       setTableData((prev) => prev.filter((row) => !table.selected.includes(row.id)));
       table.onUpdatePageDeleteRows(dataInPage.length, dataFiltered.length);
-      toast.success('Delete success!');
+      toast.success(t('common:delete.success'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('common:delete.failed'));
     }
-  }, [dataFiltered.length, dataInPage.length, table]);
+  }, [dataFiltered.length, dataInPage.length, table, t]);
 
   const handleFilterStatus = useCallback(
     (event: React.SyntheticEvent, newValue: string) => {
@@ -139,11 +141,14 @@ export function UsersListView() {
     <ConfirmDialog
       open={confirmDialog.value}
       onClose={confirmDialog.onFalse}
-      title="Delete"
+      title={t('common:delete.title')}
       content={
-        <>
-          Are you sure want to delete <strong>{table.selected.length}</strong> users?
-        </>
+        <Trans
+          i18nKey="delete.confirmBulkUsers"
+          ns="common"
+          values={{ count: table.selected.length }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button
@@ -154,7 +159,7 @@ export function UsersListView() {
             confirmDialog.onFalse();
           }}
         >
-          Delete
+          {t('common:actions.delete')}
         </Button>
       }
     />
@@ -164,15 +169,18 @@ export function UsersListView() {
     <>
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="Users"
-          links={[{ name: 'Dashboard', href: paths.dashboard.root }, { name: 'Users' }]}
+          heading={t('list.title')}
+          links={[
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title') },
+          ]}
           action={
             <Button
               onClick={createDialog.onTrue}
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
             >
-              New user
+              {t('list.newButton')}
             </Button>
           }
           sx={{ mb: { xs: 3, md: 5 } }}
@@ -235,7 +243,7 @@ export function UsersListView() {
                 )
               }
               action={
-                <Tooltip title="Delete">
+                <Tooltip title={t('common:actions.delete')}>
                   <IconButton color="primary" onClick={confirmDialog.onTrue}>
                     <Iconify icon="solar:trash-bin-trash-bold" />
                   </IconButton>

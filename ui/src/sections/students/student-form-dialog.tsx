@@ -17,6 +17,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
+import { useTranslate } from 'src/locales';
 import { createStudent, updateStudent, useBranchShifts, useStudentFormOptions } from 'src/actions/student';
 
 import { toast } from 'src/components/snackbar';
@@ -25,8 +26,6 @@ import { Form, Field } from 'src/components/hook-form';
 import { GENDER_OPTIONS } from './utils';
 
 // ----------------------------------------------------------------------
-
-export type StudentFormSchemaType = zod.infer<typeof StudentFormSchema>;
 
 export const StudentFormSchema = zod.object({
   name: zod.string().min(3, { error: 'Name must be at least 3 characters' }),
@@ -41,6 +40,8 @@ export const StudentFormSchema = zod.object({
   parentName: zod.string().optional(),
   parentPhone: zod.string().optional(),
 });
+
+export type StudentFormSchemaType = zod.infer<typeof StudentFormSchema>;
 
 const emptyValues: StudentFormSchemaType = {
   name: '',
@@ -84,15 +85,35 @@ type Props = {
 };
 
 export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: Props) {
+  const { t } = useTranslate(['students', 'common']);
+
   const isEdit = !!currentStudent;
 
   const { branches } = useStudentFormOptions(open);
 
   const defaultValues = useMemo(() => toFormValues(currentStudent), [currentStudent]);
 
+  const schema = useMemo(
+    () =>
+      zod.object({
+        name: zod.string().min(3, { message: t('dialog.validation.nameMin') }),
+        phone: zod.string().min(1, { message: t('dialog.validation.phoneRequired') }),
+        email: zod.string().optional(),
+        nationalId: zod.string().optional(),
+        gender: zod.string().optional(),
+        birthDate: zod.any().nullable().optional(),
+        address: zod.string().optional(),
+        branchId: zod.string().min(1, { message: t('dialog.validation.branchRequired') }),
+        shiftId: zod.string().min(1, { message: t('dialog.validation.shiftRequired') }),
+        parentName: zod.string().optional(),
+        parentPhone: zod.string().optional(),
+      }),
+    [t]
+  );
+
   const methods = useForm<StudentFormSchemaType>({
     mode: 'onSubmit',
-    resolver: zodResolver(StudentFormSchema),
+    resolver: zodResolver(schema),
     defaultValues,
   });
 
@@ -141,25 +162,33 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
     try {
       if (isEdit) {
         await updateStudent(currentStudent!.id, payload);
-        toast.success('Student updated!');
+        toast.success(t('dialog.toast.updated'));
       } else {
         await createStudent(payload);
-        toast.success('Student created!');
+        toast.success(t('dialog.toast.created'));
       }
       onSuccess();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Failed to ${isEdit ? 'update' : 'create'} student`);
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : isEdit
+            ? t('dialog.toast.updateFailed')
+            : t('dialog.toast.createFailed')
+      );
     }
   });
 
   return (
     <Dialog fullWidth maxWidth="md" open={open} onClose={handleClose}>
       <Form methods={methods} onSubmit={onSubmit}>
-        <DialogTitle sx={{ pb: 2 }}>{isEdit ? 'Edit student' : 'New student'}</DialogTitle>
+        <DialogTitle sx={{ pb: 2 }}>
+          {isEdit ? t('dialog.titleEdit') : t('dialog.titleNew')}
+        </DialogTitle>
 
         <DialogContent sx={{ typography: 'body2' }}>
           <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            Personal details
+            {t('dialog.sections.personal')}
           </Typography>
 
           <Box
@@ -170,14 +199,23 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
               gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
             }}
           >
-            <Field.Text name="name" label="Full name" />
-            <Field.Text name="phone" label="Phone number" />
-            <Field.Text name="email" label="Email address (optional)" />
-            <Field.Text name="nationalId" label="National ID (optional)" />
+            <Field.Text name="name" label={t('common:fields.fullName')} />
+            <Field.Text name="phone" label={t('common:fields.phoneNumber')} />
+            <Field.Text
+              name="email"
+              label={`${t('common:fields.email')} ${t('common:misc.optional')}`}
+            />
+            <Field.Text
+              name="nationalId"
+              label={`${t('common:fields.nationalId')} ${t('common:misc.optional')}`}
+            />
 
-            <Field.Select name="gender" label="Gender (optional)">
+            <Field.Select
+              name="gender"
+              label={`${t('common:fields.gender')} ${t('common:misc.optional')}`}
+            >
               <MenuItem value="">
-                <em>None</em>
+                <em>{t('common:misc.none')}</em>
               </MenuItem>
               {GENDER_OPTIONS.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
@@ -186,17 +224,23 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
               ))}
             </Field.Select>
 
-            <Field.DatePicker name="birthDate" label="Birth date (optional)" />
+            <Field.DatePicker
+              name="birthDate"
+              label={`${t('common:fields.birthDate')} ${t('common:misc.optional')}`}
+            />
 
             <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-              <Field.Text name="address" label="Address (optional)" />
+              <Field.Text
+                name="address"
+                label={`${t('common:fields.address')} ${t('common:misc.optional')}`}
+              />
             </Box>
           </Box>
 
           <Divider sx={{ my: 3, borderStyle: 'dashed' }} />
 
           <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            Assignment
+            {t('dialog.sections.assignment')}
           </Typography>
 
           <Box
@@ -207,7 +251,7 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
               gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
             }}
           >
-            <Field.Select name="branchId" label="Branch">
+            <Field.Select name="branchId" label={t('common:fields.branch')}>
               {branches.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
@@ -215,10 +259,10 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
               ))}
             </Field.Select>
 
-            <Field.Select name="shiftId" label="Shift" disabled={!branchId}>
+            <Field.Select name="shiftId" label={t('common:fields.shift')} disabled={!branchId}>
               {shifts.length === 0 ? (
                 <MenuItem value="" disabled>
-                  {branchId ? 'No shifts in this branch' : 'Select a branch first'}
+                  {branchId ? t('dialog.hints.noShifts') : t('dialog.hints.selectBranch')}
                 </MenuItem>
               ) : (
                 shifts.map((option) => (
@@ -233,7 +277,7 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
           <Divider sx={{ my: 3, borderStyle: 'dashed' }} />
 
           <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            Guardian (optional)
+            {t('dialog.sections.guardian')}
           </Typography>
 
           <Box
@@ -244,23 +288,23 @@ export function StudentFormDialog({ open, onClose, onSuccess, currentStudent }: 
               gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
             }}
           >
-            <Field.Text name="parentName" label="Parent name" />
-            <Field.Text name="parentPhone" label="Parent phone" />
+            <Field.Text name="parentName" label={t('dialog.fields.parentName')} />
+            <Field.Text name="parentPhone" label={t('dialog.fields.parentPhone')} />
           </Box>
 
           {!isEdit && branches.length === 0 && (
             <Alert severity="info" sx={{ mt: 3 }}>
-              No branches found. Create a branch & shift first so students can be assigned.
+              {t('dialog.hints.noBranches')}
             </Alert>
           )}
         </DialogContent>
 
         <DialogActions>
           <Button variant="outlined" color="inherit" onClick={handleClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" variant="contained" loading={isSubmitting}>
-            {isEdit ? 'Save changes' : 'Create student'}
+            {isEdit ? t('common:actions.saveChanges') : t('dialog.create')}
           </Button>
         </DialogActions>
       </Form>

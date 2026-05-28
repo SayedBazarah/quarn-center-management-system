@@ -1,0 +1,28 @@
+{
+  "title": "Approvals",
+  "tabs": {
+    "students": "New students",
+    "enrollments": "Enrollments & changes"
+  },
+  "students": {
+    "columns": {
+      "student": "Student",
+      "branch": "Branch",
+      "shift": "Shift",
+      "registered": "Registered",
+      "actions": "Actions"
+    },
+    "emptyTitle": "No students awaiting approval",
+    "emptySubtitle": "New students added by a supervisor will appear here for review.",
+    "toast": {
+      "accepted": "{{name}} accepted",
+      "acceptFailed": "Failed to accept student",
+      "rejected": "{{name}} rejected",
+      "rejectFailed": "Failed to reject student"
+    }
+  },
+  "rejectDialog": {
+    "title": "Reject reason",
+    "reason": "Reason (optional)"
+  }
+}

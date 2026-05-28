@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
+import { useTranslate } from 'src/locales';
 import { useGetUser } from 'src/actions/user';
 import { DashboardContent } from 'src/layouts/dashboard';
 
@@ -28,15 +29,25 @@ import { UserDetailsPermissions } from '../user-details-permissions';
 
 // ----------------------------------------------------------------------
 
-const TABS = [
-  { value: 'info', label: 'Info', icon: <Iconify icon="solar:user-id-bold" /> },
-  { value: 'permissions', label: 'Permissions', icon: <Iconify icon="solar:shield-keyhole-bold-duotone" /> },
-  { value: 'students', label: 'Students', icon: <Iconify icon="solar:users-group-rounded-bold" /> },
-];
-
 type Props = { id: string };
 
 export function UserDetailsView({ id }: Props) {
+  const { t } = useTranslate(['users', 'common']);
+
+  const TABS = [
+    { value: 'info', label: t('details.tabs.info'), icon: <Iconify icon="solar:user-id-bold" /> },
+    {
+      value: 'permissions',
+      label: t('details.tabs.permissions'),
+      icon: <Iconify icon="solar:shield-keyhole-bold-duotone" />,
+    },
+    {
+      value: 'students',
+      label: t('details.tabs.students'),
+      icon: <Iconify icon="solar:users-group-rounded-bold" />,
+    },
+  ];
+
   const tabs = useTabs('info');
   const editDialog = useBoolean();
 
@@ -50,18 +61,18 @@ export function UserDetailsView({ id }: Props) {
     return (
       <DashboardContent>
         <CustomBreadcrumbs
-          heading="User"
+          heading={t('details.heading')}
           backHref={paths.dashboard.user.root}
           links={[
-            { name: 'Dashboard', href: paths.dashboard.root },
-            { name: 'Users', href: paths.dashboard.user.root },
-            { name: 'Not found' },
+            { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+            { name: t('list.title'), href: paths.dashboard.user.root },
+            { name: t('common:breadcrumbs.notFound') },
           ]}
           sx={{ mb: { xs: 3, md: 5 } }}
         />
         <EmptyContent
-          title="User not found"
-          description={error ?? 'This user may have been deleted.'}
+          title={t('details.notFound.title')}
+          description={error ?? t('details.notFound.subtitle')}
           sx={{ py: 10 }}
         />
       </DashboardContent>
@@ -74,8 +85,8 @@ export function UserDetailsView({ id }: Props) {
         heading={user.name}
         backHref={paths.dashboard.user.root}
         links={[
-          { name: 'Dashboard', href: paths.dashboard.root },
-          { name: 'Users', href: paths.dashboard.user.root },
+          { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+          { name: t('list.title'), href: paths.dashboard.user.root },
           { name: user.name },
         ]}
         action={
@@ -84,7 +95,7 @@ export function UserDetailsView({ id }: Props) {
             variant="contained"
             startIcon={<Iconify icon="solar:pen-bold" />}
           >
-            Edit user
+            {t('details.editButton')}
           </Button>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
@@ -103,7 +114,7 @@ export function UserDetailsView({ id }: Props) {
                 {user.roleId?.name ?? '—'}
               </Label>
               <Label variant="soft" color={user.isActive ? 'success' : 'default'}>
-                {user.isActive ? 'Active' : 'Inactive'}
+                {user.isActive ? t('common:status.active') : t('common:status.inactive')}
               </Label>
             </Box>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
