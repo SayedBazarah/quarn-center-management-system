@@ -1,0 +1,66 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  Query,
+} from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { PaymentsService } from './payments.service';
+import {
+  collectSubscriptionSchema,
+  paymentQuerySchema,
+  subscriptionStatusQuerySchema,
+  CollectSubscriptionDto,
+  PaymentQuery,
+  SubscriptionStatusQuery,
+} from './payments.dto';
+import { ZodValidationPipe } from '../../core/pipes/zod-validation.pipe';
+import { ZodQueryPipe } from '../../core/pipes/zod-query.pipe';
+import { ZodParamPipe } from '../../core/pipes/zod-param.pipe';
+import { RequirePermissions } from '../../core/decorators/require-permissions.decorator';
+import { CurrentUser } from '../../core/decorators/current-user.decorator';
+import { idParamSchema } from '../../shared/dto/object-id.dto';
+import { AuthUser } from '../../shared/types';
+
+@ApiTags('Payments')
+@ApiBearerAuth()
+@Controller('api/payments')
+export class PaymentsController {
+  constructor(private readonly paymentsService: PaymentsService) {}
+
+  @Get()
+  @RequirePermissions('READ.PAYMENT')
+  @ApiOperation({ summary: 'List payment records (filter by studentId/branchId/period/type)' })
+  findAll(@Query(new ZodQueryPipe(paymentQuerySchema)) query: PaymentQuery) {
+    return this.paymentsService.findAll(query);
+  }
+
+  @Get('subscriptions/status')
+  @RequirePermissions('READ.PAYMENT')
+  @ApiOperation({ summary: 'Subscription collection status for a month (paid / unpaid + totals)' })
+  subscriptionStatus(
+    @Query(new ZodQueryPipe(subscriptionStatusQuerySchema)) query: SubscriptionStatusQuery,
+  ) {
+    return this.paymentsService.subscriptionStatus(query);
+  }
+
+  @Post()
+  @RequirePermissions('COLLECT.SUBSCRIPTION')
+  @ApiOperation({ summary: "Collect a student's monthly subscription" })
+  collect(
+    @Body(new ZodValidationPipe(collectSubscriptionSchema)) body: CollectSubscriptionDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.paymentsService.collect(body, actor);
+  }
+
+  @Delete(':id')
+  @RequirePermissions('COLLECT.SUBSCRIPTION')
+  @ApiOperation({ summary: 'Remove a payment record (undo a wrongly-collected payment)' })
+  remove(@Param(new ZodParamPipe(idParamSchema)) params: { id: string }) {
+    return this.paymentsService.remove(params.id);
+  }
+}

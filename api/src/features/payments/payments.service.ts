@@ -1,0 +1,197 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { FilterQuery, Model } from 'mongoose';
+import { Payment } from '../../models/payment.schema';
+import { Student } from '../../models/student.schema';
+import { Shift } from '../../models/shift.schema';
+import { PaymentType, StudentStatus } from '../../shared/enums';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '../../core/errors/app.exception';
+import { AuthUser } from '../../shared/types';
+import {
+  CollectSubscriptionDto,
+  PaymentQuery,
+  SubscriptionStatusQuery,
+} from './payments.dto';
+
+// Students who owe a monthly subscription (and so appear on the accountant's list).
+const BILLABLE_STATUSES: StudentStatus[] = [StudentStatus.ACTIVE, StudentStatus.LATE];
+
+@Injectable()
+export class PaymentsService {
+  constructor(
+    @InjectModel(Payment.name) private readonly paymentModel: Model<Payment>,
+    @InjectModel(Student.name) private readonly studentModel: Model<Student>,
+    @InjectModel(Shift.name) private readonly shiftModel: Model<Shift>,
+  ) {}
+
+  /** The current month as a "YYYY-MM" period. */
+  private currentPeriod(): string {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  /** Raw payment records (newest first). Used for a student's payment history. */
+  async findAll(query: PaymentQuery) {
+    const filter: FilterQuery<Payment> = {};
+    if (query.studentId) filter.studentId = query.studentId;
+    if (query.branchId) filter.branchId = query.branchId;
+    if (query.period) filter.period = query.period;
+    if (query.type) filter.type = query.type;
+
+    return this.paymentModel
+      .find(filter)
+      .populate('studentId', 'name phone')
+      .populate('branchId', 'name')
+      .populate('shiftId', 'name subscriptionFee')
+      .populate('collectedBy', 'name username')
+      .sort({ collectedAt: -1 })
+      .lean();
+  }
+
+  /**
+   * Collection status for a month: one row per billable (active/late) student
+   * with their shift fee and the subscription payment for that month (if any),
+   * plus a summary of paid/unpaid counts and collected/expected totals.
+   */
+  async subscriptionStatus(query: SubscriptionStatusQuery) {
+    const period = query.period ?? this.currentPeriod();
+
+    const studentFilter: FilterQuery<Student> = { status: { $in: BILLABLE_STATUSES } };
+    if (query.branchId) studentFilter.branchId = query.branchId;
+    if (query.shiftId) studentFilter.shiftId = query.shiftId;
+
+    const students = await this.studentModel
+      .find(studentFilter)
+      .populate('branchId', 'name')
+      .populate('shiftId', 'name subscriptionFee')
+      .sort({ name: 1 })
+      .lean();
+
+    const payments = await this.paymentModel
+      .find({
+        type: PaymentType.SUBSCRIPTION,
+        period,
+        studentId: { $in: students.map((s) => s._id) },
+      })
+      .populate('collectedBy', 'name username')
+      .lean();
+
+    const byStudent = new Map<string, (typeof payments)[number]>();
+    payments.forEach((p) => byStudent.set(String(p.studentId), p));
+
+    let paidCount = 0;
+    let collected = 0;
+    let expected = 0;
+
+    const rows = students.map((student) => {
+      const shift = student.shiftId as unknown as { subscriptionFee?: number } | null;
+      const fee = shift?.subscriptionFee ?? 0;
+      const payment = byStudent.get(String(student._id)) ?? null;
+      const paid = !!payment;
+
+      expected += fee;
+      if (paid) {
+        paidCount += 1;
+        collected += payment?.amount ?? 0;
+      }
+
+      return {
+        student: {
+          _id: student._id,
+          name: student.name,
+          phone: student.phone,
+          avatar: student.avatar,
+          status: student.status,
+          branchId: student.branchId,
+          shiftId: student.shiftId,
+        },
+        fee,
+        paid,
+        amount: payment?.amount ?? fee,
+        payment,
+      };
+    });
+
+    return {
+      period,
+      summary: {
+        students: students.length,
+        paid: paidCount,
+        unpaid: students.length - paidCount,
+        collected,
+        expected,
+      },
+      rows,
+    };
+  }
+
+  /** Record a manually-collected monthly subscription for a student. */
+  async collect(dto: CollectSubscriptionDto, actor: AuthUser) {
+    const student = await this.studentModel
+      .findById(dto.studentId)
+      .select('branchId shiftId status name')
+      .lean();
+    if (!student) throw new NotFoundException('Student not found');
+
+    if (!BILLABLE_STATUSES.includes(student.status)) {
+      throw new BadRequestException(
+        'Only active students have a monthly subscription to collect.',
+      );
+    }
+
+    const shift = student.shiftId
+      ? await this.shiftModel.findById(student.shiftId).select('subscriptionFee').lean()
+      : null;
+    const amount = dto.amount ?? shift?.subscriptionFee ?? 0;
+
+    const already = await this.paymentModel.exists({
+      studentId: dto.studentId,
+      type: PaymentType.SUBSCRIPTION,
+      period: dto.period,
+    });
+    if (already) {
+      throw new ConflictException(
+        `${student.name}'s subscription for ${dto.period} has already been collected.`,
+      );
+    }
+
+    const created = await this.paymentModel.create({
+      studentId: dto.studentId,
+      branchId: student.branchId,
+      shiftId: student.shiftId ?? null,
+      type: PaymentType.SUBSCRIPTION,
+      period: dto.period,
+      amount,
+      method: dto.method,
+      note: dto.note,
+      collectedBy: actor.id,
+      collectedAt: new Date(),
+      createdBy: actor.id,
+    });
+
+    return this.findOne(String(created._id));
+  }
+
+  async findOne(id: string) {
+    const payment = await this.paymentModel
+      .findById(id)
+      .populate('studentId', 'name phone')
+      .populate('branchId', 'name')
+      .populate('shiftId', 'name subscriptionFee')
+      .populate('collectedBy', 'name username')
+      .lean();
+    if (!payment) throw new NotFoundException('Payment not found');
+    return payment;
+  }
+
+  /** Undo a wrongly-recorded payment (e.g. collected for the wrong month). */
+  async remove(id: string) {
+    const res = await this.paymentModel.findByIdAndDelete(id).lean();
+    if (!res) throw new NotFoundException('Payment not found');
+    return { message: 'Payment removed successfully' };
+  }
+}

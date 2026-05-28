@@ -1,0 +1,146 @@
+import type { NavSectionProps } from 'src/components/nav-section';
+
+import { useMemo } from 'react';
+
+import { paths } from 'src/routes/paths';
+
+import { CONFIG } from 'src/global-config';
+
+import { Label } from 'src/components/label';
+import { SvgColor } from 'src/components/svg-color';
+
+import { usePermissions } from 'src/auth/hooks';
+
+// ----------------------------------------------------------------------
+
+const icon = (name: string) => (
+  <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/${name}.svg`} />
+);
+
+const ICONS = {
+  job: icon('ic-job'),
+  blog: icon('ic-blog'),
+  chat: icon('ic-chat'),
+  mail: icon('ic-mail'),
+  user: icon('ic-user'),
+  file: icon('ic-file'),
+  lock: icon('ic-lock'),
+  tour: icon('ic-tour'),
+  order: icon('ic-order'),
+  label: icon('ic-label'),
+  blank: icon('ic-blank'),
+  kanban: icon('ic-kanban'),
+  folder: icon('ic-folder'),
+  course: icon('ic-course'),
+  params: icon('ic-params'),
+  banking: icon('ic-banking'),
+  booking: icon('ic-booking'),
+  invoice: icon('ic-invoice'),
+  product: icon('ic-product'),
+  calendar: icon('ic-calendar'),
+  disabled: icon('ic-disabled'),
+  external: icon('ic-external'),
+  subpaths: icon('ic-subpaths'),
+  menuItem: icon('ic-menu-item'),
+  ecommerce: icon('ic-ecommerce'),
+  analytics: icon('ic-analytics'),
+  dashboard: icon('ic-dashboard'),
+};
+
+// ----------------------------------------------------------------------
+
+export const navData: NavSectionProps['data'] = [
+  /**
+   * Overview
+   */
+  {
+    subheader: 'Overview',
+    items: [
+      {
+        title: 'Analytics',
+        path: paths.dashboard.analytics,
+        icon: ICONS.analytics,
+        info: <Label>v{CONFIG.appVersion}</Label>,
+      },
+    ],
+  },
+  /**
+   * Management
+   */
+  {
+    subheader: 'Management',
+    items: [
+      { title: 'Students', path: paths.dashboard.students, icon: ICONS.user },
+      { title: 'Users', path: paths.dashboard.users, icon: ICONS.lock },
+      { title: 'Branches', path: paths.dashboard.branches, icon: ICONS.banking },
+      { title: 'Courses', path: paths.dashboard.courses, icon: ICONS.course },
+    ],
+  },
+];
+
+/**
+ * Permission-aware nav: each management item is gated by its READ permission,
+ * the "Approvals" item by ACCEPT.STUDENT / ACCEPT.ENROLLMENT, and front-desk
+ * roles (Supervisor / Teacher) are limited to Students & Courses only. Used by
+ * the dashboard layout so the sidebar reflects what the user can actually do.
+ */
+export function useNavData(): NavSectionProps['data'] {
+  const { has, hasAny, frontDeskOnly } = usePermissions();
+  const canApprove = hasAny('ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT');
+  const canReadStudent = has('READ.STUDENT');
+  const canReadUser = has('READ.USER');
+  const canReadBranch = has('READ.BRANCH');
+  const canReadCourse = has('READ.COURSE');
+  const canReadPayment = has('READ.PAYMENT');
+
+  return useMemo(() => {
+    const students = { title: 'Students', path: paths.dashboard.students, icon: ICONS.user };
+    const courses = { title: 'Courses', path: paths.dashboard.courses, icon: ICONS.course };
+
+    // Supervisors & Teachers see only the Students and Courses pages.
+    if (frontDeskOnly) {
+      return [{ subheader: 'Management', items: [students, courses] }];
+    }
+
+    return [
+      {
+        subheader: 'Overview',
+        items: [
+          {
+            title: 'Analytics',
+            path: paths.dashboard.analytics,
+            icon: ICONS.analytics,
+            info: <Label>v{CONFIG.appVersion}</Label>,
+          },
+        ],
+      },
+      {
+        subheader: 'Management',
+        items: [
+          ...(canReadStudent ? [students] : []),
+          ...(canApprove
+            ? [{ title: 'Approvals', path: paths.dashboard.approvals, icon: ICONS.order }]
+            : []),
+          ...(canReadUser
+            ? [{ title: 'Users', path: paths.dashboard.users, icon: ICONS.lock }]
+            : []),
+          ...(canReadBranch
+            ? [{ title: 'Branches', path: paths.dashboard.branches, icon: ICONS.banking }]
+            : []),
+          ...(canReadCourse ? [courses] : []),
+          ...(canReadPayment
+            ? [{ title: 'Subscriptions', path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
+            : []),
+        ],
+      },
+    ];
+  }, [
+    frontDeskOnly,
+    canApprove,
+    canReadStudent,
+    canReadUser,
+    canReadBranch,
+    canReadCourse,
+    canReadPayment,
+  ]);
+}

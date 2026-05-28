@@ -1,0 +1,184 @@
+// Enroll a student into a course (creates an enrollment with a start date + staff).
+import type { IStudentOption } from 'src/types/student';
+
+import dayjs from 'dayjs';
+import { useState, useEffect } from 'react';
+
+import Box from '@mui/material/Box';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import InputLabel from '@mui/material/InputLabel';
+import FormControl from '@mui/material/FormControl';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+
+import { useGetCourses } from 'src/actions/course';
+import { createEnrollment } from 'src/actions/enrollment';
+
+import { toast } from 'src/components/snackbar';
+
+import { usePermissions } from 'src/auth/hooks';
+
+// ----------------------------------------------------------------------
+
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+  studentId: string;
+  /** Courses the student is already actively enrolled in (excluded from the list). */
+  excludeCourseIds: string[];
+  admins: IStudentOption[];
+  teachers: IStudentOption[];
+};
+
+export function StudentEnrollDialog({
+  open,
+  onClose,
+  onSuccess,
+  studentId,
+  excludeCourseIds,
+  admins,
+  teachers,
+}: Props) {
+  const { courses, loading } = useGetCourses();
+  const { has } = usePermissions();
+  // A non-approver (Supervisor) creates a PENDING enrollment that awaits approval.
+  const isApprover = has('ACCEPT.ENROLLMENT');
+
+  const [courseId, setCourseId] = useState('');
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(dayjs());
+  const [adminId, setAdminId] = useState('');
+  const [teacherId, setTeacherId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setCourseId('');
+      setStartDate(dayjs());
+      setAdminId('');
+      setTeacherId('');
+    }
+  }, [open]);
+
+  const available = courses.filter(
+    (course) => course.isActive && !excludeCourseIds.includes(course._id)
+  );
+
+  const handleSubmit = async () => {
+    if (!courseId) return;
+    setSubmitting(true);
+    try {
+      await createEnrollment({
+        studentId,
+        courseId,
+        startDate: startDate ? startDate.toISOString() : undefined,
+        adminId: adminId || undefined,
+        teacherId: teacherId || undefined,
+      });
+      toast.success(isApprover ? 'Student enrolled!' : 'Enrollment submitted — awaiting approval');
+      onSuccess();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to enroll student');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog fullWidth maxWidth="xs" open={open} onClose={onClose}>
+      <DialogTitle sx={{ pb: 2 }}>Enroll to course</DialogTitle>
+
+      <DialogContent>
+        {!loading && available.length === 0 ? (
+          <Alert severity="info" sx={{ mt: 1 }}>
+            No more active courses available to enroll in.
+          </Alert>
+        ) : (
+          <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
+            <FormControl fullWidth>
+              <InputLabel id="enroll-course-label">Course</InputLabel>
+              <Select
+                labelId="enroll-course-label"
+                label="Course"
+                value={courseId}
+                onChange={(event) => setCourseId(event.target.value)}
+                disabled={loading}
+              >
+                {available.map((course) => (
+                  <MenuItem key={course._id} value={course._id}>
+                    {course.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <DatePicker
+              label="Start date"
+              value={startDate}
+              onChange={(value) => setStartDate(value)}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  helperText: 'The monthly “late” countdown is measured from this date.',
+                },
+              }}
+            />
+
+            <FormControl fullWidth>
+              <InputLabel id="enroll-admin-label">Admin (optional)</InputLabel>
+              <Select
+                labelId="enroll-admin-label"
+                label="Admin (optional)"
+                value={adminId}
+                onChange={(event) => setAdminId(event.target.value)}
+              >
+                <MenuItem value="">
+                  <em>None</em>
+                </MenuItem>
+                {admins.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth>
+              <InputLabel id="enroll-teacher-label">Teacher (optional)</InputLabel>
+              <Select
+                labelId="enroll-teacher-label"
+                label="Teacher (optional)"
+                value={teacherId}
+                onChange={(event) => setTeacherId(event.target.value)}
+              >
+                <MenuItem value="">
+                  <em>None</em>
+                </MenuItem>
+                {teachers.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+        )}
+      </DialogContent>
+
+      <DialogActions>
+        <Button variant="outlined" color="inherit" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button variant="contained" onClick={handleSubmit} loading={submitting} disabled={!courseId}>
+          Enroll
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
