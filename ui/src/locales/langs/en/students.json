@@ -114,6 +114,9 @@
       "rejected": "Application rejected",
       "accepted": "Accepted as active student",
       "created": "Student record created",
+      "subscriptionCollected": "Subscription collected for {{period}}",
+      "registrationCollected": "Registration fee collected",
+      "collectedBy": "Collected by {{name}}",
       "reasonPrefix": "Reason: {{reason}}"
     }
   },

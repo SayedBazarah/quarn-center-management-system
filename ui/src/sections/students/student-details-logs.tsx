@@ -1,5 +1,7 @@
 import type { IStudentItem } from 'src/types/student';
 
+import dayjs from 'dayjs';
+
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Typography from '@mui/material/Typography';
@@ -7,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import { fDateTime } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
+import { useGetPaymentsByStudent } from 'src/actions/payment';
 
 import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
@@ -19,16 +22,22 @@ type LogEntry = {
   key: string;
   title: string;
   time?: string | null;
+  /** Pre-rendered detail line (already translated). Shown verbatim below the title. */
   detail?: string;
   icon: string;
   color: string;
 };
 
+const periodLabel = (period?: string | null) =>
+  period ? dayjs(`${period}-01`).format('MMMM YYYY') : '';
+
 export function StudentDetailsLogs({ student }: Props) {
   const { t } = useTranslate('students');
+  const { payments } = useGetPaymentsByStudent(student.id);
 
   const entries: LogEntry[] = [];
 
+  // --- Lifecycle entries -----------------------------------------------------
   if (student.graduatedAt) {
     entries.push({
       key: 'graduated',
@@ -43,7 +52,9 @@ export function StudentDetailsLogs({ student }: Props) {
       key: 'fired',
       title: t('details.logs.fired'),
       time: student.firedAt,
-      detail: student.fireReason,
+      detail: student.fireReason
+        ? t('details.logs.reasonPrefix', { reason: student.fireReason })
+        : undefined,
       icon: 'solar:danger-bold',
       color: 'error.main',
     });
@@ -53,7 +64,9 @@ export function StudentDetailsLogs({ student }: Props) {
       key: 'rejected',
       title: t('details.logs.rejected'),
       time: student.rejectedAt,
-      detail: student.rejectionReason,
+      detail: student.rejectionReason
+        ? t('details.logs.reasonPrefix', { reason: student.rejectionReason })
+        : undefined,
       icon: 'solar:forbidden-circle-bold',
       color: 'error.main',
     });
@@ -67,6 +80,26 @@ export function StudentDetailsLogs({ student }: Props) {
       color: 'success.main',
     });
   }
+
+  // --- Payment entries -------------------------------------------------------
+  payments.forEach((payment) => {
+    const title =
+      payment.type === 'SUBSCRIPTION'
+        ? t('details.logs.subscriptionCollected', { period: periodLabel(payment.period) })
+        : t('details.logs.registrationCollected');
+    entries.push({
+      key: `payment-${payment._id}`,
+      title,
+      time: payment.collectedAt,
+      detail: payment.collectedBy
+        ? t('details.logs.collectedBy', { name: payment.collectedBy.name })
+        : undefined,
+      icon: 'solar:bill-list-bold',
+      color: 'success.main',
+    });
+  });
+
+  // --- Creation (always shown last) -----------------------------------------
   entries.push({
     key: 'created',
     title: t('details.logs.created'),
@@ -120,7 +153,7 @@ export function StudentDetailsLogs({ student }: Props) {
                 </Typography>
                 {entry.detail && (
                   <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary' }}>
-                    {t('details.logs.reasonPrefix', { reason: entry.detail })}
+                    {entry.detail}
                   </Typography>
                 )}
               </Box>

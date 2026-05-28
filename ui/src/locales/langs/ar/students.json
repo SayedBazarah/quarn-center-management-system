@@ -114,6 +114,9 @@
       "rejected": "تم رفض الطلب",
       "accepted": "تم القبول كطالب نشط",
       "created": "تم إنشاء سجل الطالب",
+      "subscriptionCollected": "تم تحصيل اشتراك {{period}}",
+      "registrationCollected": "تم تحصيل رسوم التسجيل",
+      "collectedBy": "حصّله {{name}}",
       "reasonPrefix": "السبب: {{reason}}"
     }
   },
