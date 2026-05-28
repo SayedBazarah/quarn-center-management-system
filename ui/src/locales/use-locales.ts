@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useSettingsContext } from 'src/components/settings';
 
-import { defaultLng, getCurrentLang } from './locales-config';
 import type { LangCode } from './locales-config';
+
+import { defaultLng, getCurrentLang } from './locales-config';
 
 export function useTranslate(namespace?: Namespace) {
   const settings = useSettingsContext();

@@ -5,7 +5,7 @@ import { getStorage } from 'minimal-shared/utils';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next, I18nextProvider as Provider } from 'react-i18next';
 
-import { i18nOptions, defaultLng, storageConfig, i18nResourceLoader } from './locales-config';
+import { defaultLng, i18nOptions, storageConfig, i18nResourceLoader } from './locales-config';
 
 const initialLang = (getStorage(storageConfig.localStorage.key, defaultLng) as LangCode) ?? defaultLng;
 
