@@ -23,6 +23,11 @@ export const envSchema = z.object({
 
   COOKIE_DOMAIN: z.string().optional(),
 
+  // Absolute path to the built SPA (ui/dist). When set, the API also serves
+  // the frontend as static files (SPA fallback), so a single process handles
+  // both /api/* and /. Unset in dev — Vite serves the UI separately.
+  UI_DIST_PATH: z.string().optional(),
+
   // Owner bootstrap (used by the startup seeder)
   OWNER_NAME: z.string().default('System Owner'),
   OWNER_USERNAME: z.string().default('owner'),

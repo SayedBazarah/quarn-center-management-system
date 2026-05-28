@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ServeStaticModule } from '@nestjs/serve-static';
 
 import { validate } from './config/env.config';
 import databaseConfig from './config/database.config';
@@ -21,6 +22,17 @@ import { CoursesModule } from './features/courses/courses.module';
 import { StudentsModule } from './features/students/students.module';
 import { EnrollmentsModule } from './features/enrollments/enrollments.module';
 import { PaymentsModule } from './features/payments/payments.module';
+
+const uiDistPath = process.env.UI_DIST_PATH;
+
+const staticImports: DynamicModule[] = uiDistPath
+  ? [
+      ServeStaticModule.forRoot({
+        rootPath: uiDistPath,
+        exclude: ['/api*', '/docs*'],
+      }),
+    ]
+  : [];
 
 @Module({
   imports: [
@@ -47,6 +59,7 @@ import { PaymentsModule } from './features/payments/payments.module';
     StudentsModule,
     EnrollmentsModule,
     PaymentsModule,
+    ...staticImports,
   ],
 })
 export class AppModule {}
