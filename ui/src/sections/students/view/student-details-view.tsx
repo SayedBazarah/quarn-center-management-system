@@ -24,10 +24,10 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { usePermissions } from 'src/auth/hooks';
 
-import { getStatusColor, useStudentStatus } from '../utils';
 import { StudentFormDialog } from '../student-form-dialog';
 import { StudentDetailsInfo } from '../student-details-info';
 import { StudentDetailsLogs } from '../student-details-logs';
+import { getStatusColor, useStudentStatus } from '../utils';
 import { StudentDetailsCourses } from '../student-details-courses';
 import { StudentDetailsPayments } from '../student-details-payments';
 import { StudentDetailsCalendar } from '../student-details-calendar';

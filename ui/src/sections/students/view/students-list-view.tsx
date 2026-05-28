@@ -44,8 +44,8 @@ import {
 
 import { StudentTableRow } from '../student-table-row';
 import { StudentFormDialog } from '../student-form-dialog';
-import { StudentTableToolbar } from '../student-table-toolbar';
 import { getStatusColor, useStudentStatus } from '../utils';
+import { StudentTableToolbar } from '../student-table-toolbar';
 
 // ----------------------------------------------------------------------
 

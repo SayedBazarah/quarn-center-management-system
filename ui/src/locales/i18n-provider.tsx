@@ -1,7 +1,7 @@
-import type { LangCode } from './locales-config';
-
 import 'dayjs/locale/en';
 import 'dayjs/locale/ar-sa';
+
+import type { LangCode } from './locales-config';
 
 import dayjs from 'dayjs';
 import i18next from 'i18next';
@@ -9,7 +9,7 @@ import { getStorage } from 'minimal-shared/utils';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next, I18nextProvider as Provider } from 'react-i18next';
 
-import { defaultLng, i18nOptions, getCurrentLang, storageConfig, i18nResourceLoader } from './locales-config';
+import { defaultLng, i18nOptions, storageConfig, getCurrentLang, i18nResourceLoader } from './locales-config';
 
 const initialLang = (getStorage(storageConfig.localStorage.key, defaultLng) as LangCode) ?? defaultLng;
 
