@@ -1,6 +1,10 @@
 {
   "list": {
     "title": "Subscriptions",
+    "topTabs": {
+      "monthly": "Monthly plan",
+      "registration": "Registration fees"
+    },
     "tabs": {
       "all": "All",
       "unpaid": "Unpaid",
@@ -27,6 +31,10 @@
       "search": "Search by name or phone..."
     }
   },
+  "registration": {
+    "title": "Registration fees",
+    "subtitle": "One-time fee per student. Collected once on entry."
+  },
   "collectDialog": {
     "title": "Collect subscription",
     "fields": {
@@ -35,6 +43,15 @@
     "toast": {
       "collected": "Subscription collected!",
       "failed": "Failed to collect subscription"
+    }
+  },
+  "collectRegistrationDialog": {
+    "title": "Collect registration fee",
+    "intro": "Collecting <strong>{{name}}</strong>'s one-time registration fee.",
+    "amountHelper": "Default is the shift's registration fee ({{fee}}). Adjust for a discounted payment.",
+    "toast": {
+      "collected": "Registration fee collected!",
+      "failed": "Failed to collect registration fee"
     }
   }
 }

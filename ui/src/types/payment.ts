@@ -76,3 +76,24 @@ export type ICollectSubscriptionInput = {
   method?: PaymentMethod;
   note?: string;
 };
+
+// ----------------------------------------------------------------------
+// Registration fee — paid once per student. Same row shape as a subscription
+// row (since the rendering logic + summary tiles are identical) — the only
+// difference is no `period` dimension.
+// ----------------------------------------------------------------------
+
+export type IRegistrationRow = ISubscriptionRow;
+export type IRegistrationSummary = ISubscriptionSummary;
+
+export type IRegistrationStatus = {
+  summary: IRegistrationSummary;
+  rows: IRegistrationRow[];
+};
+
+export type ICollectRegistrationInput = {
+  studentId: string;
+  amount?: number;
+  method?: PaymentMethod;
+  note?: string;
+};

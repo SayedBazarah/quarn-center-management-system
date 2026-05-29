@@ -1,4 +1,10 @@
-import type { IPaymentItem, ISubscriptionStatus, ICollectSubscriptionInput } from 'src/types/payment';
+import type {
+  IPaymentItem,
+  ISubscriptionStatus,
+  IRegistrationStatus,
+  ICollectSubscriptionInput,
+  ICollectRegistrationInput,
+} from 'src/types/payment';
 
 import { useState, useEffect, useCallback } from 'react';
 
@@ -99,4 +105,51 @@ export async function collectSubscription(payload: ICollectSubscriptionInput) {
 /** Undo a wrongly-recorded payment. */
 export async function deletePayment(paymentId: string) {
   await axios.delete(`${endpoints.payments}/${paymentId}`);
+}
+
+// ----------------------------------------------------------------------
+// Registration fee — one-time per student. Mirrors the subscription pair
+// above; the API has no `period` for registration.
+// ----------------------------------------------------------------------
+
+/** Drives the Registration tab on the Subscriptions page. */
+export function useGetRegistrationStatus(params: { branchId?: string; shiftId?: string }) {
+  const { branchId, shiftId } = params;
+  const [status, setStatus] = useState<IRegistrationStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchStatus = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const query: Record<string, string> = {};
+      if (branchId && branchId !== 'all') query.branchId = branchId;
+      if (shiftId && shiftId !== 'all') query.shiftId = shiftId;
+      const res = await axios.get<IRegistrationStatus>(`${endpoints.payments}/registration/status`, {
+        params: query,
+      });
+      setStatus(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load registration status');
+    } finally {
+      setLoading(false);
+    }
+  }, [branchId, shiftId]);
+
+  useEffect(() => {
+    fetchStatus();
+  }, [fetchStatus]);
+
+  return { status, loading, error, refetch: fetchStatus };
+}
+
+/** Record the one-time registration fee for a student. */
+export async function collectRegistration(payload: ICollectRegistrationInput) {
+  const body: Record<string, unknown> = { studentId: payload.studentId };
+  if (payload.amount !== undefined && payload.amount !== null) body.amount = payload.amount;
+  if (payload.method) body.method = payload.method;
+  if (payload.note) body.note = payload.note;
+  const res = await axios.post(`${endpoints.payments}/registration`, body);
+  return res.data;
 }

@@ -39,3 +39,23 @@ export const subscriptionStatusQuerySchema = z.object({
   shiftId: objectId.optional(),
 });
 export type SubscriptionStatusQuery = z.infer<typeof subscriptionStatusQuerySchema>;
+
+/**
+ * One-time registration fee — paid once per student. No `period`, since it's
+ * not month-bound. `amount` defaults to the shift's `registrationFee`.
+ */
+export const collectRegistrationSchema = z.object({
+  studentId: objectId,
+  amount: z.coerce.number().min(0).optional(),
+  method: z.enum(enumValues(PaymentMethod) as [string, ...string[]]).optional(),
+  note: z.string().trim().max(300).optional(),
+});
+export type CollectRegistrationDto = z.infer<typeof collectRegistrationSchema>;
+
+/** Drives the registration-fee dashboard tab. Branch/shift filters mirror the
+ * subscription status query — registration has no period dimension. */
+export const registrationStatusQuerySchema = z.object({
+  branchId: objectId.optional(),
+  shiftId: objectId.optional(),
+});
+export type RegistrationStatusQuery = z.infer<typeof registrationStatusQuerySchema>;

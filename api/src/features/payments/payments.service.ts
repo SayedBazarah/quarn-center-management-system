@@ -14,7 +14,9 @@ import {
 import { AuthUser } from '../../shared/types';
 import {
   CollectSubscriptionDto,
+  CollectRegistrationDto,
   PaymentQuery,
+  RegistrationStatusQuery,
   SubscriptionStatusQuery,
 } from './payments.dto';
 
@@ -190,9 +192,131 @@ export class PaymentsService {
   }
 
   /**
+   * Registration-fee status: one row per billable student with the registration
+   * payment (if any), plus paid/unpaid + collected/expected totals. Mirrors
+   * subscriptionStatus but is not month-bound — registration is collected once
+   * per student.
+   */
+  async registrationStatus(query: RegistrationStatusQuery) {
+    const studentFilter: FilterQuery<Student> = { status: { $in: BILLABLE_STATUSES } };
+    if (query.branchId) studentFilter.branchId = query.branchId;
+    if (query.shiftId) studentFilter.shiftId = query.shiftId;
+
+    const students = await this.studentModel
+      .find(studentFilter)
+      .populate('branchId', 'name')
+      .populate('shiftId', 'name registrationFee')
+      .sort({ name: 1 })
+      .lean();
+
+    const payments = await this.paymentModel
+      .find({
+        type: PaymentType.REGISTRATION,
+        studentId: { $in: students.map((s) => s._id) },
+      })
+      .populate('collectedBy', 'name username')
+      .lean();
+
+    const byStudent = new Map<string, (typeof payments)[number]>();
+    payments.forEach((p) => byStudent.set(String(p.studentId), p));
+
+    let paidCount = 0;
+    let collected = 0;
+    let expected = 0;
+
+    const rows = students.map((student) => {
+      const shift = student.shiftId as unknown as { registrationFee?: number } | null;
+      const fee = shift?.registrationFee ?? 0;
+      const payment = byStudent.get(String(student._id)) ?? null;
+      const paid = !!payment;
+
+      expected += fee;
+      if (paid) {
+        paidCount += 1;
+        collected += payment?.amount ?? 0;
+      }
+
+      return {
+        student: {
+          _id: student._id,
+          name: student.name,
+          phone: student.phone,
+          avatar: student.avatar,
+          status: student.status,
+          branchId: student.branchId,
+          shiftId: student.shiftId,
+        },
+        fee,
+        paid,
+        amount: payment?.amount ?? fee,
+        payment,
+      };
+    });
+
+    return {
+      summary: {
+        students: students.length,
+        paid: paidCount,
+        unpaid: students.length - paidCount,
+        collected,
+        expected,
+      },
+      rows,
+    };
+  }
+
+  /** Record the one-time registration fee for a student. */
+  async collectRegistration(dto: CollectRegistrationDto, actor: AuthUser) {
+    const student = await this.studentModel
+      .findById(dto.studentId)
+      .select('branchId shiftId status name registrationFeePaid');
+    if (!student) throw new NotFoundException('Student not found');
+
+    if (!BILLABLE_STATUSES.includes(student.status)) {
+      throw new BadRequestException(
+        'Only active students have a registration fee to collect.',
+      );
+    }
+    if (student.registrationFeePaid) {
+      throw new ConflictException(
+        `${student.name}'s registration fee has already been collected.`,
+      );
+    }
+
+    const shift = student.shiftId
+      ? await this.shiftModel.findById(student.shiftId).select('registrationFee').lean()
+      : null;
+    const amount = dto.amount ?? shift?.registrationFee ?? 0;
+
+    const created = await this.paymentModel.create({
+      studentId: dto.studentId,
+      branchId: student.branchId,
+      shiftId: student.shiftId ?? null,
+      type: PaymentType.REGISTRATION,
+      // No `period` — registration is one-time per student.
+      amount,
+      method: dto.method,
+      note: dto.note,
+      collectedBy: actor.id,
+      collectedAt: new Date(),
+      createdBy: actor.id,
+    });
+
+    // Flip the one-time flag so re-collection attempts are rejected and the
+    // rest of the app (info card etc.) shows "Paid".
+    student.registrationFeePaid = true;
+    await student.save();
+
+    return this.findOne(String(created._id));
+  }
+
+  /**
    * Undo a wrongly-recorded payment (e.g. collected for the wrong month).
    * Restricted to the super-admin (Owner) only — Accountants/Admins can
    * collect but not delete, so an erroneous collection requires an Owner.
+   * If the deleted payment is a REGISTRATION, also flip the student's
+   * `registrationFeePaid` flag back so the registration tab shows them
+   * as unpaid again and re-collection becomes possible.
    */
   async remove(id: string, actor: AuthUser) {
     if (!actor.isSuperAdmin) {
@@ -200,6 +324,13 @@ export class PaymentsService {
     }
     const res = await this.paymentModel.findByIdAndDelete(id).lean();
     if (!res) throw new NotFoundException('Payment not found');
+
+    if ((res as any).type === PaymentType.REGISTRATION) {
+      await this.studentModel.updateOne(
+        { _id: (res as any).studentId },
+        { $set: { registrationFeePaid: false } },
+      );
+    }
     return { message: 'Payment removed successfully' };
   }
 }

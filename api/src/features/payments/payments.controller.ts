@@ -11,10 +11,14 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service';
 import {
   collectSubscriptionSchema,
+  collectRegistrationSchema,
   paymentQuerySchema,
+  registrationStatusQuerySchema,
   subscriptionStatusQuerySchema,
   CollectSubscriptionDto,
+  CollectRegistrationDto,
   PaymentQuery,
+  RegistrationStatusQuery,
   SubscriptionStatusQuery,
 } from './payments.dto';
 import { ZodValidationPipe } from '../../core/pipes/zod-validation.pipe';
@@ -47,6 +51,15 @@ export class PaymentsController {
     return this.paymentsService.subscriptionStatus(query);
   }
 
+  @Get('registration/status')
+  @RequirePermissions('READ.PAYMENT')
+  @ApiOperation({ summary: 'Registration-fee collection status (paid / unpaid + totals)' })
+  registrationStatus(
+    @Query(new ZodQueryPipe(registrationStatusQuerySchema)) query: RegistrationStatusQuery,
+  ) {
+    return this.paymentsService.registrationStatus(query);
+  }
+
   @Post()
   @RequirePermissions('COLLECT.SUBSCRIPTION')
   @ApiOperation({ summary: "Collect a student's monthly subscription" })
@@ -55,6 +68,16 @@ export class PaymentsController {
     @CurrentUser() actor: AuthUser,
   ) {
     return this.paymentsService.collect(body, actor);
+  }
+
+  @Post('registration')
+  @RequirePermissions('COLLECT.REGISTRATION')
+  @ApiOperation({ summary: "Collect a student's one-time registration fee" })
+  collectRegistration(
+    @Body(new ZodValidationPipe(collectRegistrationSchema)) body: CollectRegistrationDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.paymentsService.collectRegistration(body, actor);
   }
 
   @Delete(':id')
