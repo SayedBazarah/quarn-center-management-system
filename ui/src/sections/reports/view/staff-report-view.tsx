@@ -6,7 +6,7 @@ import TableBody from '@mui/material/TableBody';
 import TableHead from '@mui/material/TableHead';
 import TableCell from '@mui/material/TableCell';
 import Typography from '@mui/material/Typography';
-import LinearProgress from '@mui/material/LinearProgress';
+import { BarChart } from '@mui/x-charts/BarChart';
 
 import { paths } from 'src/routes/paths';
 
@@ -34,9 +34,6 @@ export function StaffReportView() {
   const { t } = useTranslate(['reports', 'common', 'users']);
   const range = useReportRange();
   const { data, loading } = useGetStaffReport({ from: range.from, to: range.to });
-
-  // Scale for the simple "actions per day" inline bar — max-of-range = full width.
-  const perDayMax = Math.max(0, ...(data?.perDay.map((d) => d.actions) ?? [0]));
 
   return (
     <DashboardContent>
@@ -183,37 +180,35 @@ export function StaffReportView() {
             </Card>
 
             <Card>
-              <Typography variant="subtitle1" sx={{ p: 2.5 }}>
+              <Typography variant="subtitle1" sx={{ p: 2.5, pb: 0 }}>
                 {t('staff.perDayTitle')}
               </Typography>
-              <Box sx={{ p: 2.5, pt: 0 }}>
-                {data.perDay.length === 0 ? (
+              {data.perDay.length === 0 ? (
+                <Box sx={{ p: 2.5 }}>
                   <Typography variant="body2" sx={{ color: 'text.disabled' }}>
                     {t('common.noData')}
                   </Typography>
-                ) : (
-                  data.perDay.map((row) => (
-                    <Box key={row.date} sx={{ mb: 1 }}>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          mb: 0.5,
-                          typography: 'caption',
-                          color: 'text.secondary',
-                        }}
-                      >
-                        <span>{row.date}</span>
-                        <span>{row.actions.toLocaleString()}</span>
-                      </Box>
-                      <LinearProgress
-                        variant="determinate"
-                        value={perDayMax ? (row.actions / perDayMax) * 100 : 0}
-                      />
-                    </Box>
-                  ))
-                )}
-              </Box>
+                </Box>
+              ) : (
+                <Box sx={{ p: 1, pt: 2 }}>
+                  <BarChart
+                    height={280}
+                    xAxis={[
+                      {
+                        data: data.perDay.map((d) => d.date),
+                        scaleType: 'band',
+                      },
+                    ]}
+                    series={[
+                      {
+                        data: data.perDay.map((d) => d.actions),
+                        label: t('staff.columns.actions'),
+                      },
+                    ]}
+                    margin={{ top: 16, right: 16, bottom: 28, left: 36 }}
+                  />
+                </Box>
+              )}
             </Card>
           </Box>
         </Box>
