@@ -10,17 +10,17 @@ import Typography from '@mui/material/Typography';
 import { paths } from 'src/routes/paths';
 
 import { useTranslate } from 'src/locales';
-import { useGetStudentsReport } from 'src/actions/report';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { useGetStudentsReport } from 'src/actions/report';
 
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
-import { LoadingScreen } from 'src/components/loading-screen';
 import { EmptyContent } from 'src/components/empty-content';
+import { LoadingScreen } from 'src/components/loading-screen';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { useStudentStatus, getStatusColor } from '../../students/utils';
-import { ReportRangePicker, KpiTile, useReportRange } from '../report-shell';
+import { getStatusColor, useStudentStatus } from '../../students/utils';
+import { KpiTile, useReportRange, ReportRangePicker } from '../report-shell';
 
 // ----------------------------------------------------------------------
 
