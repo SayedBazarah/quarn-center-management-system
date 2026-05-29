@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 import { Attendance } from '../../models/attendance.schema';
 import { StudentsService } from '../students/students.service';
+import { BadRequestException } from '../../core/errors/app.exception';
 import { AuthUser } from '../../shared/types';
 import {
   MarkAttendanceDto,
@@ -24,6 +25,7 @@ export class AttendanceService {
 
   /** Mark a single day as absent. Idempotent — re-marking the same day is a no-op. */
   async mark(dto: MarkAttendanceDto, actor: AuthUser) {
+    this.assertToday(dto.date);
     await this.studentsService.findOneForActor(dto.studentId, actor);
     const res = await this.attendanceModel
       .findOneAndUpdate(
@@ -41,9 +43,23 @@ export class AttendanceService {
 
   /** Remove the absence record (the day reverts to "assumed present"). */
   async unmark(dto: MarkAttendanceDto, actor: AuthUser) {
+    this.assertToday(dto.date);
     await this.studentsService.findOneForActor(dto.studentId, actor);
     await this.attendanceModel.deleteOne({ studentId: dto.studentId, date: dto.date });
     return { message: 'Attendance removed' };
+  }
+
+  /**
+   * Attendance can ONLY be marked / unmarked for the current day. Past days
+   * become read-only history; future days can't be pre-marked. Comparison is
+   * against server local date — if the user's clock is in a slightly different
+   * timezone near midnight, the request will be rejected and the user can
+   * retry once the date rolls over.
+   */
+  private assertToday(date: string) {
+    if (date !== todayLocal()) {
+      throw new BadRequestException('Attendance can only be marked for today');
+    }
   }
 
   /** Absent days in [from, to] (or all-time if both omitted). Sorted asc. */
@@ -92,6 +108,12 @@ export class AttendanceService {
 
 function ymd(y: number, m: number, d: number): string {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+/** Server's local date as YYYY-MM-DD. */
+function todayLocal(): string {
+  const n = new Date();
+  return ymd(n.getFullYear(), n.getMonth() + 1, n.getDate());
 }
 
 function daysInMonth(year: number, month: number): number {

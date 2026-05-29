@@ -82,6 +82,7 @@ export function StudentDetailsCalendar({ student }: Props) {
 
   const today = dayjs();
   const isFuture = (d: dayjs.Dayjs) => d.isAfter(today, 'day');
+  const isPast = (d: dayjs.Dayjs) => d.isBefore(today, 'day');
   const isFriday = (d: dayjs.Dayjs) => d.day() === 5;
 
   const refresh = useCallback(() => {
@@ -178,10 +179,13 @@ export function StudentDetailsCalendar({ student }: Props) {
     const date = ymd(cell.date);
     const friday = isFriday(cell.date);
     const future = isFuture(cell.date);
+    const past = isPast(cell.date);
     const isAbsent = absentSet.has(date);
     const isToday = cell.date.isSame(today, 'day');
 
-    const interactive = isInteractive && cell.inMonth && !friday && !future;
+    // Only today is editable. Past days show their attendance status (green /
+    // red) but the click is disabled. Future days are faded as before.
+    const interactive = isInteractive && cell.inMonth && !friday && isToday;
     const isBusy = busyDate === date;
 
     const tooltip = !cell.inMonth
@@ -190,13 +194,15 @@ export function StudentDetailsCalendar({ student }: Props) {
         ? t('details.calendar.attendance.friday')
         : future
           ? t('details.calendar.attendance.future')
-          : !canMark
-            ? ''
-            : disabledReason
-              ? disabledReason
-              : isAbsent
-                ? t('details.calendar.attendance.unmarkAbsent')
-                : t('details.calendar.attendance.markAbsent');
+          : past
+            ? t('details.calendar.attendance.past')
+            : !canMark
+              ? ''
+              : disabledReason
+                ? disabledReason
+                : isAbsent
+                  ? t('details.calendar.attendance.unmarkAbsent')
+                  : t('details.calendar.attendance.markAbsent');
 
     let bg = 'background.paper';
     let fg: string = 'text.disabled';

@@ -112,6 +112,8 @@
         "unmarkAbsent": "Click to remove absence",
         "friday": "Friday — off",
         "future": "Future day",
+        "past": "Past day — can only edit today",
+        "onlyTodayHint": "You can only mark or unmark today's attendance.",
         "notActive": "Attendance can only be recorded for active students.",
         "noShiftYet": "Assign a shift to this student first to record attendance.",
         "toast": {
