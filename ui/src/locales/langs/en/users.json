@@ -72,7 +72,70 @@
       "superAdminDesc": "The <strong>{{role}}</strong> role bypasses all permission checks and has full access to every part of the system.",
       "noneTitle": "No permissions",
       "noneSubtitle": "This role has no permissions assigned.",
-      "countSuffix": "{{count}} permissions"
+      "countSuffix": "{{count}} permissions",
+      "groups": {
+        "Users": "Users",
+        "Roles": "Roles",
+        "Branches": "Branches",
+        "Shifts": "Shifts",
+        "Courses": "Courses",
+        "Students": "Students",
+        "Enrollments": "Enrollments",
+        "Payments": "Payments",
+        "Reports": "Reports"
+      },
+      "names": {
+        "CREATE": {
+          "USER": "Create user",
+          "ROLE": "Create role",
+          "BRANCH": "Create branch",
+          "SHIFT": "Create shift",
+          "COURSE": "Create course",
+          "STUDENT": "Create student",
+          "ENROLLMENT": "Create enrollment"
+        },
+        "READ": {
+          "USER": "View users",
+          "ROLE": "View roles",
+          "BRANCH": "View branches",
+          "SHIFT": "View shifts",
+          "COURSE": "View courses",
+          "STUDENT": "View students",
+          "ENROLLMENT": "View enrollments",
+          "PAYMENT": "View payments",
+          "REPORTS": "View reports"
+        },
+        "UPDATE": {
+          "USER": "Update user",
+          "ROLE": "Update role",
+          "BRANCH": "Update branch",
+          "SHIFT": "Update shift",
+          "COURSE": "Update course",
+          "STUDENT": "Update student",
+          "ENROLLMENT": "Update enrollment"
+        },
+        "DELETE": {
+          "USER": "Delete user",
+          "ROLE": "Delete role",
+          "BRANCH": "Delete branch",
+          "SHIFT": "Delete shift",
+          "COURSE": "Delete course",
+          "STUDENT": "Delete student",
+          "ENROLLMENT": "Delete enrollment"
+        },
+        "ACCEPT": {
+          "STUDENT": "Accept/reject student",
+          "ENROLLMENT": "Accept/reject enrollment"
+        },
+        "REVIEW": { "STUDENT": "Re-review student" },
+        "FIRE": { "STUDENT": "Fire student" },
+        "REACTIVATE": { "STUDENT": "Reactivate student" },
+        "COLLECT": {
+          "REGISTRATION": "Collect registration fee",
+          "SUBSCRIPTION": "Collect monthly subscription"
+        },
+        "GRANT": { "SCHOLARSHIP": "Grant scholarship" }
+      }
     },
     "studentsTab": {
       "emptyTitle": "No students",

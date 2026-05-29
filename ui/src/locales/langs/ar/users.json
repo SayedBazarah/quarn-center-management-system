@@ -72,7 +72,70 @@
       "superAdminDesc": "دور <strong>{{role}}</strong> يتجاوز جميع فحوصات الصلاحيات ويملك وصولاً كاملاً لكل أجزاء النظام.",
       "noneTitle": "لا توجد صلاحيات",
       "noneSubtitle": "هذا الدور لا يملك أي صلاحيات معيّنة.",
-      "countSuffix": "{{count}} صلاحية"
+      "countSuffix": "{{count}} صلاحية",
+      "groups": {
+        "Users": "المستخدمون",
+        "Roles": "الأدوار",
+        "Branches": "الفروع",
+        "Shifts": "الفترات",
+        "Courses": "الدورات",
+        "Students": "الطلاب",
+        "Enrollments": "التسجيلات",
+        "Payments": "المدفوعات",
+        "Reports": "التقارير"
+      },
+      "names": {
+        "CREATE": {
+          "USER": "إنشاء مستخدم",
+          "ROLE": "إنشاء دور",
+          "BRANCH": "إنشاء فرع",
+          "SHIFT": "إنشاء فترة",
+          "COURSE": "إنشاء دورة",
+          "STUDENT": "إنشاء طالب",
+          "ENROLLMENT": "إنشاء تسجيل"
+        },
+        "READ": {
+          "USER": "عرض المستخدمين",
+          "ROLE": "عرض الأدوار",
+          "BRANCH": "عرض الفروع",
+          "SHIFT": "عرض الفترات",
+          "COURSE": "عرض الدورات",
+          "STUDENT": "عرض الطلاب",
+          "ENROLLMENT": "عرض التسجيلات",
+          "PAYMENT": "عرض المدفوعات",
+          "REPORTS": "عرض التقارير"
+        },
+        "UPDATE": {
+          "USER": "تعديل المستخدم",
+          "ROLE": "تعديل الدور",
+          "BRANCH": "تعديل الفرع",
+          "SHIFT": "تعديل الفترة",
+          "COURSE": "تعديل الدورة",
+          "STUDENT": "تعديل بيانات الطالب",
+          "ENROLLMENT": "تعديل التسجيل"
+        },
+        "DELETE": {
+          "USER": "حذف المستخدم",
+          "ROLE": "حذف الدور",
+          "BRANCH": "حذف الفرع",
+          "SHIFT": "حذف الفترة",
+          "COURSE": "حذف الدورة",
+          "STUDENT": "حذف الطالب",
+          "ENROLLMENT": "حذف التسجيل"
+        },
+        "ACCEPT": {
+          "STUDENT": "قبول/رفض الطالب",
+          "ENROLLMENT": "قبول/رفض التسجيل"
+        },
+        "REVIEW": { "STUDENT": "إعادة مراجعة الطالب" },
+        "FIRE": { "STUDENT": "فصل الطالب" },
+        "REACTIVATE": { "STUDENT": "إعادة تنشيط الطالب" },
+        "COLLECT": {
+          "REGISTRATION": "تحصيل رسوم التسجيل",
+          "SUBSCRIPTION": "تحصيل الاشتراك الشهري"
+        },
+        "GRANT": { "SCHOLARSHIP": "منح إعفاء/منحة" }
+      }
     },
     "studentsTab": {
       "emptyTitle": "لا يوجد طلاب",

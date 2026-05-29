@@ -38,6 +38,16 @@ export function UserDetailsPermissions({ user }: Props) {
     return <LoadingScreen />;
   }
 
+  // Translate role/permission text that originates as English from the API
+  // catalog. defaultValue keeps the English fallback if a key isn't translated
+  // (e.g. a custom role name added in the DB).
+  const roleNameLabel = role
+    ? t(`common:roles.names.${role.name}`, { defaultValue: role.name })
+    : '';
+  const roleDescLabel = role?.description
+    ? t(`common:roles.descriptions.${role.name}`, { defaultValue: role.description })
+    : '';
+
   if (role?.isSuperAdmin) {
     return (
       <Card sx={{ p: 3 }}>
@@ -50,7 +60,7 @@ export function UserDetailsPermissions({ user }: Props) {
           <Trans
             i18nKey="details.permissions.superAdminDesc"
             ns="users"
-            values={{ role: role.name }}
+            values={{ role: roleNameLabel }}
             components={{ strong: <strong /> }}
           />
         </Alert>
@@ -76,21 +86,21 @@ export function UserDetailsPermissions({ user }: Props) {
     <Card sx={{ p: 3 }}>
       <Box sx={{ mb: 3, gap: 1, display: 'flex', alignItems: 'center' }}>
         <Iconify icon="solar:shield-keyhole-bold-duotone" sx={{ color: 'primary.main' }} />
-        <Typography variant="subtitle1">{role.name}</Typography>
+        <Typography variant="subtitle1">{roleNameLabel}</Typography>
         <Label color="primary">{t('details.permissions.countSuffix', { count: total })}</Label>
       </Box>
 
-      {role.description && (
+      {roleDescLabel && (
         <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary' }}>
-          {role.description}
+          {roleDescLabel}
         </Typography>
       )}
 
       <Stack spacing={3} divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
         {grouped.map(([group, permissions]) => (
           <Box key={group}>
-            <Typography variant="subtitle2" sx={{ mb: 1.5, textTransform: 'capitalize' }}>
-              {group}
+            <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
+              {t(`details.permissions.groups.${group}`, { defaultValue: group })}
             </Typography>
             <Box sx={{ gap: 1, display: 'flex', flexWrap: 'wrap' }}>
               {permissions.map((permission) => (
@@ -100,7 +110,9 @@ export function UserDetailsPermissions({ user }: Props) {
                   color="default"
                   startIcon={<Iconify icon="solar:check-circle-bold" />}
                 >
-                  {permission.name}
+                  {t(`details.permissions.names.${permission.code}`, {
+                    defaultValue: permission.name,
+                  })}
                 </Label>
               ))}
             </Box>

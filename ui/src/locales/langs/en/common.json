@@ -130,5 +130,21 @@
     "loading": "Loading...",
     "success": "Language changed!",
     "error": "Failed to change language."
+  },
+  "roles": {
+    "names": {
+      "Owner": "Owner",
+      "Admin": "Admin",
+      "Supervisor": "Supervisor",
+      "Teacher": "Teacher",
+      "Accountant": "Accountant"
+    },
+    "descriptions": {
+      "Owner": "Full system access (super admin).",
+      "Admin": "Branch administration: manage staff, students, courses and shifts.",
+      "Supervisor": "Front-desk data entry: register students and enroll them. Their new students and enrollments wait for an Admin/Owner to approve.",
+      "Teacher": "Read access to assigned students and courses; may register and edit students (with approval) and add notes to enrollments.",
+      "Accountant": "Collect fees, manage subscriptions and scholarships."
+    }
   }
 }
