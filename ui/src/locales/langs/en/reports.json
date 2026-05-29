@@ -27,7 +27,12 @@
       "pending": "Pending approval",
       "newInRange": "New enrollments",
       "updatedInRange": "Updates"
-    }
+    },
+    "lateTitle": "Late students",
+    "lateByBranchTitle": "By branch",
+    "lateByShiftTitle": "By shift",
+    "lateNone": "No late students.",
+    "shiftColumn": "Shift"
   },
   "staff": {
     "title": "Staff report",

@@ -43,6 +43,8 @@ export class ReportsService {
       enrollmentsPending,
       enrollmentsNewInRange,
       enrollmentsUpdatedInRange,
+      lateByBranchAgg,
+      lateByShiftAgg,
     ] = await Promise.all([
       this.studentModel.countDocuments({}),
       this.studentModel.aggregate([
@@ -76,6 +78,36 @@ export class ReportsService {
         action: 'UPDATE.ENROLLMENT',
         createdAt: { $gte: from, $lte: to },
       }),
+      // --- Late students breakdown -----------------------------------------
+      this.studentModel.aggregate([
+        { $match: { status: StudentStatus.LATE } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+        { $lookup: { from: 'branches', localField: '_id', foreignField: '_id', as: 'branch' } },
+        { $project: { branchId: '$_id', count: 1, name: { $arrayElemAt: ['$branch.name', 0] } } },
+        { $sort: { count: -1 as -1 } },
+      ]),
+      this.studentModel.aggregate([
+        { $match: { status: StudentStatus.LATE } },
+        {
+          $group: {
+            _id: '$shiftId',
+            count: { $sum: 1 },
+            // All LATE students sharing a shift necessarily share its branch.
+            branchId: { $first: '$branchId' },
+          },
+        },
+        { $lookup: { from: 'shifts', localField: '_id', foreignField: '_id', as: 'shift' } },
+        { $lookup: { from: 'branches', localField: 'branchId', foreignField: '_id', as: 'branch' } },
+        {
+          $project: {
+            shiftId: '$_id',
+            count: 1,
+            shiftName: { $arrayElemAt: ['$shift.name', 0] },
+            branchName: { $arrayElemAt: ['$branch.name', 0] },
+          },
+        },
+        { $sort: { count: -1 as -1 } },
+      ]),
     ]);
 
     const byStatus = Object.fromEntries(
@@ -110,6 +142,19 @@ export class ReportsService {
         pending: enrollmentsPending,
         newInRange: enrollmentsNewInRange,
         updatedInRange: enrollmentsUpdatedInRange,
+      },
+      late: {
+        byBranch: lateByBranchAgg.map((row: any) => ({
+          branchId: String(row.branchId ?? ''),
+          name: row.name ?? '—',
+          count: row.count as number,
+        })),
+        byShift: lateByShiftAgg.map((row: any) => ({
+          shiftId: String(row.shiftId ?? ''),
+          shiftName: row.shiftName ?? '—',
+          branchName: row.branchName ?? '—',
+          count: row.count as number,
+        })),
       },
     };
   }

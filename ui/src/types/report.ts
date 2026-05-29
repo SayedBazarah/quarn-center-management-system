@@ -17,6 +17,7 @@ export type IStudentsReport = {
   byStatus: IStudentStatusCount[];
   byBranch: IStudentBranchCount[];
   enrollments: IEnrollmentsSubReport;
+  late: ILateSubReport;
 };
 
 export type IEnrollmentsSubReport = {
@@ -24,6 +25,18 @@ export type IEnrollmentsSubReport = {
   pending: number;
   newInRange: number;
   updatedInRange: number;
+};
+
+export type ILateByShift = {
+  shiftId: string;
+  shiftName: string;
+  branchName: string;
+  count: number;
+};
+
+export type ILateSubReport = {
+  byBranch: IStudentBranchCount[];
+  byShift: ILateByShift[];
 };
 
 // --- Staff --------------------------------------------------------------

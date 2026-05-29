@@ -162,6 +162,95 @@ export function StudentsReportView() {
           </Card>
         </Box>
       )}
+
+      {data && (
+        <Box sx={{ mt: 4 }}>
+          <Typography variant="subtitle1" sx={{ mb: 1.5 }}>
+            {t('students.lateTitle')}
+          </Typography>
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 3,
+              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            }}
+          >
+            <Card>
+              <Typography variant="subtitle2" sx={{ p: 2.5, pb: 1.5, color: 'text.secondary' }}>
+                {t('students.lateByBranchTitle')}
+              </Typography>
+              {data.late.byBranch.length === 0 ? (
+                <Box sx={{ p: 2.5, pt: 0 }}>
+                  <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+                    {t('students.lateNone')}
+                  </Typography>
+                </Box>
+              ) : (
+                <Scrollbar>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>{t('students.branchColumn')}</TableCell>
+                        <TableCell align="right">{t('students.countColumn')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {data.late.byBranch.map((row) => (
+                        <TableRow key={row.branchId} hover>
+                          <TableCell>{row.name}</TableCell>
+                          <TableCell align="right">
+                            <Label variant="soft" color="warning">
+                              {row.count.toLocaleString()}
+                            </Label>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Scrollbar>
+              )}
+            </Card>
+
+            <Card>
+              <Typography variant="subtitle2" sx={{ p: 2.5, pb: 1.5, color: 'text.secondary' }}>
+                {t('students.lateByShiftTitle')}
+              </Typography>
+              {data.late.byShift.length === 0 ? (
+                <Box sx={{ p: 2.5, pt: 0 }}>
+                  <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+                    {t('students.lateNone')}
+                  </Typography>
+                </Box>
+              ) : (
+                <Scrollbar>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>{t('students.shiftColumn')}</TableCell>
+                        <TableCell>{t('students.branchColumn')}</TableCell>
+                        <TableCell align="right">{t('students.countColumn')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {data.late.byShift.map((row) => (
+                        <TableRow key={row.shiftId} hover>
+                          <TableCell>{row.shiftName}</TableCell>
+                          <TableCell sx={{ color: 'text.secondary' }}>{row.branchName}</TableCell>
+                          <TableCell align="right">
+                            <Label variant="soft" color="warning">
+                              {row.count.toLocaleString()}
+                            </Label>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Scrollbar>
+              )}
+            </Card>
+          </Box>
+        </Box>
+      )}
     </DashboardContent>
   );
 }

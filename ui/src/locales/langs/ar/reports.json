@@ -27,7 +27,12 @@
       "pending": "في انتظار الموافقة",
       "newInRange": "تسجيلات جديدة",
       "updatedInRange": "تعديلات"
-    }
+    },
+    "lateTitle": "الطلاب المتأخرون",
+    "lateByBranchTitle": "حسب الفرع",
+    "lateByShiftTitle": "حسب الفترة",
+    "lateNone": "لا يوجد طلاب متأخرون.",
+    "shiftColumn": "الفترة"
   },
   "staff": {
     "title": "تقرير الموظفين",
