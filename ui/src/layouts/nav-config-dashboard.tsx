@@ -148,6 +148,11 @@ export function useNavData(): NavSectionProps['data'] {
             icon: ICONS.analytics,
           },
           {
+            title: t('reports:branches.title'),
+            path: paths.dashboard.reports.branches,
+            icon: ICONS.banking,
+          },
+          {
             title: t('reports:staff.title'),
             path: paths.dashboard.reports.staff,
             icon: ICONS.user,

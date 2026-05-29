@@ -30,9 +30,10 @@ const CoursesPage = lazy(() => import('src/pages/dashboard/courses'));
 const CourseDetailsPage = lazy(() => import('src/pages/dashboard/course-details'));
 const AccountPage = lazy(() => import('src/pages/dashboard/account'));
 const ChangePasswordPage = lazy(() => import('src/pages/dashboard/change-password'));
-const ReportsStudentsPage = lazy(() => import('src/pages/dashboard/reports-students'));
 const ReportsStaffPage = lazy(() => import('src/pages/dashboard/reports-staff'));
 const ReportsFinancePage = lazy(() => import('src/pages/dashboard/reports-finance'));
+const ReportsStudentsPage = lazy(() => import('src/pages/dashboard/reports-students'));
+const ReportsBranchesPage = lazy(() => import('src/pages/dashboard/reports-branches'));
 
 // ----------------------------------------------------------------------
 
@@ -137,6 +138,14 @@ export const dashboardRoutes: RouteObject[] = [
         element: (
           <FrontDeskRedirect>
             <ReportsStudentsPage />
+          </FrontDeskRedirect>
+        ),
+      },
+      {
+        path: 'reports/branches',
+        element: (
+          <FrontDeskRedirect>
+            <ReportsBranchesPage />
           </FrontDeskRedirect>
         ),
       },

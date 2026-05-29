@@ -6,10 +6,17 @@ import { Student } from '../../models/student.schema';
 import { User } from '../../models/user.schema';
 import { Role } from '../../models/role.schema';
 import { Branch } from '../../models/branch.schema';
+import { Shift } from '../../models/shift.schema';
 import { Payment } from '../../models/payment.schema';
 import { Enrollment } from '../../models/enrollment.schema';
+import { Attendance } from '../../models/attendance.schema';
 import { ActivityLog } from '../../models/activity-log.schema';
+import { AuthUser } from '../../shared/types';
 import { EnrollmentStatus, PaymentType, StudentStatus } from '../../shared/enums';
+
+// Mirrors branches.service: non-Owner roles in this set are restricted to
+// their assigned branchIds for branch-scoped views.
+const SCOPED_ROLES = new Set(['Admin', 'Supervisor', 'Teacher']);
 
 import { ReportRangeQuery } from './reports.dto';
 
@@ -24,7 +31,9 @@ export class ReportsService {
     @InjectModel(Branch.name) private readonly branchModel: Model<Branch>,
     @InjectModel(Payment.name) private readonly paymentModel: Model<Payment>,
     @InjectModel(Enrollment.name) private readonly enrollmentModel: Model<Enrollment>,
+    @InjectModel(Attendance.name) private readonly attendanceModel: Model<Attendance>,
     @InjectModel(ActivityLog.name) private readonly activityLogModel: Model<ActivityLog>,
+    @InjectModel(Shift.name) private readonly shiftModel: Model<Shift>,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -156,6 +165,204 @@ export class ReportsService {
           count: row.count as number,
         })),
       },
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // BRANCHES — per-branch operational snapshot: totals, today absent, fired,
+  // new students, changes in range, plus a this-month finance summary. Scoped
+  // to the actor's assigned branches for non-Owner roles (SCOPED_ROLES).
+  // -------------------------------------------------------------------------
+  async branchesReport(query: ReportRangeQuery, actor?: AuthUser) {
+    const { from, to } = resolveRange(query);
+
+    const today = new Date();
+    const todayYmd = toDateOnly(today);
+    const currentMonthPeriod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+    // Apply branch scoping. Owner / unscoped roles see all branches.
+    const branchFilter: Record<string, any> = {};
+    if (actor && SCOPED_ROLES.has(actor.roleName ?? '')) {
+      const ids = (actor.branchIds ?? []).map((b) => String(b));
+      branchFilter._id = { $in: ids };
+    }
+
+    const branches = await this.branchModel
+      .find(branchFilter)
+      .select('name')
+      .sort({ name: 1 })
+      .lean();
+
+    if (branches.length === 0) {
+      return {
+        range: { from: from.toISOString(), to: to.toISOString() },
+        today: todayYmd,
+        currentMonth: currentMonthPeriod,
+        branches: [],
+      };
+    }
+
+    const branchIds = branches.map((b: any) => b._id);
+
+    const [
+      totalByBranch,
+      activeByBranch,
+      pendingByBranch,
+      lateByBranch,
+      firedByBranch,
+      newByBranch,
+      changesByBranch,
+      todayAbsentByBranch,
+      staffByBranch,
+      shiftsByBranch,
+      expectedByBranch,
+      collectedByBranch,
+    ] = await Promise.all([
+      this.studentModel.aggregate([
+        { $match: { branchId: { $in: branchIds } } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      this.studentModel.aggregate([
+        { $match: { branchId: { $in: branchIds }, status: StudentStatus.ACTIVE } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      this.studentModel.aggregate([
+        { $match: { branchId: { $in: branchIds }, status: StudentStatus.PENDING } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      this.studentModel.aggregate([
+        { $match: { branchId: { $in: branchIds }, status: StudentStatus.LATE } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      // "Fired" is a hard flag on the student (separate from status).
+      this.studentModel.aggregate([
+        { $match: { branchId: { $in: branchIds }, fired: true } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      this.studentModel.aggregate([
+        { $match: { branchId: { $in: branchIds }, createdAt: { $gte: from, $lte: to } } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      // "Changes" = students whose updatedAt fell in the range (proxy for
+      // edits/approvals/pendingChange activity; cheap and branch-attributable).
+      this.studentModel.aggregate([
+        {
+          $match: {
+            branchId: { $in: branchIds },
+            updatedAt: { $gte: from, $lte: to },
+            // Exclude pure-creation churn: createdAt outside range OR not equal
+            // to updatedAt (i.e. there was a real edit after creation).
+            $expr: { $ne: ['$createdAt', '$updatedAt'] },
+          },
+        },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      // Today's absences — join attendance.date == today, then map to branch
+      // through the student.
+      this.attendanceModel.aggregate([
+        { $match: { date: todayYmd } },
+        {
+          $lookup: {
+            from: 'students',
+            localField: 'studentId',
+            foreignField: '_id',
+            as: 'student',
+          },
+        },
+        { $unwind: '$student' },
+        { $match: { 'student.branchId': { $in: branchIds } } },
+        { $group: { _id: '$student.branchId', count: { $sum: 1 } } },
+      ]),
+      // Staff per branch (a user can be in multiple — $unwind branchIds).
+      this.userModel.aggregate([
+        { $match: { branchIds: { $in: branchIds } } },
+        { $unwind: '$branchIds' },
+        { $match: { branchIds: { $in: branchIds } } },
+        { $group: { _id: '$branchIds', count: { $sum: 1 } } },
+      ]),
+      this.shiftModel.aggregate([
+        { $match: { branchId: { $in: branchIds } } },
+        { $group: { _id: '$branchId', count: { $sum: 1 } } },
+      ]),
+      // Expected this month = sum of shift.subscriptionFee for billable
+      // students (ACTIVE | LATE) in each branch.
+      this.studentModel.aggregate([
+        {
+          $match: {
+            branchId: { $in: branchIds },
+            status: { $in: [StudentStatus.ACTIVE, StudentStatus.LATE] },
+          },
+        },
+        { $lookup: { from: 'shifts', localField: 'shiftId', foreignField: '_id', as: 'shift' } },
+        {
+          $project: {
+            branchId: 1,
+            fee: { $arrayElemAt: ['$shift.subscriptionFee', 0] },
+          },
+        },
+        { $group: { _id: '$branchId', total: { $sum: '$fee' } } },
+      ]),
+      // Collected this month — group payments by the student's branch.
+      this.paymentModel.aggregate([
+        { $match: { type: PaymentType.SUBSCRIPTION, period: currentMonthPeriod } },
+        {
+          $lookup: {
+            from: 'students',
+            localField: 'studentId',
+            foreignField: '_id',
+            as: 'student',
+          },
+        },
+        { $unwind: '$student' },
+        { $match: { 'student.branchId': { $in: branchIds } } },
+        { $group: { _id: '$student.branchId', total: { $sum: '$amount' } } },
+      ]),
+    ]);
+
+    const toMap = (rows: any[], field = 'count') =>
+      new Map<string, number>(rows.map((r: any) => [String(r._id), r[field] as number]));
+
+    const totalMap = toMap(totalByBranch);
+    const activeMap = toMap(activeByBranch);
+    const pendingMap = toMap(pendingByBranch);
+    const lateMap = toMap(lateByBranch);
+    const firedMap = toMap(firedByBranch);
+    const newMap = toMap(newByBranch);
+    const changesMap = toMap(changesByBranch);
+    const todayAbsentMap = toMap(todayAbsentByBranch);
+    const staffMap = toMap(staffByBranch);
+    const shiftsMap = toMap(shiftsByBranch);
+    const expectedMap = toMap(expectedByBranch, 'total');
+    const collectedMap = toMap(collectedByBranch, 'total');
+
+    const rows = branches.map((b: any) => {
+      const id = String(b._id);
+      const expected = expectedMap.get(id) ?? 0;
+      const collected = collectedMap.get(id) ?? 0;
+      return {
+        branchId: id,
+        branchName: b.name,
+        totalStudents: totalMap.get(id) ?? 0,
+        activeStudents: activeMap.get(id) ?? 0,
+        pendingStudents: pendingMap.get(id) ?? 0,
+        lateStudents: lateMap.get(id) ?? 0,
+        firedStudents: firedMap.get(id) ?? 0,
+        newStudentsInRange: newMap.get(id) ?? 0,
+        changesInRange: changesMap.get(id) ?? 0,
+        todayAbsent: todayAbsentMap.get(id) ?? 0,
+        staffCount: staffMap.get(id) ?? 0,
+        shiftCount: shiftsMap.get(id) ?? 0,
+        thisMonthExpected: expected,
+        thisMonthCollected: collected,
+        thisMonthUncollected: Math.max(0, expected - collected),
+      };
+    });
+
+    return {
+      range: { from: from.toISOString(), to: to.toISOString() },
+      today: todayYmd,
+      currentMonth: currentMonthPeriod,
+      branches: rows,
     };
   }
 

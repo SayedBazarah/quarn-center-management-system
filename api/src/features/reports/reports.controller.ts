@@ -3,6 +3,8 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { ReportsService } from './reports.service';
 import { reportRangeQuerySchema, ReportRangeQuery } from './reports.dto';
+import { AuthUser } from '../../shared/types';
+import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { ZodQueryPipe } from '../../core/pipes/zod-query.pipe';
 import { RequirePermissions } from '../../core/decorators/require-permissions.decorator';
 
@@ -17,6 +19,16 @@ export class ReportsController {
   @ApiOperation({ summary: 'Student totals + per-branch / per-status breakdown + new and re-reviewed in range' })
   students(@Query(new ZodQueryPipe(reportRangeQuerySchema)) query: ReportRangeQuery) {
     return this.reportsService.studentsReport(query);
+  }
+
+  @Get('branches')
+  @RequirePermissions('READ.REPORTS')
+  @ApiOperation({ summary: 'Per-branch operational snapshot — totals, today absent, fired, new students, changes, this-month finance' })
+  branches(
+    @Query(new ZodQueryPipe(reportRangeQuerySchema)) query: ReportRangeQuery,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.reportsService.branchesReport(query, actor);
   }
 
   @Get('staff')

@@ -39,6 +39,33 @@ export type ILateSubReport = {
   byShift: ILateByShift[];
 };
 
+// --- Branches -----------------------------------------------------------
+
+export type IBranchReportRow = {
+  branchId: string;
+  branchName: string;
+  totalStudents: number;
+  activeStudents: number;
+  pendingStudents: number;
+  lateStudents: number;
+  firedStudents: number;
+  newStudentsInRange: number;
+  changesInRange: number;
+  todayAbsent: number;
+  staffCount: number;
+  shiftCount: number;
+  thisMonthExpected: number;
+  thisMonthCollected: number;
+  thisMonthUncollected: number;
+};
+
+export type IBranchesReport = {
+  range: IReportRange;
+  today: string;
+  currentMonth: string;
+  branches: IBranchReportRow[];
+};
+
 // --- Staff --------------------------------------------------------------
 
 export type IStaffEntry = {

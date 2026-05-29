@@ -34,6 +34,37 @@
     "lateNone": "No late students.",
     "shiftColumn": "Shift"
   },
+  "branches": {
+    "title": "Branches report",
+    "subtitle": "Snapshot per branch — totals, today's absences, new students and changes in range, plus this month's finance.",
+    "tiles": {
+      "branches": "Branches",
+      "students": "Total students",
+      "todayAbsent": "Absent today",
+      "newInRange": "New (range)",
+      "changesInRange": "Changes (range)"
+    },
+    "tableTitle": "Per branch",
+    "columns": {
+      "branch": "Branch",
+      "total": "Total",
+      "active": "Active",
+      "pending": "Pending",
+      "late": "Late",
+      "fired": "Fired",
+      "todayAbsent": "Today absent",
+      "new": "New",
+      "changes": "Changes",
+      "staff": "Staff",
+      "shifts": "Shifts",
+      "thisMonth": "This month (collected / expected)"
+    },
+    "todayHint": "Counts on {{date}}",
+    "rangeHint": "Range: {{from}} → {{to}}",
+    "monthHint": "Period: {{period}}",
+    "empty": "No branches available for your account.",
+    "fullyCollected": "Fully collected"
+  },
   "staff": {
     "title": "Staff report",
     "subtitle": "Last login and last activity for each staff member, plus action counts in the selected range.",

@@ -70,6 +70,7 @@ export const paths = {
     changePassword: `${ROOTS.DASHBOARD}/account/change-password`,
     reports: {
       students: `${ROOTS.DASHBOARD}/reports/students`,
+      branches: `${ROOTS.DASHBOARD}/reports/branches`,
       staff: `${ROOTS.DASHBOARD}/reports/staff`,
       finance: `${ROOTS.DASHBOARD}/reports/finance`,
     },
