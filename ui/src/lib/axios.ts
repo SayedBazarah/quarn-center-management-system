@@ -39,6 +39,7 @@ export const endpoints = {
   roles: '/api/roles',
   enrollments: '/api/enrollments',
   payments: '/api/payments',
+  attendance: '/api/attendance',
   mail: {
     list: '/api/mail/list',
     details: '/api/mail/details',

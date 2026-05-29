@@ -112,9 +112,15 @@ export class SeedService implements OnModuleInit {
       // Supervisor can resubmit (re-review) their own rejected students.
       Supervisor: ['CREATE.STUDENT', 'REVIEW.STUDENT', 'CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT'],
       // Teacher can now register + edit students (both go through the
-      // pendingChange/PENDING approval flow in StudentsService).
-      Teacher: ['CREATE.STUDENT', 'UPDATE.STUDENT'],
+      // pendingChange/PENDING approval flow in StudentsService) AND mark
+      // attendance for students they actively teach.
+      Teacher: ['CREATE.STUDENT', 'UPDATE.STUDENT', 'MARK.ATTENDANCE'],
     };
+
+    // Also reconcile MARK.ATTENDANCE for Admin + Supervisor (added later than
+    // their original seed). Merge into the existing grant entries.
+    grants.Admin = [...(grants.Admin ?? []), 'MARK.ATTENDANCE'];
+    grants.Supervisor = [...(grants.Supervisor ?? []), 'MARK.ATTENDANCE'];
     // Permissions a role must NOT have (revoked by the approval model).
     const revokes: Record<string, PermissionCode[]> = {
       // Only Admin/Owner approve now.

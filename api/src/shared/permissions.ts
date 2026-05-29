@@ -69,6 +69,9 @@ export const PERMISSIONS = [
   { code: 'COLLECT.SUBSCRIPTION', name: 'Collect monthly subscription', group: 'Payments' },
   { code: 'GRANT.SCHOLARSHIP', name: 'Grant scholarship', group: 'Payments' },
 
+  // Attendance — teachers/admins mark per-day absences on their students.
+  { code: 'MARK.ATTENDANCE', name: 'Mark attendance', group: 'Attendance' },
+
   // Reports (pass 2)
   { code: 'READ.REPORTS', name: 'View reports', group: 'Reports' },
 ] as const satisfies readonly PermissionDef[];

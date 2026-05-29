@@ -100,8 +100,27 @@
       "weekly": "Weekly schedule",
       "weeklyHelper": "Recurring class time based on the assigned <strong>{{shift}}</strong> shift.",
       "noShift": "No shift assigned, so there is no recurring schedule yet.",
-      "comingTitle": "Session calendar coming soon",
-      "comingSubtitle": "Per-session attendance and a full month calendar will appear here once the Sessions module is wired to the API."
+      "attendance": {
+        "title": "Attendance",
+        "today": "Today",
+        "prevMonth": "Previous month",
+        "nextMonth": "Next month",
+        "absentMonth": "Absent (this month)",
+        "absentYear": "Absent (this year)",
+        "classDays": "Class days",
+        "markAbsent": "Click to mark absent",
+        "unmarkAbsent": "Click to remove absence",
+        "friday": "Friday — off",
+        "future": "Future day",
+        "notActive": "Attendance can only be recorded for active students.",
+        "noShiftYet": "Assign a shift to this student first to record attendance.",
+        "toast": {
+          "marked": "Marked absent",
+          "unmarked": "Absence removed",
+          "markFailed": "Could not mark absent",
+          "unmarkFailed": "Could not remove the absence"
+        }
+      }
     },
     "payments": {
       "collectButton": "Collect {{period}}",

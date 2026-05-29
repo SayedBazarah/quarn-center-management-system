@@ -53,6 +53,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       'DELETE.ENROLLMENT',
       'ACCEPT.ENROLLMENT',
       'READ.PAYMENT',
+      'MARK.ATTENDANCE',
       'READ.REPORTS',
     ],
   },
@@ -75,6 +76,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       // enrollments and admin/teacher changes are staged until an approver acts.
       'CREATE.ENROLLMENT',
       'UPDATE.ENROLLMENT',
+      'MARK.ATTENDANCE',
       'READ.REPORTS',
     ],
   },
@@ -95,6 +97,9 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       // READ.ENROLLMENT also gates adding notes (the only enrollment write a
       // teacher has).
       'READ.ENROLLMENT',
+      // The whole point of the Calendar tab — teacher marks per-day absences
+      // for students they actively teach.
+      'MARK.ATTENDANCE',
     ],
   },
   {
