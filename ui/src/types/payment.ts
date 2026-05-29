@@ -111,7 +111,9 @@ export type ICollectRegistrationInput = {
 // the student actually attended.
 // ----------------------------------------------------------------------
 
-export type IBillItem = {
+/** A recurring monthly subscription bill. */
+export type ISubscriptionBill = {
+  type: 'SUBSCRIPTION';
   /** YYYY-MM */
   period: string;
   daysInMonth: number;
@@ -130,6 +132,19 @@ export type IBillItem = {
   paid: boolean;
   payment: IPaymentItem | null;
 };
+
+/** The one-time registration fee, presented alongside the subscription bills
+ * so the accountant can collect it from the same Payments tab. No period
+ * (it's not month-bound) and no proration. */
+export type IRegistrationBill = {
+  type: 'REGISTRATION';
+  fee: number;
+  expectedAmount: number;
+  paid: boolean;
+  payment: IPaymentItem | null;
+};
+
+export type IBillItem = ISubscriptionBill | IRegistrationBill;
 
 export type IStudentBills = {
   bills: IBillItem[];

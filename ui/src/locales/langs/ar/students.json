@@ -141,6 +141,8 @@
       "daysOf": "{{charged}} من {{total}} يوم",
       "proratedNote": "أول شهر — حُسبت بالأيام",
       "firstMonthChip": "أول شهر",
+      "registrationBill": "رسوم التسجيل",
+      "registrationSubtitle": "رسوم تُدفع مرة واحدة عند الالتحاق",
       "paidBy": "حصّله {{name}}",
       "outstandingBanner": "يوجد {{count}} فاتورة متأخرة.",
       "outstandingBanner_plural": "يوجد {{count}} فاتورة متأخرة."

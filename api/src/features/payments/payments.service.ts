@@ -254,7 +254,7 @@ export class PaymentsService {
 
     const acceptedDay = new Date(startedAt).getDate();
 
-    const bills = periods.map((period) => {
+    const subscriptionBills = periods.map((period) => {
       const { year, month } = parsePeriod(period);
       const total = daysInMonth(year, month);
       const isFirstMonth = period === firstPeriod;
@@ -265,6 +265,7 @@ export class PaymentsService {
         : fee;
       const payment = byPeriod.get(period) ?? null;
       return {
+        type: 'SUBSCRIPTION' as const,
         period,
         daysInMonth: total,
         chargedDays,
@@ -277,10 +278,34 @@ export class PaymentsService {
       };
     });
 
-    // Newest first so the current month / outstanding bills sit at the top.
-    bills.reverse();
+    // Newest first so the current month / outstanding subscription bills sit
+    // at the top.
+    subscriptionBills.reverse();
 
-    return { bills, firstBillablePeriod: firstPeriod };
+    // Registration is a one-time fee paid at entry. Append it after the
+    // subscription list so it sits at the bottom (oldest) of the newest-first
+    // list. Empty case: shifts without a registrationFee still get an entry
+    // (fee=0, paid=true if a 0-amount Payment exists, otherwise unpaid) so
+    // the UI can render a consistent row.
+    const regFee = (student.shiftId as unknown as { registrationFee?: number } | null)
+      ?.registrationFee ?? 0;
+    const regPayment = await this.paymentModel
+      .findOne({ studentId: query.studentId, type: PaymentType.REGISTRATION })
+      .populate('collectedBy', 'name username')
+      .lean();
+
+    const registrationBill = {
+      type: 'REGISTRATION' as const,
+      fee: regFee,
+      expectedAmount: regPayment?.amount ?? regFee,
+      paid: !!regPayment,
+      payment: regPayment,
+    };
+
+    return {
+      bills: [...subscriptionBills, registrationBill],
+      firstBillablePeriod: firstPeriod,
+    };
   }
 
   /** Record a manually-collected monthly subscription for a student. */

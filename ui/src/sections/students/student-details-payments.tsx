@@ -1,4 +1,4 @@
-import type { IBillItem } from 'src/types/payment';
+import type { IBillItem, ISubscriptionBill, IRegistrationBill } from 'src/types/payment';
 import type { IStudentItem } from 'src/types/student';
 
 import dayjs from 'dayjs';
@@ -32,6 +32,7 @@ import { LoadingScreen } from 'src/components/loading-screen';
 import { usePermissions } from 'src/auth/hooks';
 
 import { SubscriptionCollectDialog } from '../subscriptions/subscription-collect-dialog';
+import { RegistrationCollectDialog } from '../subscriptions/registration-collect-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -42,14 +43,18 @@ type Props = { student: IStudentItem };
 
 export function StudentDetailsPayments({ student }: Props) {
   const { t } = useTranslate(['students', 'common']);
-  const collectDialog = useBoolean();
+  const collectSubDialog = useBoolean();
+  const collectRegDialog = useBoolean();
   const confirmDelete = useBoolean();
-  const [collectTarget, setCollectTarget] = useState<IBillItem | null>(null);
+  const [subTarget, setSubTarget] = useState<ISubscriptionBill | null>(null);
+  const [regTarget, setRegTarget] = useState<IRegistrationBill | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<IBillItem | null>(null);
 
   const { has, isSuperAdmin } = usePermissions();
-  const canCollect = has('COLLECT.SUBSCRIPTION');
+  const canCollectSub = has('COLLECT.SUBSCRIPTION');
+  const canCollectReg = has('COLLECT.REGISTRATION');
   const canUndo = isSuperAdmin;
+  const billableNow = student.status === 'ACTIVE' || student.status === 'LATE';
 
   const { bills, loading, refetch } = useGetStudentBills(student.id);
 
@@ -69,19 +74,24 @@ export function StudentDetailsPayments({ student }: Props) {
     }
   };
 
+  const deleteContent =
+    deleteTarget?.type === 'REGISTRATION' ? (
+      t('details.payments.registrationBill')
+    ) : (
+      <Trans
+        i18nKey="details.payments.undoConfirm"
+        ns="students"
+        values={{ period: periodLabel(deleteTarget?.type === 'SUBSCRIPTION' ? deleteTarget.period : null) }}
+        components={{ strong: <strong /> }}
+      />
+    );
+
   const renderConfirmDelete = () => (
     <ConfirmDialog
       open={confirmDelete.value}
       onClose={confirmDelete.onFalse}
       title={t('details.payments.undoTitle')}
-      content={
-        <Trans
-          i18nKey="details.payments.undoConfirm"
-          ns="students"
-          values={{ period: periodLabel(deleteTarget?.period) }}
-          components={{ strong: <strong /> }}
-        />
-      }
+      content={deleteContent}
       action={
         <Button variant="contained" color="error" onClick={handleDelete}>
           {t('common:actions.undo')}
@@ -127,14 +137,20 @@ export function StudentDetailsPayments({ student }: Props) {
           <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />}>
             {bills.map((bill) => (
               <BillRow
-                key={bill.period}
+                key={bill.type === 'SUBSCRIPTION' ? `s-${bill.period}` : 'r-registration'}
                 bill={bill}
-                canCollect={canCollect}
+                canCollectSub={canCollectSub}
+                canCollectReg={canCollectReg}
                 canUndo={canUndo}
-                billableNow={student.status === 'ACTIVE' || student.status === 'LATE'}
+                billableNow={billableNow}
                 onCollect={() => {
-                  setCollectTarget(bill);
-                  collectDialog.onTrue();
+                  if (bill.type === 'SUBSCRIPTION') {
+                    setSubTarget(bill);
+                    collectSubDialog.onTrue();
+                  } else {
+                    setRegTarget(bill);
+                    collectRegDialog.onTrue();
+                  }
                 }}
                 onUndo={() => {
                   setDeleteTarget(bill);
@@ -146,20 +162,38 @@ export function StudentDetailsPayments({ student }: Props) {
         </Card>
       </Stack>
 
-      {collectTarget && (
+      {subTarget && (
         <SubscriptionCollectDialog
-          open={collectDialog.value}
+          open={collectSubDialog.value}
           onClose={() => {
-            collectDialog.onFalse();
-            setCollectTarget(null);
+            collectSubDialog.onFalse();
+            setSubTarget(null);
           }}
           studentId={student.id}
           studentName={student.name}
-          period={collectTarget.period}
-          fee={collectTarget.expectedAmount}
+          period={subTarget.period}
+          fee={subTarget.expectedAmount}
           onSuccess={() => {
-            collectDialog.onFalse();
-            setCollectTarget(null);
+            collectSubDialog.onFalse();
+            setSubTarget(null);
+            refetch();
+          }}
+        />
+      )}
+
+      {regTarget && (
+        <RegistrationCollectDialog
+          open={collectRegDialog.value}
+          onClose={() => {
+            collectRegDialog.onFalse();
+            setRegTarget(null);
+          }}
+          studentId={student.id}
+          studentName={student.name}
+          fee={regTarget.expectedAmount}
+          onSuccess={() => {
+            collectRegDialog.onFalse();
+            setRegTarget(null);
             refetch();
           }}
         />
@@ -174,30 +208,36 @@ export function StudentDetailsPayments({ student }: Props) {
 
 function BillRow({
   bill,
-  canCollect,
+  canCollectSub,
+  canCollectReg,
   canUndo,
   billableNow,
   onCollect,
   onUndo,
 }: {
   bill: IBillItem;
-  canCollect: boolean;
+  canCollectSub: boolean;
+  canCollectReg: boolean;
   canUndo: boolean;
-  /** Whether collecting is permitted for this student right now (must be ACTIVE/LATE). */
   billableNow: boolean;
   onCollect: () => void;
   onUndo: () => void;
 }) {
   const { t } = useTranslate(['students', 'common']);
 
+  const isRegistration = bill.type === 'REGISTRATION';
+  const canCollect = isRegistration ? canCollectReg : canCollectSub;
   const paidAmount = bill.payment?.amount ?? bill.expectedAmount;
+  const proRated = bill.type === 'SUBSCRIPTION' && bill.proRated;
 
   return (
     <Box sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
       <Box sx={{ flex: '1 1 220px', minWidth: 220 }}>
         <Box sx={{ gap: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
-          <Typography variant="subtitle2">{periodLabel(bill.period)}</Typography>
-          {bill.isFirstMonth && (
+          <Typography variant="subtitle2">
+            {isRegistration ? t('details.payments.registrationBill') : periodLabel(bill.period)}
+          </Typography>
+          {!isRegistration && bill.isFirstMonth && (
             <Chip
               size="small"
               variant="outlined"
@@ -205,9 +245,17 @@ function BillRow({
               color="info"
             />
           )}
+          {isRegistration && (
+            <Chip
+              size="small"
+              variant="outlined"
+              label={t('details.payments.registrationSubtitle')}
+              color="warning"
+            />
+          )}
         </Box>
 
-        {bill.proRated && (
+        {proRated && (
           <Typography variant="caption" sx={{ color: 'text.secondary', mt: 0.25, display: 'block' }}>
             {t('details.payments.daysOf', {
               charged: bill.chargedDays,
@@ -220,7 +268,7 @@ function BillRow({
 
       <Box sx={{ minWidth: 120, textAlign: 'end' }}>
         <Typography variant="subtitle1">{paidAmount.toLocaleString()}</Typography>
-        {bill.proRated && (
+        {proRated && (
           <Typography variant="caption" sx={{ color: 'text.disabled' }}>
             / {bill.fee.toLocaleString()}
           </Typography>

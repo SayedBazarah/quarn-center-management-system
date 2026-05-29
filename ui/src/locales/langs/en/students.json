@@ -141,6 +141,8 @@
       "daysOf": "{{charged}} of {{total}} days",
       "proratedNote": "Prorated first month",
       "firstMonthChip": "First month",
+      "registrationBill": "Registration fee",
+      "registrationSubtitle": "One-time fee paid at entry",
       "paidBy": "Collected by {{name}}",
       "outstandingBanner": "{{count}} unpaid bill outstanding.",
       "outstandingBanner_plural": "{{count}} unpaid bills outstanding."
