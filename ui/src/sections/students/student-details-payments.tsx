@@ -1,5 +1,5 @@
-import type { IBillItem, ISubscriptionBill, IRegistrationBill } from 'src/types/payment';
 import type { IStudentItem } from 'src/types/student';
+import type { IBillItem, ISubscriptionBill, IRegistrationBill } from 'src/types/payment';
 
 import dayjs from 'dayjs';
 import { useState } from 'react';
