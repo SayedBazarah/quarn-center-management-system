@@ -1,4 +1,4 @@
-import { useTabs, useBoolean } from 'minimal-shared/hooks';
+import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -10,6 +10,7 @@ import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { useGetUser } from 'src/actions/user';
@@ -48,7 +49,7 @@ export function UserDetailsView({ id }: Props) {
     },
   ];
 
-  const tabs = useTabs('info');
+  const tabs = useUrlTab('info');
   const editDialog = useBoolean();
 
   const { user, loading, error, refetch } = useGetUser(id);

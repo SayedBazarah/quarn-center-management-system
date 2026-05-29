@@ -1,10 +1,9 @@
-import { useState } from 'react';
-
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -41,9 +40,9 @@ export function ApprovalsView() {
   const students = useGetPendingStudents();
   const enrollments = useGetPendingEnrollments();
 
-  const [tab, setTab] = useState<'students' | 'enrollments'>(
-    canApproveStudents ? 'students' : 'enrollments'
-  );
+  const defaultTab = canApproveStudents ? 'students' : 'enrollments';
+  const tabs = useUrlTab(defaultTab);
+  const tab = tabs.value;
 
   return (
     <DashboardContent>
@@ -56,7 +55,7 @@ export function ApprovalsView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mb: 3 }}>
+      <Tabs value={tab} onChange={tabs.onChange} sx={{ mb: 3 }}>
         {canApproveStudents && (
           <Tab
             value="students"

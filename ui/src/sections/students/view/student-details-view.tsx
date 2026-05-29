@@ -1,4 +1,4 @@
-import { useTabs, useBoolean } from 'minimal-shared/hooks';
+import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -11,6 +11,7 @@ import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -49,7 +50,7 @@ export function StudentDetailsView({ id }: Props) {
     { value: 'logs', label: t('details.tabs.logs'), icon: <Iconify icon="solar:clock-circle-bold" /> },
   ];
 
-  const tabs = useTabs('info');
+  const tabs = useUrlTab('info');
   const editDialog = useBoolean();
   const reviewing = useBoolean();
 

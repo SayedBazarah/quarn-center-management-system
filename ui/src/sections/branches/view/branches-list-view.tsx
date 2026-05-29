@@ -17,6 +17,7 @@ import TableBody from '@mui/material/TableBody';
 import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -81,8 +82,10 @@ export function BranchesListView() {
     if (error) toast.error(error);
   }, [error]);
 
+  const statusTab = useUrlTab('all');
   const filters = useSetState<IBranchTableFilters>({ name: '', status: 'all' });
-  const { state: currentFilters } = filters;
+  // URL is the source of truth for the status tab; filters.state.status unused.
+  const currentFilters: IBranchTableFilters = { ...filters.state, status: statusTab.value };
 
   const dataFiltered = applyFilter({
     inputData: tableData,
@@ -120,11 +123,11 @@ export function BranchesListView() {
   }, [dataFiltered.length, dataInPage.length, table, t]);
 
   const handleFilterStatus = useCallback(
-    (event: React.SyntheticEvent, newValue: string) => {
+    (_event: React.SyntheticEvent, newValue: string) => {
       table.onResetPage();
-      filters.setState({ status: newValue });
+      statusTab.setValue(newValue);
     },
-    [filters, table]
+    [statusTab, table]
   );
 
   const renderConfirmDialog = () => (

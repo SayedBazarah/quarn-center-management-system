@@ -1,4 +1,4 @@
-import { useTabs, useBoolean } from 'minimal-shared/hooks';
+import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -10,6 +10,7 @@ import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { useGetBranch } from 'src/actions/branch';
@@ -39,7 +40,7 @@ export function BranchDetailsView({ id }: Props) {
     { value: 'students', label: t('details.tabs.students'), icon: <Iconify icon="solar:users-group-rounded-bold" /> },
   ];
 
-  const tabs = useTabs('info');
+  const tabs = useUrlTab('info');
   const editDialog = useBoolean();
 
   const { branch, loading, error, refetch } = useGetBranch(id);

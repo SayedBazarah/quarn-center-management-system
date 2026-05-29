@@ -1,4 +1,4 @@
-import { useTabs, useBoolean } from 'minimal-shared/hooks';
+import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -10,6 +10,7 @@ import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useGetCourse } from 'src/actions/course';
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -35,7 +36,7 @@ const TABS = [
 type Props = { id: string };
 
 export function CourseDetailsView({ id }: Props) {
-  const tabs = useTabs('info');
+  const tabs = useUrlTab('info');
   const editDialog = useBoolean();
 
   const { course, loading, error, refetch } = useGetCourse(id);

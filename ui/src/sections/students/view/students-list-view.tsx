@@ -17,6 +17,7 @@ import TableBody from '@mui/material/TableBody';
 import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -83,6 +84,7 @@ export function StudentsListView() {
     if (error) toast.error(error);
   }, [error]);
 
+  const statusTab = useUrlTab('all');
   const filters = useSetState<IStudentTableFilters>({
     name: '',
     status: 'all',
@@ -91,7 +93,12 @@ export function StudentsListView() {
     admin: 'all',
     teacher: 'all',
   });
-  const { state: currentFilters } = filters;
+  // URL is the source of truth for the status tab so a refresh keeps the
+  // user on the same Pending/Active/etc. view — filters.state.status is unused.
+  const currentFilters: IStudentTableFilters = {
+    ...filters.state,
+    status: statusTab.value,
+  };
 
   // Branch + shift options derived from the loaded students (no extra request).
   // Shift is matched by name (the same shift name repeats across branches).
@@ -192,11 +199,11 @@ export function StudentsListView() {
   }, [dataFiltered.length, dataInPage.length, table, t]);
 
   const handleFilterStatus = useCallback(
-    (event: React.SyntheticEvent, newValue: string) => {
+    (_event: React.SyntheticEvent, newValue: string) => {
       table.onResetPage();
-      filters.setState({ status: newValue });
+      statusTab.setValue(newValue);
     },
-    [filters, table]
+    [statusTab, table]
   );
 
   const renderConfirmDialog = () => (

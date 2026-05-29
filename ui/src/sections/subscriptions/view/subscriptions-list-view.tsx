@@ -22,6 +22,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { useGetBranches } from 'src/actions/branch';
@@ -90,7 +91,8 @@ export function SubscriptionsListView() {
 
   const [month, setMonth] = useState<dayjs.Dayjs>(dayjs());
   const [branch, setBranch] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const statusTab = useUrlTab('all');
+  const statusFilter = statusTab.value;
   const [search, setSearch] = useState('');
 
   const period = month.format('YYYY-MM');
@@ -247,7 +249,7 @@ export function SubscriptionsListView() {
           <Tabs
             value={statusFilter}
             onChange={(_, value) => {
-              setStatusFilter(value);
+              statusTab.setValue(value);
               table.onResetPage();
             }}
             sx={[
