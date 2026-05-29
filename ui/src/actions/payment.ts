@@ -1,5 +1,6 @@
 import type {
   IPaymentItem,
+  IStudentBills,
   ISubscriptionStatus,
   IRegistrationStatus,
   ICollectSubscriptionInput,
@@ -111,6 +112,46 @@ export async function deletePayment(paymentId: string) {
 // Registration fee — one-time per student. Mirrors the subscription pair
 // above; the API has no `period` for registration.
 // ----------------------------------------------------------------------
+
+/**
+ * Derived bill list for a student — one entry per month from acceptedAt →
+ * current. Each entry says whether it's paid (with the payment) or unpaid
+ * (with a suggested expectedAmount that's pro-rated for a partial first
+ * month). Powers the student details Payments tab.
+ */
+export function useGetStudentBills(studentId?: string) {
+  const [data, setData] = useState<IStudentBills>({ bills: [], firstBillablePeriod: null });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchBills = useCallback(async () => {
+    if (!studentId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await axios.get<IStudentBills>(`${endpoints.payments}/bills`, {
+        params: { studentId },
+      });
+      setData(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load bills');
+    } finally {
+      setLoading(false);
+    }
+  }, [studentId]);
+
+  useEffect(() => {
+    fetchBills();
+  }, [fetchBills]);
+
+  return {
+    bills: data.bills,
+    firstBillablePeriod: data.firstBillablePeriod,
+    loading,
+    error,
+    refetch: fetchBills,
+  };
+}
 
 /** Drives the Registration tab on the Subscriptions page. */
 export function useGetRegistrationStatus(params: { branchId?: string; shiftId?: string }) {

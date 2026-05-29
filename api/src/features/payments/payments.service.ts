@@ -17,11 +17,51 @@ import {
   CollectRegistrationDto,
   PaymentQuery,
   RegistrationStatusQuery,
+  StudentBillsQuery,
   SubscriptionStatusQuery,
 } from './payments.dto';
 
 // Students who owe a monthly subscription (and so appear on the accountant's list).
 const BILLABLE_STATUSES: StudentStatus[] = [StudentStatus.ACTIVE, StudentStatus.LATE];
+
+// ---------------------------------------------------------------------------
+// Period helpers — periods are "YYYY-MM" strings, sortable lexicographically.
+// Bills are DERIVED from a student's acceptedAt → current month; no extra
+// collection. A bill is "paid" iff a Payment record exists for that period.
+// ---------------------------------------------------------------------------
+
+function periodFromDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function parsePeriod(p: string): { year: number; month: number } {
+  const [y, m] = p.split('-').map(Number);
+  return { year: y, month: m };
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(year, month, 0).getDate();
+}
+
+function nextPeriod(p: string): string {
+  const { year, month } = parsePeriod(p);
+  return month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`;
+}
+
+function prevPeriod(p: string): string {
+  const { year, month } = parsePeriod(p);
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
+}
+
+function periodsBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  let cursor = from;
+  while (cursor <= to) {
+    out.push(cursor);
+    cursor = nextPeriod(cursor);
+  }
+  return out;
+}
 
 @Injectable()
 export class PaymentsService {
@@ -74,17 +114,37 @@ export class PaymentsService {
       .sort({ name: 1 })
       .lean();
 
+    const studentIds = students.map((s) => s._id);
+
     const payments = await this.paymentModel
       .find({
         type: PaymentType.SUBSCRIPTION,
         period,
-        studentId: { $in: students.map((s) => s._id) },
+        studentId: { $in: studentIds },
       })
       .populate('collectedBy', 'name username')
       .lean();
 
     const byStudent = new Map<string, (typeof payments)[number]>();
     payments.forEach((p) => byStudent.set(String(p.studentId), p));
+
+    // Past-month payments (period < selected) — used to compute the arrears
+    // count per student so the accountant can spot students who skipped older
+    // months. Single query, grouped client-side.
+    const pastPayments = await this.paymentModel
+      .find({
+        type: PaymentType.SUBSCRIPTION,
+        studentId: { $in: studentIds },
+        period: { $lt: period },
+      })
+      .select('studentId period')
+      .lean();
+    const paidPastByStudent = new Map<string, Set<string>>();
+    pastPayments.forEach((p) => {
+      const key = String(p.studentId);
+      if (!paidPastByStudent.has(key)) paidPastByStudent.set(key, new Set());
+      paidPastByStudent.get(key)!.add(String(p.period));
+    });
 
     let paidCount = 0;
     let collected = 0;
@@ -102,6 +162,21 @@ export class PaymentsService {
         collected += payment?.amount ?? 0;
       }
 
+      // How many billable months BEFORE the selected period are unpaid.
+      // A bill exists for every month from the student's acceptedAt month up
+      // to the selected period; subtract the past months where a payment
+      // record exists.
+      const startedAt = (student.acceptedAt as Date | null | undefined) ?? null;
+      let unpaidPastMonths = 0;
+      if (startedAt) {
+        const firstP = periodFromDate(new Date(startedAt));
+        if (firstP < period) {
+          const pastMonths = periodsBetween(firstP, prevPeriod(period));
+          const paidSet = paidPastByStudent.get(String(student._id)) ?? new Set<string>();
+          unpaidPastMonths = pastMonths.filter((p) => !paidSet.has(p)).length;
+        }
+      }
+
       return {
         student: {
           _id: student._id,
@@ -116,6 +191,7 @@ export class PaymentsService {
         paid,
         amount: payment?.amount ?? fee,
         payment,
+        unpaidPastMonths,
       };
     });
 
@@ -130,6 +206,81 @@ export class PaymentsService {
       },
       rows,
     };
+  }
+
+  /**
+   * Subscription bills for a single student — derived, not stored. One entry
+   * per month from the student's acceptedAt month up to the current month;
+   * each entry is `paid` iff a matching SUBSCRIPTION Payment record exists.
+   *
+   * The first month is prorated by days enrolled (acceptedDay → end of month)
+   * so the suggested `expectedAmount` reflects only the days the student was
+   * actually in the center. The accountant can still override the amount at
+   * collection time.
+   *
+   * Returns an empty bill list for a student who isn't accepted yet
+   * (acceptedAt is null) — no bills exist until the student is in the center.
+   */
+  async getStudentBills(query: StudentBillsQuery) {
+    const student = await this.studentModel
+      .findById(query.studentId)
+      .populate('branchId', 'name')
+      .populate('shiftId', 'name subscriptionFee')
+      .lean();
+    if (!student) throw new NotFoundException('Student not found');
+
+    const startedAt = (student.acceptedAt as Date | null | undefined) ?? null;
+    if (!startedAt) {
+      return { bills: [], firstBillablePeriod: null as string | null };
+    }
+
+    const shift = student.shiftId as unknown as { subscriptionFee?: number } | null;
+    const fee = shift?.subscriptionFee ?? 0;
+
+    const firstPeriod = periodFromDate(new Date(startedAt));
+    const lastPeriod = this.currentPeriod();
+    const periods = firstPeriod <= lastPeriod ? periodsBetween(firstPeriod, lastPeriod) : [];
+
+    const payments = await this.paymentModel
+      .find({
+        studentId: query.studentId,
+        type: PaymentType.SUBSCRIPTION,
+        period: { $in: periods },
+      })
+      .populate('collectedBy', 'name username')
+      .lean();
+    const byPeriod = new Map<string, (typeof payments)[number]>();
+    payments.forEach((p) => byPeriod.set(String(p.period), p));
+
+    const acceptedDay = new Date(startedAt).getDate();
+
+    const bills = periods.map((period) => {
+      const { year, month } = parsePeriod(period);
+      const total = daysInMonth(year, month);
+      const isFirstMonth = period === firstPeriod;
+      const chargedDays = isFirstMonth ? total - acceptedDay + 1 : total;
+      const proRated = isFirstMonth && chargedDays < total;
+      const expectedAmount = proRated
+        ? Math.round((chargedDays / total) * fee)
+        : fee;
+      const payment = byPeriod.get(period) ?? null;
+      return {
+        period,
+        daysInMonth: total,
+        chargedDays,
+        isFirstMonth,
+        proRated,
+        fee,
+        expectedAmount,
+        paid: !!payment,
+        payment,
+      };
+    });
+
+    // Newest first so the current month / outstanding bills sit at the top.
+    bills.reverse();
+
+    return { bills, firstBillablePeriod: firstPeriod };
   }
 
   /** Record a manually-collected monthly subscription for a student. */

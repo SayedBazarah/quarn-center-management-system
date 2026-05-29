@@ -16,6 +16,8 @@ import { RouterLink } from 'src/routes/components';
 
 import { fDate } from 'src/utils/format-time';
 
+import { useTranslate } from 'src/locales';
+
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
@@ -32,7 +34,9 @@ type Props = {
 
 export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, onUndo }: Props) {
   const confirmUndo = useBoolean();
+  const { t } = useTranslate('subscriptions');
   const { student, fee, paid, amount, payment } = row;
+  const arrears = row.unpaidPastMonths ?? 0;
 
   const renderConfirmUndo = () => (
     <ConfirmDialog
@@ -70,14 +74,23 @@ export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, 
             </Avatar>
 
             <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>
-              <Link
-                component={RouterLink}
-                href={detailsHref}
-                color="inherit"
-                sx={{ cursor: 'pointer' }}
-              >
-                {student.name}
-              </Link>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Link
+                  component={RouterLink}
+                  href={detailsHref}
+                  color="inherit"
+                  sx={{ cursor: 'pointer' }}
+                >
+                  {student.name}
+                </Link>
+                {arrears > 0 && (
+                  <Tooltip title={t('arrears.tooltip', { count: arrears })} arrow>
+                    <Label color="error" variant="soft">
+                      {t('arrears.badge', { count: arrears })}
+                    </Label>
+                  </Tooltip>
+                )}
+              </Box>
               <Box component="span" sx={{ color: 'text.disabled' }}>
                 {student.phone}
               </Box>

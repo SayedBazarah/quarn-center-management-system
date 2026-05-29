@@ -125,16 +125,25 @@
       }
     },
     "payments": {
+      "title": "Subscription bills",
+      "subtitle": "One bill per month from the student's acceptance date — paid bills show the collection record, unpaid ones can be collected directly.",
       "collectButton": "Collect {{period}}",
-      "emptyTitle": "No payments yet",
-      "emptySubtitle": "Collected monthly subscriptions will appear here, along with who collected each.",
+      "collect": "Collect",
+      "emptyTitle": "No bills yet",
+      "emptySubtitle": "Bills will appear here once the student is accepted into the center.",
       "undoTitle": "Undo payment",
       "undoConfirm": "Remove the recorded subscription for <strong>{{period}}</strong>?",
       "undoTooltip": "Undo payment",
       "removed": "Payment removed",
       "removeFailed": "Failed to remove payment",
       "blockedNotActive": "Only active students have a monthly subscription to collect.",
-      "blockedAlreadyPaid": "{{period}} has already been collected."
+      "blockedAlreadyPaid": "{{period}} has already been collected.",
+      "daysOf": "{{charged}} of {{total}} days",
+      "proratedNote": "Prorated first month",
+      "firstMonthChip": "First month",
+      "paidBy": "Collected by {{name}}",
+      "outstandingBanner": "{{count}} unpaid bill outstanding.",
+      "outstandingBanner_plural": "{{count}} unpaid bills outstanding."
     },
     "logs": {
       "title": "Activity log",

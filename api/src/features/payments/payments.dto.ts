@@ -59,3 +59,9 @@ export const registrationStatusQuerySchema = z.object({
   shiftId: objectId.optional(),
 });
 export type RegistrationStatusQuery = z.infer<typeof registrationStatusQuerySchema>;
+
+/** Query for `GET /api/payments/bills?studentId=` — derived bill list. */
+export const studentBillsQuerySchema = z.object({
+  studentId: objectId,
+});
+export type StudentBillsQuery = z.infer<typeof studentBillsQuerySchema>;

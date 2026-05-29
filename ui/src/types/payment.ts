@@ -51,6 +51,12 @@ export type ISubscriptionRow = {
   /** The collected amount when paid, otherwise the expected fee. */
   amount: number;
   payment: IPaymentItem | null;
+  /**
+   * Count of past months (before the selected period) where the student has
+   * no Payment record — i.e. arrears. The Subscriptions table surfaces this
+   * as a "+N unpaid" warning so the accountant can spot back-due students.
+   */
+  unpaidPastMonths?: number;
 };
 
 export type ISubscriptionSummary = {
@@ -96,4 +102,38 @@ export type ICollectRegistrationInput = {
   amount?: number;
   method?: PaymentMethod;
   note?: string;
+};
+
+// ----------------------------------------------------------------------
+// Derived bills — one per month from acceptedAt → current. A bill is `paid`
+// iff a matching SUBSCRIPTION payment record exists. The first month may be
+// pro-rated by days enrolled so the accountant sees how much of the month
+// the student actually attended.
+// ----------------------------------------------------------------------
+
+export type IBillItem = {
+  /** YYYY-MM */
+  period: string;
+  daysInMonth: number;
+  /** Days the student was enrolled in this month. Equal to daysInMonth for
+   * all months except (optionally) the first. */
+  chargedDays: number;
+  isFirstMonth: boolean;
+  /** True when `chargedDays < daysInMonth` — only happens on the first month
+   * if the student was accepted mid-month. */
+  proRated: boolean;
+  /** Full month's shift subscriptionFee (unchanged regardless of proration). */
+  fee: number;
+  /** Suggested amount to collect — pro-rated for partial first months,
+   * otherwise equals `fee`. The accountant can override at collection time. */
+  expectedAmount: number;
+  paid: boolean;
+  payment: IPaymentItem | null;
+};
+
+export type IStudentBills = {
+  bills: IBillItem[];
+  /** First billable YYYY-MM for the student (from acceptedAt). null when the
+   * student isn't accepted yet. */
+  firstBillablePeriod: string | null;
 };

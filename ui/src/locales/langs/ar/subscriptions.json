@@ -35,6 +35,11 @@
     "title": "رسوم التسجيل",
     "subtitle": "رسوم تُحصَّل مرة واحدة لكل طالب عند الالتحاق."
   },
+  "arrears": {
+    "badge": "+{{count}} غير مدفوع",
+    "tooltip": "{{count}} فاتورة سابقة غير مدفوعة",
+    "tooltip_plural": "{{count}} فواتير سابقة غير مدفوعة"
+  },
   "collectDialog": {
     "title": "تحصيل اشتراك",
     "fields": {

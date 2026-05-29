@@ -14,11 +14,13 @@ import {
   collectRegistrationSchema,
   paymentQuerySchema,
   registrationStatusQuerySchema,
+  studentBillsQuerySchema,
   subscriptionStatusQuerySchema,
   CollectSubscriptionDto,
   CollectRegistrationDto,
   PaymentQuery,
   RegistrationStatusQuery,
+  StudentBillsQuery,
   SubscriptionStatusQuery,
 } from './payments.dto';
 import { ZodValidationPipe } from '../../core/pipes/zod-validation.pipe';
@@ -58,6 +60,15 @@ export class PaymentsController {
     @Query(new ZodQueryPipe(registrationStatusQuerySchema)) query: RegistrationStatusQuery,
   ) {
     return this.paymentsService.registrationStatus(query);
+  }
+
+  @Get('bills')
+  @RequirePermissions('READ.PAYMENT')
+  @ApiOperation({ summary: "Student's subscription bills (one per month from acceptedAt → current; paid/unpaid + first-month proration)" })
+  studentBills(
+    @Query(new ZodQueryPipe(studentBillsQuerySchema)) query: StudentBillsQuery,
+  ) {
+    return this.paymentsService.getStudentBills(query);
   }
 
   @Post()

@@ -125,16 +125,25 @@
       }
     },
     "payments": {
+      "title": "فواتير الاشتراك",
+      "subtitle": "فاتورة واحدة لكل شهر بدءاً من تاريخ قبول الطالب — تظهر الفواتير المدفوعة مع بيانات التحصيل، ويمكن تحصيل غير المدفوعة مباشرة.",
       "collectButton": "تحصيل {{period}}",
-      "emptyTitle": "لا توجد مدفوعات بعد",
-      "emptySubtitle": "ستظهر هنا الاشتراكات الشهرية المُحصَّلة مع اسم من حصّلها.",
+      "collect": "تحصيل",
+      "emptyTitle": "لا توجد فواتير بعد",
+      "emptySubtitle": "ستظهر الفواتير هنا بعد قبول الطالب في المركز.",
       "undoTitle": "إلغاء الدفعة",
       "undoConfirm": "إلغاء الاشتراك المسجّل لـ <strong>{{period}}</strong>؟",
       "undoTooltip": "إلغاء الدفعة",
       "removed": "تم إلغاء الدفعة",
       "removeFailed": "تعذّر إلغاء الدفعة",
       "blockedNotActive": "الاشتراك الشهري يُحصَّل للطلاب النشطين فقط.",
-      "blockedAlreadyPaid": "تم تحصيل {{period}} مسبقاً."
+      "blockedAlreadyPaid": "تم تحصيل {{period}} مسبقاً.",
+      "daysOf": "{{charged}} من {{total}} يوم",
+      "proratedNote": "أول شهر — حُسبت بالأيام",
+      "firstMonthChip": "أول شهر",
+      "paidBy": "حصّله {{name}}",
+      "outstandingBanner": "يوجد {{count}} فاتورة متأخرة.",
+      "outstandingBanner_plural": "يوجد {{count}} فاتورة متأخرة."
     },
     "logs": {
       "title": "سجل النشاط",

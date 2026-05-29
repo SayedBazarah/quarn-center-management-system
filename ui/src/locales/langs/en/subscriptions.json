@@ -35,6 +35,11 @@
     "title": "Registration fees",
     "subtitle": "One-time fee per student. Collected once on entry."
   },
+  "arrears": {
+    "badge": "+{{count}} unpaid",
+    "tooltip": "{{count}} past bill is unpaid",
+    "tooltip_plural": "{{count}} past bills are unpaid"
+  },
   "collectDialog": {
     "title": "Collect subscription",
     "fields": {
