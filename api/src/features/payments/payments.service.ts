@@ -277,7 +277,18 @@ export class PaymentsService {
         'Only active students have a registration fee to collect.',
       );
     }
-    if (student.registrationFeePaid) {
+
+    // Source of truth for "already collected" is the Payment record, NOT the
+    // student.registrationFeePaid flag. The demo seeder sets the flag on
+    // ACTIVE/GRADUATED students without creating a matching Payment, which
+    // would cause a false CONFLICT here while the registration tab (which
+    // reads Payment records) still shows the student as Unpaid. The flag is
+    // kept in sync below as a denormalized cache for the student Info card.
+    const already = await this.paymentModel.exists({
+      studentId: dto.studentId,
+      type: PaymentType.REGISTRATION,
+    });
+    if (already) {
       throw new ConflictException(
         `${student.name}'s registration fee has already been collected.`,
       );
