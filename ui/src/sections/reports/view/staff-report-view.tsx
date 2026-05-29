@@ -27,7 +27,11 @@ import { KpiTile, useReportRange, ReportRangePicker } from '../report-shell';
 // ----------------------------------------------------------------------
 
 export function StaffReportView() {
-  const { t } = useTranslate(['reports', 'common']);
+  // `users` ns gives us the permission catalog (details.permissions.names.*)
+  // — the same labels rendered on the Permissions tab. The audit log stores
+  // each entry's action as its route's @RequirePermissions code (e.g.
+  // CREATE.ENROLLMENT), so we can translate them in-place.
+  const { t } = useTranslate(['reports', 'common', 'users']);
   const range = useReportRange();
   const { data, loading } = useGetStaffReport({ from: range.from, to: range.to });
 
@@ -164,7 +168,11 @@ export function StaffReportView() {
                     ) : (
                       data.topActions.map((row) => (
                         <TableRow key={row.action} hover>
-                          <TableCell sx={{ fontFamily: 'monospace' }}>{row.action}</TableCell>
+                          <TableCell>
+                            {t(`users:details.permissions.names.${row.action}`, {
+                              defaultValue: row.action,
+                            })}
+                          </TableCell>
                           <TableCell align="right">{row.count.toLocaleString()}</TableCell>
                         </TableRow>
                       ))
