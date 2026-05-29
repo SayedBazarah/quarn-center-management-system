@@ -185,15 +185,10 @@
     "completionPending": "إكمال قيد المراجعة",
     "changePending": "تغيير قيد المراجعة",
     "lateBadge": {
-      "startsIn": "يبدأ خلال {{days}} يوم",
-      "dueToday": "مستحق اليوم",
-      "daysUntilLate": "متبقي {{days}} يوم على التأخر",
       "overdueDays": "متأخر {{days}} يوم",
       "overdueMonths": "متأخر {{days}} شهر",
       "overdueYears": "متأخر {{days}} سنة",
-      "tooltipNextDue": "تاريخ استحقاق الدفع التالي {{date}} — يصبح الطالب متأخراً بعد هذا التاريخ",
-      "tooltipOverdue": "كان من المقرر أن تنتهي الدورة في {{date}} — يُرجى تعيين هذا التسجيل كمكتمل",
-      "tooltipStartsOn": "تبدأ الدورة في {{date}}"
+      "tooltipOverdue": "كان من المقرر أن تنتهي الدورة في {{date}} — يُرجى تعيين هذا التسجيل كمكتمل"
     },
     "actions": {
       "markActive": "تعيين كنشط",

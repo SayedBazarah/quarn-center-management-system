@@ -99,24 +99,17 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
   const [submitting, setSubmitting] = useState(false);
   const [assigning, setAssigning] = useState(false);
 
-  // Live "days until late" badge — only meaningful while active. Considers
-  // the course duration so a long-past enrollment shows "overdue" instead of
-  // an indefinite forward-rolling monthly countdown.
+  // Late iff (start + course.duration) is before today. Only meaningful while
+  // active; no badge for not-yet-overdue enrollments.
   const lateInfo =
     enrollment.status === 'ACTIVE'
       ? getLateBadge(enrollment.startDate, enrollment.courseId)
       : null;
   const lateLabel = lateInfo
-    ? t(`enrollmentCard.lateBadge.${lateInfo.kind}`, { days: lateInfo.days ?? 0 })
+    ? t(`enrollmentCard.lateBadge.${lateInfo.kind}`, { days: lateInfo.days })
     : '';
   const lateTooltip = lateInfo
-    ? lateInfo.kind === 'startsIn'
-      ? t('enrollmentCard.lateBadge.tooltipStartsOn', { date: enrollment.startDate })
-      : lateInfo.kind === 'overdueDays' ||
-          lateInfo.kind === 'overdueMonths' ||
-          lateInfo.kind === 'overdueYears'
-        ? t('enrollmentCard.lateBadge.tooltipOverdue', { date: lateInfo.endDate ?? '' })
-        : t('enrollmentCard.lateBadge.tooltipNextDue', { date: lateInfo.nextDueDate ?? '' })
+    ? t('enrollmentCard.lateBadge.tooltipOverdue', { date: lateInfo.endDate })
     : '';
 
   // The dropdowns are scoped to the student's branch, but whoever is already
