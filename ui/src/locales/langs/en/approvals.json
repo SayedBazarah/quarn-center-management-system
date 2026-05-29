@@ -13,7 +13,22 @@
       "actions": "Actions"
     },
     "emptyTitle": "No students awaiting approval",
-    "emptySubtitle": "New students added by a supervisor will appear here for review.",
+    "emptySubtitle": "New students added by a supervisor or teacher will appear here for review.",
+    "newSectionTitle": "New students",
+    "editsSectionTitle": "Edits awaiting approval",
+    "edit": {
+      "badge": "Edit pending",
+      "requestedBy": "Requested by {{name}}",
+      "requested": "Requested",
+      "diffEmpty": "No visible changes (re-staged).",
+      "branchChanged": "Branch will change",
+      "shiftChanged": "Shift will change",
+      "courseChanged": "Course will change",
+      "toastApproved": "Edit applied",
+      "toastApproveFailed": "Failed to apply edit",
+      "toastRejected": "Edit discarded",
+      "toastRejectFailed": "Failed to discard edit"
+    },
     "toast": {
       "accepted": "{{name}} accepted",
       "acceptFailed": "Failed to accept student",

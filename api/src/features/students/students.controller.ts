@@ -80,8 +80,9 @@ export class StudentsController {
   update(
     @Param(new ZodParamPipe(idParamSchema)) params: { id: string },
     @Body(new ZodValidationPipe(updateStudentSchema)) body: UpdateStudentDto,
+    @CurrentUser() actor: AuthUser,
   ) {
-    return this.studentsService.update(params.id, body);
+    return this.studentsService.update(params.id, body, actor);
   }
 
   @Delete(':id')

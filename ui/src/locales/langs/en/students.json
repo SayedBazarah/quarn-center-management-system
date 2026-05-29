@@ -65,6 +65,7 @@
   "details": {
     "heading": "Student",
     "editButton": "Edit student",
+    "pendingEditBanner": "An edit to this student is awaiting an approver's decision.",
     "tabs": {
       "info": "Info",
       "courses": "Courses",

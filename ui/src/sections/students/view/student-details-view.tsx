@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
 import Card from '@mui/material/Card';
 import Tabs from '@mui/material/Tabs';
+import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Avatar from '@mui/material/Avatar';
@@ -130,6 +131,12 @@ export function StudentDetailsView({ id }: Props) {
         }
         sx={{ mb: { xs: 3, md: 5 } }}
       />
+
+      {student.pendingChange && (
+        <Alert severity="info" icon={<Iconify icon="solar:clock-circle-bold" />} sx={{ mb: 3 }}>
+          {t('details.pendingEditBanner')}
+        </Alert>
+      )}
 
       <Card sx={{ mb: 3, p: 3 }}>
         <Box sx={{ gap: 2, display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>

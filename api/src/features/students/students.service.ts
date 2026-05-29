@@ -88,7 +88,7 @@ export class StudentsService {
     return this.findOne(String(created._id));
   }
 
-  async update(id: string, dto: UpdateStudentDto) {
+  async update(id: string, dto: UpdateStudentDto, actor: AuthUser) {
     const student = await this.studentModel.findById(id);
     if (!student) throw new NotFoundException('Student not found');
 
@@ -107,7 +107,26 @@ export class StudentsService {
       if (clash) throw new ConflictException('A student with this national ID already exists');
     }
 
+    const isApprover = actor.isSuperAdmin || actor.permissions.includes('ACCEPT.STUDENT');
+
+    // Non-approver edits stage as pendingChange instead of mutating directly. A
+    // PENDING student (still in the create-approval queue) is a special case:
+    // the student isn't live yet, so apply directly — the existing accept flow
+    // covers it. Same for the requester's own pending student.
+    if (!isApprover && student.status !== StudentStatus.PENDING) {
+      student.pendingChange = {
+        changes: dto as Record<string, unknown>,
+        requestedBy: actor.id as any,
+        requestedAt: new Date(),
+      };
+      await student.save();
+      return this.findOne(id);
+    }
+
+    // Approver path (or pending-student path): apply directly, discard any
+    // stale pendingChange that an approver is implicitly overriding.
     Object.assign(student, dto);
+    if (student.pendingChange) student.pendingChange = null;
     await student.save();
     return this.findOne(id);
   }
@@ -119,51 +138,99 @@ export class StudentsService {
   }
 
   /**
-   * Pending students awaiting an approver's decision. Branch-scoped — an Admin
-   * sees only their assigned branches; the Owner (super-admin) sees all.
+   * Students awaiting an approver's decision — either a brand-new PENDING
+   * create OR a live student with a staged pendingChange (Teacher/Supervisor
+   * edit). Branch-scoped: Admin only sees their assigned branches; Owner sees
+   * all. The frontend uses `pendingChange` presence to render the diff card.
    */
   async findPending(actor: AuthUser) {
-    const filter: FilterQuery<Student> = { status: StudentStatus.PENDING };
+    const filter: FilterQuery<Student> = {
+      $or: [{ status: StudentStatus.PENDING }, { pendingChange: { $ne: null } }],
+    };
     if (!actor.isSuperAdmin) filter.branchId = { $in: actor.branchIds };
 
     return this.studentModel
       .find(filter)
       .populate('branchId', 'name')
       .populate('shiftId', 'name startTime endTime')
-      .sort({ createdAt: -1 })
+      .populate('pendingChange.requestedBy', 'name username')
+      .sort({ updatedAt: -1 })
       .lean();
   }
 
   // --- Lifecycle -------------------------------------------------------------
+  /**
+   * Two things accept can do, depending on the student's state:
+   *  (a) PENDING create → ACTIVE (the original approval flow).
+   *  (b) Any state + pendingChange present → apply the staged edit, then clear
+   *      pendingChange. The student keeps its current status.
+   * Branch-scoped (Owner bypasses).
+   */
   async accept(id: string, actor: AuthUser) {
     const student = await this.studentModel.findById(id);
     if (!student) throw new NotFoundException('Student not found');
-    // An Admin may only accept students in their own branch(es); Owner bypasses.
     this.assertBranchAccess(actor, student.branchId);
-    if (student.status !== StudentStatus.PENDING) {
-      throw new BadRequestException('Only pending students can be accepted');
+
+    const hasPendingChange = !!student.pendingChange;
+    if (student.status !== StudentStatus.PENDING && !hasPendingChange) {
+      throw new BadRequestException('Nothing to accept on this student');
     }
-    student.status = StudentStatus.ACTIVE;
-    student.acceptedBy = actor.id as any;
-    student.acceptedAt = new Date();
-    student.rejectedBy = null;
-    student.rejectedAt = null;
-    student.rejectionReason = undefined;
+
+    if (hasPendingChange) {
+      // Re-validate references on the proposed changes against the resulting
+      // (post-apply) shape before mutating.
+      const changes = student.pendingChange!.changes as Partial<CreateStudentDto>;
+      await this.assertReferences({
+        branchId: (changes.branchId as string | undefined) ?? String(student.branchId),
+        shiftId: (changes.shiftId as string | undefined) ?? String(student.shiftId),
+        courseId: changes.courseId as string | undefined,
+      });
+      Object.assign(student, changes);
+      student.pendingChange = null;
+    }
+
+    if (student.status === StudentStatus.PENDING) {
+      student.status = StudentStatus.ACTIVE;
+      student.acceptedBy = actor.id as any;
+      student.acceptedAt = new Date();
+      student.rejectedBy = null;
+      student.rejectedAt = null;
+      student.rejectionReason = undefined;
+    }
+
     await student.save();
     return this.findOne(id);
   }
 
+  /**
+   * Mirror of accept: rejects a PENDING create (→ REJECTED) OR discards a
+   * pendingChange (student keeps its current state, edit is dropped).
+   */
   async reject(id: string, actor: AuthUser, reason: string) {
     const student = await this.studentModel.findById(id);
     if (!student) throw new NotFoundException('Student not found');
     this.assertBranchAccess(actor, student.branchId);
-    if (student.status !== StudentStatus.PENDING) {
-      throw new BadRequestException('Only pending students can be rejected');
+
+    const hasPendingChange = !!student.pendingChange;
+    if (student.status !== StudentStatus.PENDING && !hasPendingChange) {
+      throw new BadRequestException('Nothing to reject on this student');
     }
+
+    if (hasPendingChange && student.status !== StudentStatus.PENDING) {
+      // Edit-pending: discard the staged change. Reason is stored only on a
+      // status-rejection — for an edit-rejection we just drop it.
+      student.pendingChange = null;
+      await student.save();
+      return this.findOne(id);
+    }
+
     student.status = StudentStatus.REJECTED;
     student.rejectedBy = actor.id as any;
     student.rejectedAt = new Date();
     student.rejectionReason = reason;
+    // A pending student with both a status to reject AND a stale pendingChange:
+    // discard the change too so the rejected student has no orphan edit.
+    if (student.pendingChange) student.pendingChange = null;
     await student.save();
     return this.findOne(id);
   }
@@ -277,11 +344,16 @@ export class StudentsService {
     }
 
     if (actor.roleName === 'Teacher') {
+      // A Teacher sees students they actively teach AND students they
+      // themselves created (so a Teacher's own PENDING create stays visible
+      // to them, even before any enrollment exists).
       const enrollments = await this.enrollmentModel
         .find({ teacherId: actor.id, status: EnrollmentStatus.ACTIVE })
         .select('studentId')
         .lean();
       filter._id = { $in: enrollments.map((e) => e.studentId) };
+      filter.$or = [{ _id: filter._id }, { createdBy: actor.id }];
+      delete filter._id;
     }
   }
 
@@ -302,13 +374,15 @@ export class StudentsService {
     }
 
     if (actor.roleName === 'Teacher') {
+      // Match the list scope: actively-taught OR self-created.
+      if (String(student.createdBy ?? '') === actor.id) return;
       const taught = await this.enrollmentModel.exists({
         studentId: student._id,
         teacherId: actor.id,
         status: EnrollmentStatus.ACTIVE,
       });
       if (!taught) {
-        throw new ForbiddenException('You can only view students you actively teach');
+        throw new ForbiddenException('You can only view students you actively teach or registered');
       }
     }
   }

@@ -111,13 +111,17 @@ export class SeedService implements OnModuleInit {
       Admin: ['REVIEW.STUDENT'],
       // Supervisor can resubmit (re-review) their own rejected students.
       Supervisor: ['CREATE.STUDENT', 'REVIEW.STUDENT', 'CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT'],
+      // Teacher can now register + edit students (both go through the
+      // pendingChange/PENDING approval flow in StudentsService).
+      Teacher: ['CREATE.STUDENT', 'UPDATE.STUDENT'],
     };
     // Permissions a role must NOT have (revoked by the approval model).
     const revokes: Record<string, PermissionCode[]> = {
       // Only Admin/Owner approve now.
       Supervisor: ['ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT'],
-      // Teachers may only read + add notes; they no longer manage enrollments.
-      Teacher: ['CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT', 'DELETE.ENROLLMENT'],
+      // Teachers may only read + add notes on enrollments; they don't manage
+      // enrollments and never gain ACCEPT.STUDENT.
+      Teacher: ['CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT', 'DELETE.ENROLLMENT', 'ACCEPT.STUDENT'],
     };
 
     const toIds = (codes: PermissionCode[] = []) =>

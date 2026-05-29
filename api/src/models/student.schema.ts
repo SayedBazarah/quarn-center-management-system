@@ -95,6 +95,25 @@ export class Student extends Document {
 
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', default: null })
   createdBy?: Types.ObjectId | null;
+
+  // Non-approver edits (Teacher / Supervisor) stage here instead of mutating the
+  // student directly; an approver applies or discards via accept/reject. Stored
+  // as a free-form subset of the CreateStudentDto fields (whatever the requester
+  // wanted to change). Mirrors the enrollment.pendingChange pattern.
+  @Prop({
+    type: {
+      changes: { type: MongooseSchema.Types.Mixed, required: true },
+      requestedBy: { type: MongooseSchema.Types.ObjectId, ref: 'User', required: true },
+      requestedAt: { type: Date, required: true },
+    },
+    default: null,
+    _id: false,
+  })
+  pendingChange?: {
+    changes: Record<string, unknown>;
+    requestedBy: Types.ObjectId;
+    requestedAt: Date;
+  } | null;
 }
 
 export const StudentSchema = SchemaFactory.createForClass(Student);

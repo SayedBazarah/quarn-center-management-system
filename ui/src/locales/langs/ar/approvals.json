@@ -13,7 +13,22 @@
       "actions": "إجراءات"
     },
     "emptyTitle": "لا يوجد طلاب في انتظار الموافقة",
-    "emptySubtitle": "سيظهر هنا الطلاب الجدد الذين يضيفهم المشرف للمراجعة.",
+    "emptySubtitle": "سيظهر هنا الطلاب الجدد الذين يضيفهم المشرف أو المعلم للمراجعة.",
+    "newSectionTitle": "طلاب جدد",
+    "editsSectionTitle": "تعديلات في انتظار الموافقة",
+    "edit": {
+      "badge": "تعديل قيد المراجعة",
+      "requestedBy": "طلبه {{name}}",
+      "requested": "تم الطلب",
+      "diffEmpty": "لا توجد تغييرات ظاهرة (تمت إعادة الطلب).",
+      "branchChanged": "سيتم تغيير الفرع",
+      "shiftChanged": "سيتم تغيير الفترة",
+      "courseChanged": "سيتم تغيير الدورة",
+      "toastApproved": "تم تطبيق التعديل",
+      "toastApproveFailed": "تعذّر تطبيق التعديل",
+      "toastRejected": "تم تجاهل التعديل",
+      "toastRejectFailed": "تعذّر تجاهل التعديل"
+    },
     "toast": {
       "accepted": "تم قبول {{name}}",
       "acceptFailed": "تعذّر قبول الطالب",

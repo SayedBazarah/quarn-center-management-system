@@ -47,6 +47,16 @@ export type IStudentItem = {
   graduatedAt?: string | null;
   /** User id who registered the student (raw ObjectId string; not populated). */
   createdBy?: string | null;
+  /**
+   * A non-approver's (Teacher/Supervisor) staged edit awaiting approval.
+   * The `changes` are a partial of CreateStudentDto — fields the requester
+   * proposed to change. Cleared when an approver accepts or rejects.
+   */
+  pendingChange?: {
+    changes: Partial<IStudentCreateInput> & { courseId?: string | null };
+    requestedBy?: { _id: string; name: string; username?: string } | string | null;
+    requestedAt: string;
+  } | null;
   createdAt: string;
   updatedAt: string;
 };

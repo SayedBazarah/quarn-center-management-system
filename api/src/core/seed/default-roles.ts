@@ -80,13 +80,20 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   },
   {
     name: 'Teacher',
-    description: 'Read access to assigned students and courses; may add notes to enrollments.',
+    description:
+      'Read access to assigned students and courses; may register and edit students (with approval) and add notes to enrollments.',
     permissions: [
       'READ.BRANCH',
       'READ.SHIFT',
       'READ.COURSE',
       'READ.STUDENT',
-      // READ.ENROLLMENT also gates adding notes (the only write a teacher has).
+      // Branch-scoped + approval-gated in StudentsService: a Teacher's new
+      // students stay PENDING and their edits stage as student.pendingChange
+      // until an Admin/Owner approves.
+      'CREATE.STUDENT',
+      'UPDATE.STUDENT',
+      // READ.ENROLLMENT also gates adding notes (the only enrollment write a
+      // teacher has).
       'READ.ENROLLMENT',
     ],
   },
