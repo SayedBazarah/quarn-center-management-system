@@ -7,8 +7,9 @@ import { User } from '../../models/user.schema';
 import { Role } from '../../models/role.schema';
 import { Branch } from '../../models/branch.schema';
 import { Payment } from '../../models/payment.schema';
+import { Enrollment } from '../../models/enrollment.schema';
 import { ActivityLog } from '../../models/activity-log.schema';
-import { PaymentType, StudentStatus } from '../../shared/enums';
+import { EnrollmentStatus, PaymentType, StudentStatus } from '../../shared/enums';
 
 import { ReportRangeQuery } from './reports.dto';
 
@@ -22,6 +23,7 @@ export class ReportsService {
     @InjectModel(Role.name) private readonly roleModel: Model<Role>,
     @InjectModel(Branch.name) private readonly branchModel: Model<Branch>,
     @InjectModel(Payment.name) private readonly paymentModel: Model<Payment>,
+    @InjectModel(Enrollment.name) private readonly enrollmentModel: Model<Enrollment>,
     @InjectModel(ActivityLog.name) private readonly activityLogModel: Model<ActivityLog>,
   ) {}
 
@@ -31,7 +33,17 @@ export class ReportsService {
   async studentsReport(query: ReportRangeQuery) {
     const { from, to } = resolveRange(query);
 
-    const [total, byStatusAgg, byBranchAgg, newCount, reviewedCount] = await Promise.all([
+    const [
+      total,
+      byStatusAgg,
+      byBranchAgg,
+      newCount,
+      reviewedCount,
+      enrollmentsTotal,
+      enrollmentsPending,
+      enrollmentsNewInRange,
+      enrollmentsUpdatedInRange,
+    ] = await Promise.all([
       this.studentModel.countDocuments({}),
       this.studentModel.aggregate([
         { $group: { _id: '$status', count: { $sum: 1 } } },
@@ -49,6 +61,19 @@ export class ReportsService {
       // the range. Falls back to 0 if no logs exist yet.
       this.activityLogModel.countDocuments({
         action: 'REVIEW.STUDENT',
+        createdAt: { $gte: from, $lte: to },
+      }),
+      // --- Enrollment stats -------------------------------------------------
+      this.enrollmentModel.countDocuments({}),
+      this.enrollmentModel.countDocuments({ status: EnrollmentStatus.PENDING }),
+      this.enrollmentModel.countDocuments({
+        createdAt: { $gte: from, $lte: to },
+      }),
+      // "Updates" = explicit edits applied via PATCH, captured by the audit
+      // log under UPDATE.ENROLLMENT (works for approver direct edits AND
+      // non-approver pendingChange stages — both routes carry the same perm).
+      this.activityLogModel.countDocuments({
+        action: 'UPDATE.ENROLLMENT',
         createdAt: { $gte: from, $lte: to },
       }),
     ]);
@@ -80,6 +105,12 @@ export class ReportsService {
         name: row.name ?? '—',
         count: row.count as number,
       })),
+      enrollments: {
+        total: enrollmentsTotal,
+        pending: enrollmentsPending,
+        newInRange: enrollmentsNewInRange,
+        updatedInRange: enrollmentsUpdatedInRange,
+      },
     };
   }
 
