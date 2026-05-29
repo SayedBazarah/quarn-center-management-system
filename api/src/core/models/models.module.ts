@@ -10,6 +10,7 @@ import { Student, StudentSchema } from '../../models/student.schema';
 import { Enrollment, EnrollmentSchema } from '../../models/enrollment.schema';
 import { Payment, PaymentSchema } from '../../models/payment.schema';
 import { Attendance, AttendanceSchema } from '../../models/attendance.schema';
+import { ActivityLog, ActivityLogSchema } from '../../models/activity-log.schema';
 
 /**
  * Registers every shared Mongoose model once, globally, so feature modules can
@@ -30,6 +31,7 @@ import { Attendance, AttendanceSchema } from '../../models/attendance.schema';
       { name: Enrollment.name, schema: EnrollmentSchema },
       { name: Payment.name, schema: PaymentSchema },
       { name: Attendance.name, schema: AttendanceSchema },
+      { name: ActivityLog.name, schema: ActivityLogSchema },
     ]),
   ],
   exports: [MongooseModule],

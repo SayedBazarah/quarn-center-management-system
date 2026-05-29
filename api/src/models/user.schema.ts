@@ -57,6 +57,11 @@ export class User extends Document {
 
   @Prop({ type: Date, default: null })
   lastLoginAt?: Date | null;
+
+  /** Bumped by the audit interceptor on every authenticated API request so
+   * the Staff report can show "last active" beyond just last login. */
+  @Prop({ type: Date, default: null })
+  lastActiveAt?: Date | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

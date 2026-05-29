@@ -1,0 +1,80 @@
+{
+  "groupTitle": "Reports",
+  "common": {
+    "from": "From",
+    "to": "To",
+    "noData": "No data for the selected range.",
+    "loading": "Loading...",
+    "lastNDays": "Last {{n}} days"
+  },
+  "students": {
+    "title": "Student report",
+    "subtitle": "Totals, breakdown by branch and status, plus what changed in the selected range.",
+    "tiles": {
+      "total": "Total students",
+      "newInRange": "Newly registered",
+      "reviewedInRange": "Re-reviewed",
+      "active": "Active"
+    },
+    "byBranchTitle": "Students per branch",
+    "byStatusTitle": "Students per status",
+    "branchColumn": "Branch",
+    "statusColumn": "Status",
+    "countColumn": "Count"
+  },
+  "staff": {
+    "title": "Staff report",
+    "subtitle": "Last login and last activity for each staff member, plus action counts in the selected range.",
+    "tiles": {
+      "total": "Staff members",
+      "active": "Active",
+      "inactive": "Inactive",
+      "totalActions": "Actions in range"
+    },
+    "tableTitle": "Staff",
+    "topActionsTitle": "Most-used actions",
+    "perDayTitle": "Actions per day",
+    "columns": {
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "lastLogin": "Last login",
+      "lastActive": "Last active",
+      "actions": "Actions",
+      "action": "Action",
+      "count": "Count",
+      "date": "Date"
+    },
+    "never": "Never"
+  },
+  "finance": {
+    "title": "Finance report",
+    "subtitle": "Money collected today, in the selected range, and all-time. Plus this month's outstanding amount.",
+    "tiles": {
+      "today": "Collected today",
+      "inRange": "Collected (range)",
+      "allTime": "Collected all time",
+      "uncollected": "Uncollected (this month)"
+    },
+    "byTypeTitle": "By payment type",
+    "currentMonthTitle": "Current month — {{period}}",
+    "currentMonth": {
+      "expected": "Expected",
+      "collected": "Collected",
+      "uncollected": "Outstanding",
+      "billable": "Billable students",
+      "unpaidStudents": "Unpaid students"
+    },
+    "recentTitle": "Most recent payments",
+    "columns": {
+      "type": "Type",
+      "amount": "Amount",
+      "count": "Count",
+      "student": "Student",
+      "period": "Period",
+      "method": "Method",
+      "collectedBy": "Collected by",
+      "collectedAt": "Collected at"
+    }
+  }
+}

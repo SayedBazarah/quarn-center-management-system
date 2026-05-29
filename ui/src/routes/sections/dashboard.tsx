@@ -30,6 +30,9 @@ const CoursesPage = lazy(() => import('src/pages/dashboard/courses'));
 const CourseDetailsPage = lazy(() => import('src/pages/dashboard/course-details'));
 const AccountPage = lazy(() => import('src/pages/dashboard/account'));
 const ChangePasswordPage = lazy(() => import('src/pages/dashboard/change-password'));
+const ReportsStudentsPage = lazy(() => import('src/pages/dashboard/reports-students'));
+const ReportsStaffPage = lazy(() => import('src/pages/dashboard/reports-staff'));
+const ReportsFinancePage = lazy(() => import('src/pages/dashboard/reports-finance'));
 
 // ----------------------------------------------------------------------
 
@@ -127,6 +130,32 @@ export const dashboardRoutes: RouteObject[] = [
       // Account pages — open to every authenticated user (no FrontDeskRedirect).
       { path: 'account', element: <AccountPage /> },
       { path: 'account/change-password', element: <ChangePasswordPage /> },
+      // Reports — three separate pages, all gated behind FrontDeskRedirect
+      // (Supervisor/Teacher are kept out of admin/accountant pages).
+      {
+        path: 'reports/students',
+        element: (
+          <FrontDeskRedirect>
+            <ReportsStudentsPage />
+          </FrontDeskRedirect>
+        ),
+      },
+      {
+        path: 'reports/staff',
+        element: (
+          <FrontDeskRedirect>
+            <ReportsStaffPage />
+          </FrontDeskRedirect>
+        ),
+      },
+      {
+        path: 'reports/finance',
+        element: (
+          <FrontDeskRedirect>
+            <ReportsFinancePage />
+          </FrontDeskRedirect>
+        ),
+      },
     ],
   },
 ];

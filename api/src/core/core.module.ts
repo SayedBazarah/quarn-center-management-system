@@ -6,6 +6,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { AppExceptionFilter } from './filters/app-exception.filter';
 import { RequestIdInterceptor } from './interceptors/request-id.interceptor';
+import { AuditLogInterceptor } from './interceptors/audit-log.interceptor';
 
 /**
  * Wires the global cross-cutting concerns:
@@ -33,10 +34,12 @@ import { RequestIdInterceptor } from './interceptors/request-id.interceptor';
     PermissionsGuard,
     AppExceptionFilter,
     RequestIdInterceptor,
+    AuditLogInterceptor,
     { provide: APP_GUARD, useExisting: JwtAuthGuard },
     { provide: APP_GUARD, useExisting: PermissionsGuard },
     { provide: APP_FILTER, useExisting: AppExceptionFilter },
     { provide: APP_INTERCEPTOR, useExisting: RequestIdInterceptor },
+    { provide: APP_INTERCEPTOR, useExisting: AuditLogInterceptor },
   ],
   exports: [JwtModule, JwtAuthGuard, PermissionsGuard],
 })

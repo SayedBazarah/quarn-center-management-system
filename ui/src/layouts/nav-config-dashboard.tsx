@@ -87,13 +87,14 @@ export const navData: NavSectionProps['data'] = [
  */
 export function useNavData(): NavSectionProps['data'] {
   const { has, hasAny, frontDeskOnly } = usePermissions();
-  const { t } = useTranslate('nav');
+  const { t } = useTranslate(['nav', 'reports']);
   const canApprove = hasAny('ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT');
   const canReadStudent = has('READ.STUDENT');
   const canReadUser = has('READ.USER');
   const canReadBranch = has('READ.BRANCH');
   const canReadCourse = has('READ.COURSE');
   const canReadPayment = has('READ.PAYMENT');
+  const canReadReports = has('READ.REPORTS');
 
   return useMemo(() => {
     const students = { title: t('items.students'), path: paths.dashboard.students, icon: ICONS.user };
@@ -104,7 +105,7 @@ export function useNavData(): NavSectionProps['data'] {
       return [{ subheader: t('subheaders.management'), items: [students, courses] }];
     }
 
-    return [
+    const sections: NavSectionProps['data'] = [
       {
         subheader: t('subheaders.overview'),
         items: [
@@ -136,6 +137,31 @@ export function useNavData(): NavSectionProps['data'] {
         ],
       },
     ];
+
+    if (canReadReports) {
+      sections.push({
+        subheader: t('reports:groupTitle'),
+        items: [
+          {
+            title: t('reports:students.title'),
+            path: paths.dashboard.reports.students,
+            icon: ICONS.analytics,
+          },
+          {
+            title: t('reports:staff.title'),
+            path: paths.dashboard.reports.staff,
+            icon: ICONS.user,
+          },
+          {
+            title: t('reports:finance.title'),
+            path: paths.dashboard.reports.finance,
+            icon: ICONS.banking,
+          },
+        ],
+      });
+    }
+
+    return sections;
   }, [
     t,
     frontDeskOnly,
@@ -145,5 +171,6 @@ export function useNavData(): NavSectionProps['data'] {
     canReadBranch,
     canReadCourse,
     canReadPayment,
+    canReadReports,
   ]);
 }

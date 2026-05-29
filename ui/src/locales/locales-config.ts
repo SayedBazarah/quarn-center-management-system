@@ -63,6 +63,7 @@ export function i18nOptions(lang: LangCode = defaultLng): InitOptions {
       'courses',
       'approvals',
       'subscriptions',
+      'reports',
     ],
     interpolation: { escapeValue: false },
     // Avoid needing a React Suspense boundary while namespace JSONs load.

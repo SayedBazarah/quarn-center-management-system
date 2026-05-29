@@ -68,5 +68,10 @@ export const paths = {
     },
     account: `${ROOTS.DASHBOARD}/account`,
     changePassword: `${ROOTS.DASHBOARD}/account/change-password`,
+    reports: {
+      students: `${ROOTS.DASHBOARD}/reports/students`,
+      staff: `${ROOTS.DASHBOARD}/reports/staff`,
+      finance: `${ROOTS.DASHBOARD}/reports/finance`,
+    },
   },
 };

@@ -1,0 +1,80 @@
+{
+  "groupTitle": "التقارير",
+  "common": {
+    "from": "من",
+    "to": "إلى",
+    "noData": "لا توجد بيانات للنطاق المحدد.",
+    "loading": "جارٍ التحميل...",
+    "lastNDays": "آخر {{n}} يوم"
+  },
+  "students": {
+    "title": "تقرير الطلاب",
+    "subtitle": "إجماليات الطلاب، تقسيم بالفرع والحالة، وما تغير في النطاق المحدد.",
+    "tiles": {
+      "total": "إجمالي الطلاب",
+      "newInRange": "تسجيل جديد",
+      "reviewedInRange": "إعادة مراجعة",
+      "active": "النشطون"
+    },
+    "byBranchTitle": "الطلاب لكل فرع",
+    "byStatusTitle": "الطلاب لكل حالة",
+    "branchColumn": "الفرع",
+    "statusColumn": "الحالة",
+    "countColumn": "العدد"
+  },
+  "staff": {
+    "title": "تقرير الموظفين",
+    "subtitle": "آخر دخول وآخر نشاط لكل موظف، مع عدد الإجراءات في النطاق المحدد.",
+    "tiles": {
+      "total": "عدد الموظفين",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "totalActions": "الإجراءات في النطاق"
+    },
+    "tableTitle": "الموظفون",
+    "topActionsTitle": "أكثر الإجراءات استخداماً",
+    "perDayTitle": "الإجراءات يومياً",
+    "columns": {
+      "name": "الاسم",
+      "role": "الدور",
+      "status": "الحالة",
+      "lastLogin": "آخر دخول",
+      "lastActive": "آخر نشاط",
+      "actions": "الإجراءات",
+      "action": "الإجراء",
+      "count": "العدد",
+      "date": "التاريخ"
+    },
+    "never": "أبداً"
+  },
+  "finance": {
+    "title": "تقرير الماليات",
+    "subtitle": "المبالغ المُحصَّلة اليوم، في النطاق المحدد، ومن البداية. مع المتبقي لهذا الشهر.",
+    "tiles": {
+      "today": "تم تحصيله اليوم",
+      "inRange": "تحصيل النطاق",
+      "allTime": "إجمالي التحصيل",
+      "uncollected": "المتبقي (هذا الشهر)"
+    },
+    "byTypeTitle": "حسب نوع الدفع",
+    "currentMonthTitle": "الشهر الحالي — {{period}}",
+    "currentMonth": {
+      "expected": "المتوقع",
+      "collected": "المُحصَّل",
+      "uncollected": "المتبقي",
+      "billable": "الطلاب الملزمون بالدفع",
+      "unpaidStudents": "طلاب لم يدفعوا"
+    },
+    "recentTitle": "أحدث المدفوعات",
+    "columns": {
+      "type": "النوع",
+      "amount": "المبلغ",
+      "count": "العدد",
+      "student": "الطالب",
+      "period": "الفترة",
+      "method": "الطريقة",
+      "collectedBy": "حصّله",
+      "collectedAt": "تاريخ التحصيل"
+    }
+  }
+}

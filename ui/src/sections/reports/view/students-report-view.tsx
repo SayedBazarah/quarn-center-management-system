@@ -1,0 +1,142 @@
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import Table from '@mui/material/Table';
+import TableRow from '@mui/material/TableRow';
+import TableBody from '@mui/material/TableBody';
+import TableHead from '@mui/material/TableHead';
+import TableCell from '@mui/material/TableCell';
+import Typography from '@mui/material/Typography';
+
+import { paths } from 'src/routes/paths';
+
+import { useTranslate } from 'src/locales';
+import { useGetStudentsReport } from 'src/actions/report';
+import { DashboardContent } from 'src/layouts/dashboard';
+
+import { Label } from 'src/components/label';
+import { Scrollbar } from 'src/components/scrollbar';
+import { LoadingScreen } from 'src/components/loading-screen';
+import { EmptyContent } from 'src/components/empty-content';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+
+import { useStudentStatus, getStatusColor } from '../../students/utils';
+import { ReportRangePicker, KpiTile, useReportRange } from '../report-shell';
+
+// ----------------------------------------------------------------------
+
+export function StudentsReportView() {
+  const { t } = useTranslate(['reports', 'common']);
+  const { getLabel: getStatusLabel } = useStudentStatus();
+  const range = useReportRange();
+  const { data, loading } = useGetStudentsReport({ from: range.from, to: range.to });
+
+  const activeCount = data?.byStatus.find((s) => s.status === 'ACTIVE')?.count ?? 0;
+
+  return (
+    <DashboardContent>
+      <CustomBreadcrumbs
+        heading={t('students.title')}
+        links={[
+          { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+          { name: t('groupTitle') },
+          { name: t('students.title') },
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
+
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
+        {t('students.subtitle')}
+      </Typography>
+
+      <ReportRangePicker
+        fromValue={range.fromValue}
+        toValue={range.toValue}
+        setFrom={range.setFrom}
+        setTo={range.setTo}
+      />
+
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3 }}>
+        <KpiTile label={t('students.tiles.total')} value={data?.total ?? 0} />
+        <KpiTile
+          label={t('students.tiles.newInRange')}
+          value={data?.newInRange ?? 0}
+          color="info.main"
+        />
+        <KpiTile
+          label={t('students.tiles.reviewedInRange')}
+          value={data?.reviewedInRange ?? 0}
+          color="warning.main"
+        />
+        <KpiTile label={t('students.tiles.active')} value={activeCount} color="success.main" />
+      </Box>
+
+      {loading ? (
+        <LoadingScreen />
+      ) : !data || (data.byBranch.length === 0 && data.byStatus.length === 0) ? (
+        <Card>
+          <EmptyContent title={t('common.noData')} sx={{ py: 8 }} />
+        </Card>
+      ) : (
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 3,
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          }}
+        >
+          <Card>
+            <Typography variant="subtitle1" sx={{ p: 2.5 }}>
+              {t('students.byBranchTitle')}
+            </Typography>
+            <Scrollbar>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>{t('students.branchColumn')}</TableCell>
+                    <TableCell align="right">{t('students.countColumn')}</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {data.byBranch.map((row) => (
+                    <TableRow key={row.branchId} hover>
+                      <TableCell>{row.name}</TableCell>
+                      <TableCell align="right">{row.count.toLocaleString()}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Scrollbar>
+          </Card>
+
+          <Card>
+            <Typography variant="subtitle1" sx={{ p: 2.5 }}>
+              {t('students.byStatusTitle')}
+            </Typography>
+            <Scrollbar>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>{t('students.statusColumn')}</TableCell>
+                    <TableCell align="right">{t('students.countColumn')}</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {data.byStatus.map((row) => (
+                    <TableRow key={row.status} hover>
+                      <TableCell>
+                        <Label variant="soft" color={getStatusColor(row.status as any)}>
+                          {getStatusLabel(row.status as any)}
+                        </Label>
+                      </TableCell>
+                      <TableCell align="right">{row.count.toLocaleString()}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Scrollbar>
+          </Card>
+        </Box>
+      )}
+    </DashboardContent>
+  );
+}
