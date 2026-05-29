@@ -18,11 +18,11 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
-import { LoadingScreen } from 'src/components/loading-screen';
 import { EmptyContent } from 'src/components/empty-content';
+import { LoadingScreen } from 'src/components/loading-screen';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { ReportRangePicker, KpiTile, useReportRange } from '../report-shell';
+import { KpiTile, useReportRange, ReportRangePicker } from '../report-shell';
 
 // ----------------------------------------------------------------------
 
