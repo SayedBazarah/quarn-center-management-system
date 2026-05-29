@@ -55,6 +55,7 @@ export function i18nOptions(lang: LangCode = defaultLng): InitOptions {
       defaultNS,
       'nav',
       'auth',
+      'account',
       'analytics',
       'students',
       'users',

@@ -126,6 +126,12 @@
     "success": "تم الحذف بنجاح!",
     "failed": "فشل الحذف"
   },
+  "accountDrawer": {
+    "links": {
+      "accountDetails": "بيانات الحساب",
+      "changePassword": "تغيير كلمة المرور"
+    }
+  },
   "languageSwitch": {
     "loading": "جارٍ التحميل...",
     "success": "تم تغيير اللغة!",

@@ -46,3 +46,15 @@ export const signOut = async (): Promise<void> => {
     throw error;
   }
 };
+
+/** **************************************
+ * Change password (authenticated user, changes their own password)
+ *************************************** */
+export type ChangePasswordParams = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export const changePassword = async (params: ChangePasswordParams): Promise<void> => {
+  await axios.post('/api/auth/change-password', params);
+};

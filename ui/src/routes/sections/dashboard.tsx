@@ -28,6 +28,8 @@ const BranchesPage = lazy(() => import('src/pages/dashboard/branches'));
 const BranchDetailsPage = lazy(() => import('src/pages/dashboard/branch-details'));
 const CoursesPage = lazy(() => import('src/pages/dashboard/courses'));
 const CourseDetailsPage = lazy(() => import('src/pages/dashboard/course-details'));
+const AccountPage = lazy(() => import('src/pages/dashboard/account'));
+const ChangePasswordPage = lazy(() => import('src/pages/dashboard/change-password'));
 
 // ----------------------------------------------------------------------
 
@@ -122,6 +124,9 @@ export const dashboardRoutes: RouteObject[] = [
       },
       { path: 'courses', element: <CoursesPage /> },
       { path: 'courses/:id', element: <CourseDetailsPage /> },
+      // Account pages — open to every authenticated user (no FrontDeskRedirect).
+      { path: 'account', element: <AccountPage /> },
+      { path: 'account/change-password', element: <ChangePasswordPage /> },
     ],
   },
 ];

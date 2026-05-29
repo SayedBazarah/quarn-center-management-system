@@ -126,6 +126,12 @@
     "success": "Delete success!",
     "failed": "Delete failed"
   },
+  "accountDrawer": {
+    "links": {
+      "accountDetails": "Account details",
+      "changePassword": "Change password"
+    }
+  },
   "languageSwitch": {
     "loading": "Loading...",
     "success": "Language changed!",

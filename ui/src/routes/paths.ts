@@ -66,5 +66,7 @@ export const paths = {
       root: `${ROOTS.DASHBOARD}/courses`,
       details: (id: string) => `${ROOTS.DASHBOARD}/courses/${id}`,
     },
+    account: `${ROOTS.DASHBOARD}/account`,
+    changePassword: `${ROOTS.DASHBOARD}/account/change-password`,
   },
 };
