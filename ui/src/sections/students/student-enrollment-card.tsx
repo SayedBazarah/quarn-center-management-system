@@ -35,7 +35,7 @@ import { CustomPopover } from 'src/components/custom-popover';
 
 import { usePermissions } from 'src/auth/hooks';
 
-import { getLateCountdown } from './enrollment-utils';
+import { getLateBadge } from './enrollment-utils';
 
 // ----------------------------------------------------------------------
 
@@ -99,8 +99,25 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
   const [submitting, setSubmitting] = useState(false);
   const [assigning, setAssigning] = useState(false);
 
-  // Live monthly "days until late" countdown — only meaningful while active.
-  const lateInfo = enrollment.status === 'ACTIVE' ? getLateCountdown(enrollment.startDate) : null;
+  // Live "days until late" badge — only meaningful while active. Considers
+  // the course duration so a long-past enrollment shows "overdue" instead of
+  // an indefinite forward-rolling monthly countdown.
+  const lateInfo =
+    enrollment.status === 'ACTIVE'
+      ? getLateBadge(enrollment.startDate, enrollment.courseId)
+      : null;
+  const lateLabel = lateInfo
+    ? t(`enrollmentCard.lateBadge.${lateInfo.kind}`, { days: lateInfo.days ?? 0 })
+    : '';
+  const lateTooltip = lateInfo
+    ? lateInfo.kind === 'startsIn'
+      ? t('enrollmentCard.lateBadge.tooltipStartsOn', { date: enrollment.startDate })
+      : lateInfo.kind === 'overdueDays' ||
+          lateInfo.kind === 'overdueMonths' ||
+          lateInfo.kind === 'overdueYears'
+        ? t('enrollmentCard.lateBadge.tooltipOverdue', { date: lateInfo.endDate ?? '' })
+        : t('enrollmentCard.lateBadge.tooltipNextDue', { date: lateInfo.nextDueDate ?? '' })
+    : '';
 
   // The dropdowns are scoped to the student's branch, but whoever is already
   // assigned must stay selectable even if they're outside that branch (e.g.
@@ -241,14 +258,14 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
         </Box>
 
         {lateInfo && (
-          <Tooltip title={lateInfo.tooltip} arrow>
+          <Tooltip title={lateTooltip} arrow>
             <Box component="span" sx={{ display: 'inline-flex' }}>
               <Label
                 variant="soft"
                 color={lateInfo.color}
                 startIcon={<Iconify icon="solar:clock-circle-bold" />}
               >
-                {lateInfo.label}
+                {lateLabel}
               </Label>
             </Box>
           </Tooltip>

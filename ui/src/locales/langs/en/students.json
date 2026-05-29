@@ -184,6 +184,17 @@
     "changePendingTip": "An admin/teacher change is awaiting approval",
     "completionPending": "Completion pending",
     "changePending": "Change pending",
+    "lateBadge": {
+      "startsIn": "Starts in {{days}}d",
+      "dueToday": "Due today",
+      "daysUntilLate": "{{days}}d until late",
+      "overdueDays": "Overdue {{days}}d",
+      "overdueMonths": "Overdue {{days}}mo",
+      "overdueYears": "Overdue {{days}}y",
+      "tooltipNextDue": "Next monthly payment due {{date}} — the student becomes late after this date",
+      "tooltipOverdue": "Course was scheduled to end on {{date}} — mark this enrollment as completed",
+      "tooltipStartsOn": "Course starts on {{date}}"
+    },
     "actions": {
       "markActive": "Mark as active",
       "markCompleted": "Mark as completed",
