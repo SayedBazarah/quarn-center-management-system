@@ -70,6 +70,31 @@ export function StudentsReportView() {
         <KpiTile label={t('students.tiles.active')} value={activeCount} color="success.main" />
       </Box>
 
+      <Typography variant="subtitle1" sx={{ mb: 1.5 }}>
+        {t('students.enrollmentsTitle')}
+      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3 }}>
+        <KpiTile
+          label={t('students.enrollmentTiles.total')}
+          value={data?.enrollments.total ?? 0}
+        />
+        <KpiTile
+          label={t('students.enrollmentTiles.pending')}
+          value={data?.enrollments.pending ?? 0}
+          color="warning.main"
+        />
+        <KpiTile
+          label={t('students.enrollmentTiles.newInRange')}
+          value={data?.enrollments.newInRange ?? 0}
+          color="success.main"
+        />
+        <KpiTile
+          label={t('students.enrollmentTiles.updatedInRange')}
+          value={data?.enrollments.updatedInRange ?? 0}
+          color="info.main"
+        />
+      </Box>
+
       {loading ? (
         <LoadingScreen />
       ) : !data || (data.byBranch.length === 0 && data.byStatus.length === 0) ? (

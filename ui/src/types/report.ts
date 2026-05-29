@@ -16,6 +16,14 @@ export type IStudentsReport = {
   reviewedInRange: number;
   byStatus: IStudentStatusCount[];
   byBranch: IStudentBranchCount[];
+  enrollments: IEnrollmentsSubReport;
+};
+
+export type IEnrollmentsSubReport = {
+  total: number;
+  pending: number;
+  newInRange: number;
+  updatedInRange: number;
 };
 
 // --- Staff --------------------------------------------------------------

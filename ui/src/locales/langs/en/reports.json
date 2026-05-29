@@ -20,7 +20,14 @@
     "byStatusTitle": "Students per status",
     "branchColumn": "Branch",
     "statusColumn": "Status",
-    "countColumn": "Count"
+    "countColumn": "Count",
+    "enrollmentsTitle": "Enrollments",
+    "enrollmentTiles": {
+      "total": "Total enrollments",
+      "pending": "Pending approval",
+      "newInRange": "New enrollments",
+      "updatedInRange": "Updates"
+    }
   },
   "staff": {
     "title": "Staff report",

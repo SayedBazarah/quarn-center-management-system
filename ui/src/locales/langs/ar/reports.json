@@ -20,7 +20,14 @@
     "byStatusTitle": "الطلاب لكل حالة",
     "branchColumn": "الفرع",
     "statusColumn": "الحالة",
-    "countColumn": "العدد"
+    "countColumn": "العدد",
+    "enrollmentsTitle": "التسجيلات",
+    "enrollmentTiles": {
+      "total": "إجمالي التسجيلات",
+      "pending": "في انتظار الموافقة",
+      "newInRange": "تسجيلات جديدة",
+      "updatedInRange": "تعديلات"
+    }
   },
   "staff": {
     "title": "تقرير الموظفين",
