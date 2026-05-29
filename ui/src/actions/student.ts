@@ -127,40 +127,51 @@ export function useStudentFormOptions(enabled = true): StudentFormOptions {
     let active = true;
     (async () => {
       setLoading(true);
-      try {
-        const [branchesRes, coursesRes, usersRes] = await Promise.all([
-          axios.get<Paginated<any>>(endpoints.branches, { params: { limit: 100 } }),
-          axios.get<Paginated<any>>(endpoints.courses, { params: { limit: 100 } }),
-          axios.get<Paginated<any>>(endpoints.users, { params: { limit: 100 } }),
-        ]);
-        if (!active) return;
-
-        const users = usersRes.data.data;
-        const roleName = (u: any) => u.roleId?.name ?? '';
-        const toOption = (d: any): IStudentOption => ({ value: d._id, label: d.name });
-        // Staff options also expose the branches they work in (branchIds is
-        // populated as `{ _id, name }`), so dropdowns can be scoped to a branch.
-        const toStaffOption = (d: any): IStudentOption => ({
-          value: d._id,
-          label: d.name,
-          branchIds: (d.branchIds ?? [])
-            .map((b: any) => (typeof b === 'string' ? b : b?._id))
-            .filter(Boolean),
-        });
-
-        setState({
-          branches: branchesRes.data.data.map(toOption),
-          courses: coursesRes.data.data.map(toOption),
-          admins: users
-            .filter((u: any) => ['Admin', 'Owner', 'Supervisor'].includes(roleName(u)))
-            .map(toStaffOption),
-          teachers: users.filter((u: any) => roleName(u) === 'Teacher').map(toStaffOption),
-        });
-      } catch {
-        // Swallow — dropdowns simply render empty; the form still validates.
-      } finally {
-        if (active) setLoading(false);
+      // Fetch INDEPENDENTLY (allSettled). A Teacher doesn't hold READ.USER, so
+      // /api/users 403s for them — with Promise.all that would reject the whole
+      // chain and the branches/courses dropdowns would render empty (the bug
+      // this comment is about). With allSettled, each dropdown loads on its
+      // own permissions.
+      const [branchesRes, coursesRes, usersRes] = await Promise.allSettled([
+        axios.get<Paginated<any>>(endpoints.branches, { params: { limit: 100 } }),
+        axios.get<Paginated<any>>(endpoints.courses, { params: { limit: 100 } }),
+        axios.get<Paginated<any>>(endpoints.users, { params: { limit: 100 } }),
+      ]);
+      if (!active) {
+        setLoading(false);
+        return;
       }
+
+      const roleName = (u: any) => u.roleId?.name ?? '';
+      const toOption = (d: any): IStudentOption => ({ value: d._id, label: d.name });
+      // Staff options also expose the branches they work in (branchIds is
+      // populated as `{ _id, name }`), so dropdowns can be scoped to a branch.
+      const toStaffOption = (d: any): IStudentOption => ({
+        value: d._id,
+        label: d.name,
+        branchIds: (d.branchIds ?? [])
+          .map((b: any) => (typeof b === 'string' ? b : b?._id))
+          .filter(Boolean),
+      });
+
+      const users =
+        usersRes.status === 'fulfilled' ? (usersRes.value.data.data ?? []) : [];
+
+      setState({
+        branches:
+          branchesRes.status === 'fulfilled'
+            ? branchesRes.value.data.data.map(toOption)
+            : [],
+        courses:
+          coursesRes.status === 'fulfilled'
+            ? coursesRes.value.data.data.map(toOption)
+            : [],
+        admins: users
+          .filter((u: any) => ['Admin', 'Owner', 'Supervisor'].includes(roleName(u)))
+          .map(toStaffOption),
+        teachers: users.filter((u: any) => roleName(u) === 'Teacher').map(toStaffOption),
+      });
+      setLoading(false);
     })();
     return () => {
       active = false;
