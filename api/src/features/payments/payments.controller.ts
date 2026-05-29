@@ -59,8 +59,11 @@ export class PaymentsController {
 
   @Delete(':id')
   @RequirePermissions('COLLECT.SUBSCRIPTION')
-  @ApiOperation({ summary: 'Remove a payment record (undo a wrongly-collected payment)' })
-  remove(@Param(new ZodParamPipe(idParamSchema)) params: { id: string }) {
-    return this.paymentsService.remove(params.id);
+  @ApiOperation({ summary: 'Remove a payment record (undo a wrongly-collected payment, Owner only)' })
+  remove(
+    @Param(new ZodParamPipe(idParamSchema)) params: { id: string },
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.paymentsService.remove(params.id, actor);
   }
 }

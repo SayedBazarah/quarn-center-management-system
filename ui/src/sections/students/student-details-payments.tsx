@@ -46,8 +46,10 @@ export function StudentDetailsPayments({ student }: Props) {
   const confirmDelete = useBoolean();
   const [target, setTarget] = useState<IPaymentItem | null>(null);
 
-  const { has } = usePermissions();
+  const { has, isSuperAdmin } = usePermissions();
   const canCollect = has('COLLECT.SUBSCRIPTION');
+  // Undoing a payment is an audit-sensitive action — restrict to the Owner.
+  const canUndo = isSuperAdmin;
 
   const { payments, loading, refetch } = useGetPaymentsByStudent(student.id);
 
@@ -158,7 +160,7 @@ export function StudentDetailsPayments({ student }: Props) {
                   )}
                 </Box>
 
-                {canCollect && (
+                {canUndo && (
                   <Tooltip title={t('details.payments.undoTooltip')} placement="top" arrow>
                     <IconButton
                       color="default"

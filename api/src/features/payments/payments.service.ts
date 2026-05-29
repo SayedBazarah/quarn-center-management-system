@@ -8,6 +8,7 @@ import { PaymentType, StudentStatus } from '../../shared/enums';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   NotFoundException,
 } from '../../core/errors/app.exception';
 import { AuthUser } from '../../shared/types';
@@ -188,8 +189,15 @@ export class PaymentsService {
     return payment;
   }
 
-  /** Undo a wrongly-recorded payment (e.g. collected for the wrong month). */
-  async remove(id: string) {
+  /**
+   * Undo a wrongly-recorded payment (e.g. collected for the wrong month).
+   * Restricted to the super-admin (Owner) only — Accountants/Admins can
+   * collect but not delete, so an erroneous collection requires an Owner.
+   */
+  async remove(id: string, actor: AuthUser) {
+    if (!actor.isSuperAdmin) {
+      throw new ForbiddenException('Only the super-admin can undo a payment');
+    }
     const res = await this.paymentModel.findByIdAndDelete(id).lean();
     if (!res) throw new NotFoundException('Payment not found');
     return { message: 'Payment removed successfully' };
