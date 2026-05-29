@@ -113,7 +113,15 @@
   },
   "paymentMethods": {
     "cash": "نقدي",
-    "bankTransfer": "تحويل بنكي"
+    "bankTransfer": "تحويل بنكي",
+    "CASH": "نقدي",
+    "CARD": "بطاقة",
+    "TRANSFER": "تحويل بنكي",
+    "OTHER": "أخرى"
+  },
+  "paymentTypes": {
+    "SUBSCRIPTION": "اشتراك",
+    "REGISTRATION": "تسجيل"
   },
   "delete": {
     "title": "حذف",

@@ -189,11 +189,13 @@ export function FinanceReportView() {
                             variant="soft"
                             color={row.type === 'REGISTRATION' ? 'warning' : 'info'}
                           >
-                            {row.type}
+                            {t(`common:paymentTypes.${row.type}`, { defaultValue: row.type })}
                           </Label>
                         </TableCell>
                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.period ?? '—'}</TableCell>
-                        <TableCell>{row.method}</TableCell>
+                        <TableCell>
+                          {t(`common:paymentMethods.${row.method}`, { defaultValue: row.method })}
+                        </TableCell>
                         <TableCell>{row.collectedBy ?? '—'}</TableCell>
                         <TableCell sx={{ whiteSpace: 'nowrap' }}>
                           {fDate(row.collectedAt)}

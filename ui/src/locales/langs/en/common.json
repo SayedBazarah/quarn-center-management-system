@@ -113,7 +113,15 @@
   },
   "paymentMethods": {
     "cash": "Cash",
-    "bankTransfer": "Bank transfer"
+    "bankTransfer": "Bank transfer",
+    "CASH": "Cash",
+    "CARD": "Card",
+    "TRANSFER": "Bank transfer",
+    "OTHER": "Other"
+  },
+  "paymentTypes": {
+    "SUBSCRIPTION": "Subscription",
+    "REGISTRATION": "Registration"
   },
   "delete": {
     "title": "Delete",
