@@ -19,7 +19,9 @@ import { ZodValidationPipe } from '../../core/pipes/zod-validation.pipe';
 import { ZodQueryPipe } from '../../core/pipes/zod-query.pipe';
 import { ZodParamPipe } from '../../core/pipes/zod-param.pipe';
 import { RequirePermissions } from '../../core/decorators/require-permissions.decorator';
+import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { idParamSchema } from '../../shared/dto/object-id.dto';
+import { AuthUser } from '../../shared/types';
 
 @ApiTags('Branches')
 @ApiBearerAuth()
@@ -30,9 +32,12 @@ export class BranchesController {
   // --- Branches --------------------------------------------------------------
   @Get()
   @RequirePermissions('READ.BRANCH')
-  @ApiOperation({ summary: 'List branches' })
-  findAll(@Query(new ZodQueryPipe(branchQuerySchema)) query: BranchQuery) {
-    return this.branchesService.findAll(query);
+  @ApiOperation({ summary: 'List branches (scoped to the actor for Admin/Supervisor/Teacher)' })
+  findAll(
+    @Query(new ZodQueryPipe(branchQuerySchema)) query: BranchQuery,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.branchesService.findAll(query, actor);
   }
 
   @Get(':id')

@@ -8,6 +8,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '../../core/errors/app.exception';
+import { AuthUser } from '../../shared/types';
 import { paginate } from '../../shared/dto/pagination.dto';
 import {
   CreateBranchDto,
@@ -16,6 +17,11 @@ import {
   CreateShiftDto,
   UpdateShiftDto,
 } from './branches.dto';
+
+// Roles whose branch view is restricted to their assigned `branchIds`. Owner
+// bypasses every scope. Other roles (Accountant, custom) are intentionally
+// unscoped — they work cross-branch.
+const SCOPED_ROLES = new Set(['Admin', 'Supervisor', 'Teacher']);
 
 @Injectable()
 export class BranchesService {
@@ -26,10 +32,16 @@ export class BranchesService {
   ) {}
 
   // --- Branches --------------------------------------------------------------
-  async findAll(query: BranchQuery) {
+  async findAll(query: BranchQuery, actor: AuthUser) {
     const filter: FilterQuery<Branch> = {};
     if (query.search) filter.name = { $regex: query.search, $options: 'i' };
     if (query.isActive !== undefined) filter.isActive = query.isActive;
+    // Narrow to the actor's assigned branches for the scoped roles. Was
+    // returning all branches, which made a Teacher's student-create form
+    // show branches outside their own.
+    if (!actor.isSuperAdmin && SCOPED_ROLES.has(actor.roleName)) {
+      filter._id = { $in: actor.branchIds };
+    }
 
     const [data, total] = await Promise.all([
       this.branchModel
