@@ -143,7 +143,9 @@ export function FinanceReportView() {
                   <TableBody>
                     {data.byType.map((row) => (
                       <TableRow key={row.type} hover>
-                        <TableCell>{row.type}</TableCell>
+                        <TableCell>
+                          {t(`common:paymentTypes.${row.type}`, { defaultValue: row.type })}
+                        </TableCell>
                         <TableCell align="right">{row.count.toLocaleString()}</TableCell>
                         <TableCell align="right">{row.total.toLocaleString()}</TableCell>
                       </TableRow>
