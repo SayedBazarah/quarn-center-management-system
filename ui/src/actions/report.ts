@@ -13,12 +13,13 @@ import axios, { endpoints } from 'src/lib/axios';
 // Shared range params — both optional; backend defaults to the last 30 days.
 // ----------------------------------------------------------------------
 
-export type IReportRangeParams = { from?: string; to?: string };
+export type IReportRangeParams = { from?: string; to?: string; branchId?: string };
 
 function buildParams(p: IReportRangeParams): Record<string, string> {
   const out: Record<string, string> = {};
   if (p.from) out.from = p.from;
   if (p.to) out.to = p.to;
+  if (p.branchId) out.branchId = p.branchId;
   return out;
 }
 
@@ -29,13 +30,13 @@ export function useGetStudentsReport(params: IReportRangeParams) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { from, to } = params;
+  const { from, to, branchId } = params;
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await axios.get<IStudentsReport>(`${endpoints.reports}/students`, {
-        params: buildParams({ from, to }),
+        params: buildParams({ from, to, branchId }),
       });
       setData(res.data);
     } catch (err) {
@@ -43,7 +44,7 @@ export function useGetStudentsReport(params: IReportRangeParams) {
     } finally {
       setLoading(false);
     }
-  }, [from, to]);
+  }, [from, to, branchId]);
 
   useEffect(() => {
     fetchData();

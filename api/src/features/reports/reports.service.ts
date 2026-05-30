@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { Student } from '../../models/student.schema';
 import { User } from '../../models/user.schema';
@@ -42,6 +42,44 @@ export class ReportsService {
   async studentsReport(query: ReportRangeQuery) {
     const { from, to } = resolveRange(query);
 
+    // Optional branch filter: scope every aggregation below to a single
+    // branch. For audit-log counters (which only carry the resourceId), we
+    // pre-fetch the relevant student + enrollment IDs in that branch so we
+    // can constrain them by `resourceId: { $in: [...] }`.
+    const branchObjectId = query.branchId ? new Types.ObjectId(query.branchId) : null;
+    const studentMatch: Record<string, any> = branchObjectId ? { branchId: branchObjectId } : {};
+
+    let studentIdsInBranch: Types.ObjectId[] | null = null;
+    let enrollmentIdsInBranch: Types.ObjectId[] | null = null;
+    if (branchObjectId) {
+      const studentsInBranch = await this.studentModel
+        .find({ branchId: branchObjectId })
+        .select('_id')
+        .lean();
+      studentIdsInBranch = studentsInBranch.map((s: any) => s._id);
+      const enrollmentsInBranch = await this.enrollmentModel
+        .find({ studentId: { $in: studentIdsInBranch } })
+        .select('_id')
+        .lean();
+      enrollmentIdsInBranch = enrollmentsInBranch.map((e: any) => e._id);
+    }
+
+    const reviewedFilter: Record<string, any> = {
+      action: 'REVIEW.STUDENT',
+      createdAt: { $gte: from, $lte: to },
+    };
+    if (studentIdsInBranch) reviewedFilter.resourceId = { $in: studentIdsInBranch };
+
+    const enrollmentUpdateFilter: Record<string, any> = {
+      action: 'UPDATE.ENROLLMENT',
+      createdAt: { $gte: from, $lte: to },
+    };
+    if (enrollmentIdsInBranch) enrollmentUpdateFilter.resourceId = { $in: enrollmentIdsInBranch };
+
+    const enrollmentScope: Record<string, any> = studentIdsInBranch
+      ? { studentId: { $in: studentIdsInBranch } }
+      : {};
+
     const [
       total,
       byStatusAgg,
@@ -55,48 +93,41 @@ export class ReportsService {
       lateByBranchAgg,
       lateByShiftAgg,
     ] = await Promise.all([
-      this.studentModel.countDocuments({}),
+      this.studentModel.countDocuments(studentMatch),
       this.studentModel.aggregate([
+        ...(branchObjectId ? [{ $match: studentMatch }] : []),
         { $group: { _id: '$status', count: { $sum: 1 } } },
       ]),
       this.studentModel.aggregate([
+        ...(branchObjectId ? [{ $match: studentMatch }] : []),
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
         { $lookup: { from: 'branches', localField: '_id', foreignField: '_id', as: 'branch' } },
         { $project: { branchId: '$_id', count: 1, name: { $arrayElemAt: ['$branch.name', 0] } } },
         { $sort: { count: -1 as -1 } },
       ]),
       this.studentModel.countDocuments({
+        ...studentMatch,
         createdAt: { $gte: from, $lte: to },
       }),
-      // Re-reviewed = the audit log has at least one REVIEW.STUDENT action in
-      // the range. Falls back to 0 if no logs exist yet.
-      this.activityLogModel.countDocuments({
-        action: 'REVIEW.STUDENT',
-        createdAt: { $gte: from, $lte: to },
-      }),
+      this.activityLogModel.countDocuments(reviewedFilter),
       // --- Enrollment stats -------------------------------------------------
-      this.enrollmentModel.countDocuments({}),
-      this.enrollmentModel.countDocuments({ status: EnrollmentStatus.PENDING }),
+      this.enrollmentModel.countDocuments(enrollmentScope),
+      this.enrollmentModel.countDocuments({ ...enrollmentScope, status: EnrollmentStatus.PENDING }),
       this.enrollmentModel.countDocuments({
+        ...enrollmentScope,
         createdAt: { $gte: from, $lte: to },
       }),
-      // "Updates" = explicit edits applied via PATCH, captured by the audit
-      // log under UPDATE.ENROLLMENT (works for approver direct edits AND
-      // non-approver pendingChange stages — both routes carry the same perm).
-      this.activityLogModel.countDocuments({
-        action: 'UPDATE.ENROLLMENT',
-        createdAt: { $gte: from, $lte: to },
-      }),
+      this.activityLogModel.countDocuments(enrollmentUpdateFilter),
       // --- Late students breakdown -----------------------------------------
       this.studentModel.aggregate([
-        { $match: { status: StudentStatus.LATE } },
+        { $match: { ...studentMatch, status: StudentStatus.LATE } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
         { $lookup: { from: 'branches', localField: '_id', foreignField: '_id', as: 'branch' } },
         { $project: { branchId: '$_id', count: 1, name: { $arrayElemAt: ['$branch.name', 0] } } },
         { $sort: { count: -1 as -1 } },
       ]),
       this.studentModel.aggregate([
-        { $match: { status: StudentStatus.LATE } },
+        { $match: { ...studentMatch, status: StudentStatus.LATE } },
         {
           $group: {
             _id: '$shiftId',

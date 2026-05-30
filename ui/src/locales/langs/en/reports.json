@@ -19,6 +19,7 @@
     "byBranchTitle": "Students per branch",
     "byStatusTitle": "Students per status",
     "branchColumn": "Branch",
+    "allBranches": "All branches",
     "statusColumn": "Status",
     "countColumn": "Count",
     "enrollmentsTitle": "Enrollments",

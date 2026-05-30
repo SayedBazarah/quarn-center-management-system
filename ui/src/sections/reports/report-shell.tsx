@@ -34,15 +34,18 @@ export function ReportRangePicker({
   toValue,
   setFrom,
   setTo,
+  extra,
 }: {
   fromValue: Dayjs;
   toValue: Dayjs;
   setFrom: (d: Dayjs) => void;
   setTo: (d: Dayjs) => void;
+  /** Extra inline filters rendered to the right of the date pickers. */
+  extra?: React.ReactNode;
 }) {
   const { t } = useTranslate('reports');
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3 }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3, alignItems: 'center' }}>
       <DatePicker
         label={t('common.from')}
         value={fromValue}
@@ -57,6 +60,7 @@ export function ReportRangePicker({
         format="YYYY-MM-DD"
         slotProps={{ textField: { sx: { width: 180 } } }}
       />
+      {extra}
     </Box>
   );
 }
