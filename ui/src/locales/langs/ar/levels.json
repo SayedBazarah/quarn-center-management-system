@@ -1,0 +1,97 @@
+{
+  "list": {
+    "title": "المستويات",
+    "newButton": "مستوى جديد",
+    "searchPlaceholder": "البحث باسم المستوى...",
+    "allTeachers": "كل المعلمين",
+    "columns": {
+      "level": "المستوى",
+      "courses": "الدورات",
+      "members": "الطلاب",
+      "teachers": "المعلمون",
+      "status": "الحالة"
+    }
+  },
+  "dialog": {
+    "titleNew": "مستوى جديد",
+    "titleEdit": "تعديل المستوى",
+    "create": "إنشاء المستوى",
+    "fields": {
+      "name": "اسم المستوى",
+      "courses": "الدورات (اختياري)",
+      "coursesPlaceholder": "اختر الدورات",
+      "order": "ترتيب العرض",
+      "description": "الوصف (اختياري)",
+      "active": "مستوى نشط"
+    },
+    "validation": {
+      "nameMin": "يجب ألا يقل الاسم عن حرفين"
+    },
+    "toast": {
+      "created": "تم إنشاء المستوى!",
+      "updated": "تم تحديث المستوى!",
+      "createFailed": "تعذّر إنشاء المستوى",
+      "updateFailed": "تعذّر تحديث المستوى"
+    }
+  },
+  "details": {
+    "heading": "المستوى",
+    "editButton": "تعديل المستوى",
+    "detailsTitle": "بيانات المستوى",
+    "tabs": {
+      "info": "البيانات",
+      "members": "الطلاب"
+    },
+    "fields": {
+      "name": "الاسم",
+      "courses": "الدورات",
+      "order": "ترتيب العرض",
+      "status": "الحالة",
+      "created": "تاريخ الإنشاء",
+      "members": "الطلاب"
+    },
+    "descriptionTitle": "الوصف",
+    "noCourses": "لا توجد دورات",
+    "notFound": {
+      "title": "المستوى غير موجود",
+      "subtitle": "ربما تم حذف هذا المستوى."
+    }
+  },
+  "members": {
+    "registerButton": "تسجيل طالب",
+    "columns": {
+      "student": "الطالب",
+      "teacher": "المعلم",
+      "joined": "تاريخ الانضمام"
+    },
+    "changeTeacher": "تغيير المعلم",
+    "remove": "إزالة من المستوى",
+    "empty": {
+      "title": "لا يوجد طلاب",
+      "subtitle": "لم يُسجَّل أي طالب في هذا المستوى بعد."
+    },
+    "removeConfirm": {
+      "title": "إزالة الطالب",
+      "content": "هل تريد إزالة <strong>{{name}}</strong> من هذا المستوى؟"
+    },
+    "toast": {
+      "registered": "تم تسجيل الطالب!",
+      "teacherChanged": "تم تحديث المعلم!",
+      "removed": "تمت إزالة الطالب!",
+      "failed": "حدث خطأ ما"
+    }
+  },
+  "register": {
+    "title": "تسجيل طالب",
+    "student": "الطالب",
+    "teacher": "المعلم",
+    "studentPlaceholder": "اختر طالبًا",
+    "teacherPlaceholder": "اختر معلمًا",
+    "noStudents": "لا يوجد طلاب مؤهلون (يجب أن يكون الطالب نشطًا وغير مسجّل في مستوى آخر).",
+    "submit": "تسجيل"
+  },
+  "status": {
+    "active": "نشط",
+    "inactive": "غير نشط"
+  }
+}

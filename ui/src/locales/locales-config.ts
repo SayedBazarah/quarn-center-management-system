@@ -61,6 +61,7 @@ export function i18nOptions(lang: LangCode = defaultLng): InitOptions {
       'users',
       'branches',
       'courses',
+      'levels',
       'approvals',
       'subscriptions',
       'reports',

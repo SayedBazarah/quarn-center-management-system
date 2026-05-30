@@ -93,12 +93,14 @@ export function useNavData(): NavSectionProps['data'] {
   const canReadUser = has('READ.USER');
   const canReadBranch = has('READ.BRANCH');
   const canReadCourse = has('READ.COURSE');
+  const canReadLevel = has('READ.LEVEL');
   const canReadPayment = has('READ.PAYMENT');
   const canReadReports = has('READ.REPORTS');
 
   return useMemo(() => {
     const students = { title: t('items.students'), path: paths.dashboard.students, icon: ICONS.user };
     const courses = { title: t('items.courses'), path: paths.dashboard.courses, icon: ICONS.course };
+    const levels = { title: t('items.levels'), path: paths.dashboard.levels, icon: ICONS.label };
 
     // Supervisors & Teachers see only the Students and Courses pages.
     if (frontDeskOnly) {
@@ -131,6 +133,7 @@ export function useNavData(): NavSectionProps['data'] {
             ? [{ title: t('items.branches'), path: paths.dashboard.branches, icon: ICONS.banking }]
             : []),
           ...(canReadCourse ? [courses] : []),
+          ...(canReadLevel ? [levels] : []),
           ...(canReadPayment
             ? [{ title: t('items.subscriptions'), path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
             : []),
@@ -175,6 +178,7 @@ export function useNavData(): NavSectionProps['data'] {
     canReadUser,
     canReadBranch,
     canReadCourse,
+    canReadLevel,
     canReadPayment,
     canReadReports,
   ]);

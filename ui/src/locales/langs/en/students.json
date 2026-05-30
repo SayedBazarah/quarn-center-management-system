@@ -69,6 +69,7 @@
     "tabs": {
       "info": "Info",
       "courses": "Courses",
+      "level": "Level",
       "payments": "Payments",
       "calendar": "Calendar",
       "logs": "Logs"
@@ -95,6 +96,14 @@
       "emptySubtitle": "Use \"Enroll to course\" to enroll this student. Each enrollment has its own admin, teacher and notes.",
       "blockedNotActive": "This student must be accepted (active) before they can be enrolled in a course.",
       "blockedFinishFirst": "Finish the current enrollment (mark it completed or dropped) before enrolling in a new course."
+    },
+    "level": {
+      "title": "Level",
+      "teacher": "Teacher",
+      "joined": "Joined",
+      "viewLevel": "View level",
+      "emptyTitle": "Not registered in a level",
+      "emptySubtitle": "Register this student into a level from the level's Students tab."
     },
     "calendar": {
       "weekly": "Weekly schedule",

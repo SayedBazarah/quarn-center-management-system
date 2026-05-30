@@ -63,6 +63,13 @@ export const PERMISSIONS = [
   { code: 'DELETE.ENROLLMENT', name: 'Delete enrollment', group: 'Enrollments' },
   { code: 'ACCEPT.ENROLLMENT', name: 'Accept/reject enrollment', group: 'Enrollments' },
 
+  // Levels (a named group of students; each student paired with a teacher).
+  // Managing a level's roster (register/move/remove students) uses UPDATE.LEVEL.
+  { code: 'CREATE.LEVEL', name: 'Create level', group: 'Levels' },
+  { code: 'READ.LEVEL', name: 'View levels', group: 'Levels' },
+  { code: 'UPDATE.LEVEL', name: 'Update level', group: 'Levels' },
+  { code: 'DELETE.LEVEL', name: 'Delete level', group: 'Levels' },
+
   // Payments & scholarships (pass 2)
   { code: 'READ.PAYMENT', name: 'View payments', group: 'Payments' },
   { code: 'COLLECT.REGISTRATION', name: 'Collect registration fee', group: 'Payments' },

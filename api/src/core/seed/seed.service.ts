@@ -121,6 +121,14 @@ export class SeedService implements OnModuleInit {
     // their original seed). Merge into the existing grant entries.
     grants.Admin = [...(grants.Admin ?? []), 'MARK.ATTENDANCE'];
     grants.Supervisor = [...(grants.Supervisor ?? []), 'MARK.ATTENDANCE'];
+    // Levels (added after Admin was first seeded) — full CRUD for Admin.
+    grants.Admin = [
+      ...grants.Admin,
+      'CREATE.LEVEL',
+      'READ.LEVEL',
+      'UPDATE.LEVEL',
+      'DELETE.LEVEL',
+    ];
     // Permissions a role must NOT have (revoked by the approval model).
     const revokes: Record<string, PermissionCode[]> = {
       // Only Admin/Owner approve now.

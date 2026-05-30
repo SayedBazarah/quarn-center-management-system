@@ -30,6 +30,7 @@ import { StudentFormDialog } from '../student-form-dialog';
 import { getStatusColor, useStudentStatus } from '../utils';
 import { StudentDetailsInfo } from '../student-details-info';
 import { StudentDetailsLogs } from '../student-details-logs';
+import { StudentDetailsLevel } from '../student-details-level';
 import { StudentDetailsCourses } from '../student-details-courses';
 import { StudentDetailsPayments } from '../student-details-payments';
 import { StudentDetailsCalendar } from '../student-details-calendar';
@@ -45,6 +46,7 @@ export function StudentDetailsView({ id }: Props) {
   const TABS = [
     { value: 'info', label: t('details.tabs.info'), icon: <Iconify icon="solar:user-id-bold" /> },
     { value: 'courses', label: t('details.tabs.courses'), icon: <Iconify icon="solar:notebook-bold-duotone" /> },
+    { value: 'level', label: t('details.tabs.level'), icon: <Iconify icon="solar:users-group-rounded-bold" /> },
     { value: 'payments', label: t('details.tabs.payments'), icon: <Iconify icon="solar:bill-list-bold-duotone" /> },
     { value: 'calendar', label: t('details.tabs.calendar'), icon: <Iconify icon="solar:calendar-date-bold" /> },
     { value: 'logs', label: t('details.tabs.logs'), icon: <Iconify icon="solar:clock-circle-bold" /> },
@@ -106,10 +108,15 @@ export function StudentDetailsView({ id }: Props) {
       ? student.status === 'REJECTED' || student.status === 'DROPOUT'
       : student.status === 'REJECTED' && !!student.createdBy && student.createdBy === userId);
 
-  // The Payments tab is for fee-handling roles (Owner/Admin/Accountant); hide it
-  // from anyone without READ.PAYMENT (e.g. Supervisor/Teacher).
+  // The Payments tab is for fee-handling roles (Owner/Admin/Accountant); the
+  // Level tab needs READ.LEVEL (Owner/Admin). Hide each from roles that lack the
+  // permission (e.g. Supervisor/Teacher).
   const canReadPayment = has('READ.PAYMENT');
-  const visibleTabs = canReadPayment ? TABS : TABS.filter((tab) => tab.value !== 'payments');
+  const canReadLevel = has('READ.LEVEL');
+  const visibleTabs = TABS.filter(
+    (tab) =>
+      (tab.value !== 'payments' || canReadPayment) && (tab.value !== 'level' || canReadLevel)
+  );
 
   return (
     <DashboardContent>
@@ -183,6 +190,7 @@ export function StudentDetailsView({ id }: Props) {
 
       {tabs.value === 'info' && <StudentDetailsInfo student={student} />}
       {tabs.value === 'courses' && <StudentDetailsCourses student={student} />}
+      {tabs.value === 'level' && canReadLevel && <StudentDetailsLevel student={student} />}
       {tabs.value === 'payments' && canReadPayment && <StudentDetailsPayments student={student} />}
       {tabs.value === 'calendar' && <StudentDetailsCalendar student={student} />}
       {tabs.value === 'logs' && <StudentDetailsLogs student={student} />}
