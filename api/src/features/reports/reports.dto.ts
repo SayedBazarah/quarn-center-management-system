@@ -11,9 +11,13 @@ const dateString = z
 export const reportRangeQuerySchema = z.object({
   from: dateString.optional(),
   to: dateString.optional(),
-  // Optional branch filter (currently consumed by the Students report only —
-  // other endpoints ignore it). 24-hex ObjectId.
+  // Optional branch / shift filters. 24-hex ObjectId. Consumed by Students
+  // (branchId only) and Branches (both); other endpoints ignore them.
   branchId: z
+    .string()
+    .regex(/^[a-f0-9]{24}$/i, 'Expected a 24-character hex ObjectId')
+    .optional(),
+  shiftId: z
     .string()
     .regex(/^[a-f0-9]{24}$/i, 'Expected a 24-character hex ObjectId')
     .optional(),

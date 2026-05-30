@@ -64,7 +64,8 @@
     "rangeHint": "النطاق: {{from}} ← {{to}}",
     "monthHint": "الشهر: {{period}}",
     "empty": "لا توجد فروع متاحة لحسابك.",
-    "fullyCollected": "تم التحصيل بالكامل"
+    "fullyCollected": "تم التحصيل بالكامل",
+    "allShifts": "كل الفترات"
   },
   "staff": {
     "title": "تقرير الموظفين",

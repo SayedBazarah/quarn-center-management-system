@@ -13,13 +13,19 @@ import axios, { endpoints } from 'src/lib/axios';
 // Shared range params — both optional; backend defaults to the last 30 days.
 // ----------------------------------------------------------------------
 
-export type IReportRangeParams = { from?: string; to?: string; branchId?: string };
+export type IReportRangeParams = {
+  from?: string;
+  to?: string;
+  branchId?: string;
+  shiftId?: string;
+};
 
 function buildParams(p: IReportRangeParams): Record<string, string> {
   const out: Record<string, string> = {};
   if (p.from) out.from = p.from;
   if (p.to) out.to = p.to;
   if (p.branchId) out.branchId = p.branchId;
+  if (p.shiftId) out.shiftId = p.shiftId;
   return out;
 }
 
@@ -90,13 +96,13 @@ export function useGetBranchesReport(params: IReportRangeParams) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { from, to, branchId } = params;
+  const { from, to, branchId, shiftId } = params;
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await axios.get<IBranchesReport>(`${endpoints.reports}/branches`, {
-        params: buildParams({ from, to, branchId }),
+        params: buildParams({ from, to, branchId, shiftId }),
       });
       setData(res.data);
     } catch (err) {
@@ -104,7 +110,7 @@ export function useGetBranchesReport(params: IReportRangeParams) {
     } finally {
       setLoading(false);
     }
-  }, [from, to, branchId]);
+  }, [from, to, branchId, shiftId]);
 
   useEffect(() => {
     fetchData();

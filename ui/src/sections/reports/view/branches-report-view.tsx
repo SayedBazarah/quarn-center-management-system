@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -34,11 +34,28 @@ export function BranchesReportView() {
   const { t } = useTranslate(['reports', 'common']);
   const range = useReportRange();
   const [branchId, setBranchId] = useState<string>('');
+  const [shiftId, setShiftId] = useState<string>('');
   const { branches: branchOptions } = useGetBranches();
+
+  // Shifts are per-branch — when a branch is selected, show only its shifts;
+  // otherwise list every shift with its branch name as a suffix to disambiguate.
+  const shiftOptions = useMemo(() => {
+    const all = branchOptions.flatMap((branch) =>
+      (branch.shifts ?? []).map((shift) => ({
+        _id: shift._id,
+        branchId: branch._id,
+        branchName: branch.name,
+        name: shift.name,
+      })),
+    );
+    return branchId ? all.filter((s) => s.branchId === branchId) : all;
+  }, [branchOptions, branchId]);
+
   const { data, loading } = useGetBranchesReport({
     from: range.from,
     to: range.to,
     branchId: branchId || undefined,
+    shiftId: shiftId || undefined,
   });
 
   const rows = data?.branches ?? [];
@@ -74,24 +91,48 @@ export function BranchesReportView() {
         setFrom={range.setFrom}
         setTo={range.setTo}
         extra={
-          <FormControl sx={{ minWidth: 220 }}>
-            <InputLabel id="branches-branch-filter">{t('students.branchColumn')}</InputLabel>
-            <Select
-              labelId="branches-branch-filter"
-              label={t('students.branchColumn')}
-              value={branchId}
-              onChange={(event) => setBranchId(event.target.value)}
-            >
-              <MenuItem value="">
-                <em>{t('students.allBranches')}</em>
-              </MenuItem>
-              {branchOptions.map((branch) => (
-                <MenuItem key={branch._id} value={branch._id}>
-                  {branch.name}
+          <>
+            <FormControl sx={{ minWidth: 220 }}>
+              <InputLabel id="branches-branch-filter">{t('students.branchColumn')}</InputLabel>
+              <Select
+                labelId="branches-branch-filter"
+                label={t('students.branchColumn')}
+                value={branchId}
+                onChange={(event) => {
+                  setBranchId(event.target.value);
+                  // Clear an incompatible shift selection in the same tick.
+                  setShiftId('');
+                }}
+              >
+                <MenuItem value="">
+                  <em>{t('students.allBranches')}</em>
                 </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+                {branchOptions.map((branch) => (
+                  <MenuItem key={branch._id} value={branch._id}>
+                    {branch.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl sx={{ minWidth: 220 }}>
+              <InputLabel id="branches-shift-filter">{t('students.shiftColumn')}</InputLabel>
+              <Select
+                labelId="branches-shift-filter"
+                label={t('students.shiftColumn')}
+                value={shiftId}
+                onChange={(event) => setShiftId(event.target.value)}
+              >
+                <MenuItem value="">
+                  <em>{t('branches.allShifts')}</em>
+                </MenuItem>
+                {shiftOptions.map((shift) => (
+                  <MenuItem key={shift._id} value={shift._id}>
+                    {branchId ? shift.name : `${shift.name} — ${shift.branchName}`}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </>
         }
       />
 

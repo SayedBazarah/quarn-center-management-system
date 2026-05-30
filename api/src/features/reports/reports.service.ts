@@ -231,6 +231,35 @@ export class ReportsService {
       branchFilter._id = { $in: scopedIds };
     }
 
+    // Optional shift filter — shifts belong to one branch, so picking a shift
+    // implicitly narrows the report to that branch. If both branchId and
+    // shiftId are set and disagree, return empty (mismatch).
+    const shiftObjectId = query.shiftId ? new Types.ObjectId(query.shiftId) : null;
+    if (shiftObjectId) {
+      const shift = await this.shiftModel.findById(shiftObjectId).select('branchId').lean();
+      if (!shift) {
+        return {
+          range: { from: from.toISOString(), to: to.toISOString() },
+          today: todayYmd,
+          currentMonth: currentMonthPeriod,
+          branches: [],
+        };
+      }
+      const shiftBranchId = (shift as any).branchId;
+      if (
+        (query.branchId && String(shiftBranchId) !== query.branchId) ||
+        (scopedIds && !scopedIds.includes(String(shiftBranchId)))
+      ) {
+        return {
+          range: { from: from.toISOString(), to: to.toISOString() },
+          today: todayYmd,
+          currentMonth: currentMonthPeriod,
+          branches: [],
+        };
+      }
+      branchFilter._id = shiftBranchId;
+    }
+
     const branches = await this.branchModel
       .find(branchFilter)
       .select('name')
@@ -248,6 +277,10 @@ export class ReportsService {
 
     const branchIds = branches.map((b: any) => b._id);
 
+    // Apply the shift filter (when set) to every student / attendance /
+    // payment query — staff and shift counts stay branch-level.
+    const shiftMatch: Record<string, any> = shiftObjectId ? { shiftId: shiftObjectId } : {};
+
     const [
       totalByBranch,
       activeByBranch,
@@ -263,28 +296,34 @@ export class ReportsService {
       collectedByBranch,
     ] = await Promise.all([
       this.studentModel.aggregate([
-        { $match: { branchId: { $in: branchIds } } },
+        { $match: { branchId: { $in: branchIds }, ...shiftMatch } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       this.studentModel.aggregate([
-        { $match: { branchId: { $in: branchIds }, status: StudentStatus.ACTIVE } },
+        { $match: { branchId: { $in: branchIds }, status: StudentStatus.ACTIVE, ...shiftMatch } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       this.studentModel.aggregate([
-        { $match: { branchId: { $in: branchIds }, status: StudentStatus.PENDING } },
+        { $match: { branchId: { $in: branchIds }, status: StudentStatus.PENDING, ...shiftMatch } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       this.studentModel.aggregate([
-        { $match: { branchId: { $in: branchIds }, status: StudentStatus.LATE } },
+        { $match: { branchId: { $in: branchIds }, status: StudentStatus.LATE, ...shiftMatch } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       // "Fired" is a hard flag on the student (separate from status).
       this.studentModel.aggregate([
-        { $match: { branchId: { $in: branchIds }, fired: true } },
+        { $match: { branchId: { $in: branchIds }, fired: true, ...shiftMatch } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       this.studentModel.aggregate([
-        { $match: { branchId: { $in: branchIds }, createdAt: { $gte: from, $lte: to } } },
+        {
+          $match: {
+            branchId: { $in: branchIds },
+            createdAt: { $gte: from, $lte: to },
+            ...shiftMatch,
+          },
+        },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       // "Changes" = students whose updatedAt fell in the range (proxy for
@@ -294,6 +333,7 @@ export class ReportsService {
           $match: {
             branchId: { $in: branchIds },
             updatedAt: { $gte: from, $lte: to },
+            ...shiftMatch,
             // Exclude pure-creation churn: createdAt outside range OR not equal
             // to updatedAt (i.e. there was a real edit after creation).
             $expr: { $ne: ['$createdAt', '$updatedAt'] },
@@ -302,7 +342,7 @@ export class ReportsService {
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       // Today's absences — join attendance.date == today, then map to branch
-      // through the student.
+      // through the student. Shift filter applies through the joined student.
       this.attendanceModel.aggregate([
         { $match: { date: todayYmd } },
         {
@@ -314,18 +354,24 @@ export class ReportsService {
           },
         },
         { $unwind: '$student' },
-        { $match: { 'student.branchId': { $in: branchIds } } },
+        {
+          $match: {
+            'student.branchId': { $in: branchIds },
+            ...(shiftObjectId ? { 'student.shiftId': shiftObjectId } : {}),
+          },
+        },
         { $group: { _id: '$student.branchId', count: { $sum: 1 } } },
       ]),
-      // Staff per branch (a user can be in multiple — $unwind branchIds).
+      // Staff per branch — branch-level metadata, NOT scoped by shift.
       this.userModel.aggregate([
         { $match: { branchIds: { $in: branchIds } } },
         { $unwind: '$branchIds' },
         { $match: { branchIds: { $in: branchIds } } },
         { $group: { _id: '$branchIds', count: { $sum: 1 } } },
       ]),
+      // Shift count per branch — collapses to 1 when a shift filter is set.
       this.shiftModel.aggregate([
-        { $match: { branchId: { $in: branchIds } } },
+        { $match: { branchId: { $in: branchIds }, ...(shiftObjectId ? { _id: shiftObjectId } : {}) } },
         { $group: { _id: '$branchId', count: { $sum: 1 } } },
       ]),
       // Expected this month = sum of shift.subscriptionFee for billable
@@ -335,6 +381,7 @@ export class ReportsService {
           $match: {
             branchId: { $in: branchIds },
             status: { $in: [StudentStatus.ACTIVE, StudentStatus.LATE] },
+            ...shiftMatch,
           },
         },
         { $lookup: { from: 'shifts', localField: 'shiftId', foreignField: '_id', as: 'shift' } },
@@ -358,7 +405,12 @@ export class ReportsService {
           },
         },
         { $unwind: '$student' },
-        { $match: { 'student.branchId': { $in: branchIds } } },
+        {
+          $match: {
+            'student.branchId': { $in: branchIds },
+            ...(shiftObjectId ? { 'student.shiftId': shiftObjectId } : {}),
+          },
+        },
         { $group: { _id: '$student.branchId', total: { $sum: '$amount' } } },
       ]),
     ]);

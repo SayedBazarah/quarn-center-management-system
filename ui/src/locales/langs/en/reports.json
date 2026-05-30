@@ -64,7 +64,8 @@
     "rangeHint": "Range: {{from}} → {{to}}",
     "monthHint": "Period: {{period}}",
     "empty": "No branches available for your account.",
-    "fullyCollected": "Fully collected"
+    "fullyCollected": "Fully collected",
+    "allShifts": "All shifts"
   },
   "staff": {
     "title": "Staff report",
