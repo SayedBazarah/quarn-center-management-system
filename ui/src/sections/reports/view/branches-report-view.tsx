@@ -1,15 +1,22 @@
+import { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Table from '@mui/material/Table';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
 import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
 import TableHead from '@mui/material/TableHead';
 import TableCell from '@mui/material/TableCell';
+import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
+import FormControl from '@mui/material/FormControl';
 
 import { paths } from 'src/routes/paths';
 
 import { useTranslate } from 'src/locales';
+import { useGetBranches } from 'src/actions/branch';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetBranchesReport } from 'src/actions/report';
 
@@ -26,7 +33,13 @@ import { KpiTile, useReportRange, ReportRangePicker } from '../report-shell';
 export function BranchesReportView() {
   const { t } = useTranslate(['reports', 'common']);
   const range = useReportRange();
-  const { data, loading } = useGetBranchesReport({ from: range.from, to: range.to });
+  const [branchId, setBranchId] = useState<string>('');
+  const { branches: branchOptions } = useGetBranches();
+  const { data, loading } = useGetBranchesReport({
+    from: range.from,
+    to: range.to,
+    branchId: branchId || undefined,
+  });
 
   const rows = data?.branches ?? [];
   const totals = rows.reduce(
@@ -60,6 +73,26 @@ export function BranchesReportView() {
         toValue={range.toValue}
         setFrom={range.setFrom}
         setTo={range.setTo}
+        extra={
+          <FormControl sx={{ minWidth: 220 }}>
+            <InputLabel id="branches-branch-filter">{t('students.branchColumn')}</InputLabel>
+            <Select
+              labelId="branches-branch-filter"
+              label={t('students.branchColumn')}
+              value={branchId}
+              onChange={(event) => setBranchId(event.target.value)}
+            >
+              <MenuItem value="">
+                <em>{t('students.allBranches')}</em>
+              </MenuItem>
+              {branchOptions.map((branch) => (
+                <MenuItem key={branch._id} value={branch._id}>
+                  {branch.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        }
       />
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3 }}>

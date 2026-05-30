@@ -90,13 +90,13 @@ export function useGetBranchesReport(params: IReportRangeParams) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { from, to } = params;
+  const { from, to, branchId } = params;
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await axios.get<IBranchesReport>(`${endpoints.reports}/branches`, {
-        params: buildParams({ from, to }),
+        params: buildParams({ from, to, branchId }),
       });
       setData(res.data);
     } catch (err) {
@@ -104,7 +104,7 @@ export function useGetBranchesReport(params: IReportRangeParams) {
     } finally {
       setLoading(false);
     }
-  }, [from, to]);
+  }, [from, to, branchId]);
 
   useEffect(() => {
     fetchData();

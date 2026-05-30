@@ -212,10 +212,23 @@ export class ReportsService {
     const currentMonthPeriod = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 
     // Apply branch scoping. Owner / unscoped roles see all branches.
+    // When the caller picks an explicit branchId, narrow further — but reject
+    // (empty result) if it's outside their scoped set.
     const branchFilter: Record<string, any> = {};
-    if (actor && SCOPED_ROLES.has(actor.roleName ?? '')) {
-      const ids = (actor.branchIds ?? []).map((b) => String(b));
-      branchFilter._id = { $in: ids };
+    const isScoped = !!(actor && SCOPED_ROLES.has(actor.roleName ?? ''));
+    const scopedIds = isScoped ? (actor!.branchIds ?? []).map((b) => String(b)) : null;
+    if (query.branchId) {
+      if (scopedIds && !scopedIds.includes(query.branchId)) {
+        return {
+          range: { from: from.toISOString(), to: to.toISOString() },
+          today: todayYmd,
+          currentMonth: currentMonthPeriod,
+          branches: [],
+        };
+      }
+      branchFilter._id = new Types.ObjectId(query.branchId);
+    } else if (scopedIds) {
+      branchFilter._id = { $in: scopedIds };
     }
 
     const branches = await this.branchModel
