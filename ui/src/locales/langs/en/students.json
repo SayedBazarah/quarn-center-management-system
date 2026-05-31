@@ -2,11 +2,18 @@
   "list": {
     "title": "Students",
     "newButton": "New student",
+    "views": {
+      "all": "All",
+      "fired": "Fired",
+      "absent": "Absent today",
+      "late": "Late"
+    },
     "columns": {
       "student": "Student",
       "branch": "Branch",
       "shift": "Shift",
-      "status": "Status"
+      "status": "Status",
+      "level": "Level"
     },
     "toolbar": {
       "branch": "Branch",
@@ -17,6 +24,8 @@
       "allAdmins": "All admins",
       "teacher": "Teacher",
       "allTeachers": "All teachers",
+      "level": "Level",
+      "allLevels": "All levels",
       "search": "Search by name or phone..."
     }
   },
@@ -102,8 +111,11 @@
       "teacher": "Teacher",
       "joined": "Joined",
       "viewLevel": "View level",
+      "addButton": "Add to level",
+      "changeButton": "Move to another level",
+      "notActive": "Only active students can be added to a level.",
       "emptyTitle": "Not registered in a level",
-      "emptySubtitle": "Register this student into a level from the level's Students tab."
+      "emptySubtitle": "Use \"Add to level\" to register this student into a level with a teacher."
     },
     "calendar": {
       "weekly": "Weekly schedule",

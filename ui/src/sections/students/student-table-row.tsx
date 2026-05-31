@@ -20,14 +20,11 @@ import { RouterLink } from 'src/routes/components';
 
 import { useTranslate } from 'src/locales';
 
-import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomPopover } from 'src/components/custom-popover';
 
 import { usePermissions } from 'src/auth/hooks';
-
-import { getStatusColor, useStudentStatus } from './utils';
 
 // ----------------------------------------------------------------------
 
@@ -49,8 +46,6 @@ export function StudentTableRow({
   onReviewRow,
 }: Props) {
   const { t } = useTranslate(['students', 'common']);
-  const { getLabel } = useStudentStatus();
-  const statusLabel = getLabel(row.status);
 
   const menuActions = usePopover();
   const confirmDialog = useBoolean();
@@ -160,11 +155,7 @@ export function StudentTableRow({
 
         <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.shiftId?.name ?? '—'}</TableCell>
 
-        <TableCell>
-          <Label variant="soft" color={getStatusColor(row.status)}>
-            {statusLabel}
-          </Label>
-        </TableCell>
+        <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.levelName || '—'}</TableCell>
 
         <TableCell>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>

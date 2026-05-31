@@ -26,6 +26,7 @@ type Props = {
     shifts: IStudentOption[];
     admins: IStudentOption[];
     teachers: IStudentOption[];
+    levels: IStudentOption[];
   };
 };
 
@@ -74,6 +75,14 @@ export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
     [onResetPage, updateFilters]
   );
 
+  const handleFilterLevel = useCallback(
+    (event: SelectChangeEvent) => {
+      onResetPage();
+      updateFilters({ level: event.target.value });
+    },
+    [onResetPage, updateFilters]
+  );
+
   const renderSelect = (
     id: string,
     label: string,
@@ -117,6 +126,7 @@ export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
       {renderSelect('shift', t('list.toolbar.shift'), t('list.toolbar.allShifts'), currentFilters.shift, handleFilterShift, options.shifts)}
       {renderSelect('admin', t('list.toolbar.admin'), t('list.toolbar.allAdmins'), currentFilters.admin, handleFilterAdmin, options.admins)}
       {renderSelect('teacher', t('list.toolbar.teacher'), t('list.toolbar.allTeachers'), currentFilters.teacher, handleFilterTeacher, options.teachers)}
+      {renderSelect('level', t('list.toolbar.level'), t('list.toolbar.allLevels'), currentFilters.level, handleFilterLevel, options.levels)}
 
       <Box sx={{ gap: 2, flexGrow: 1, display: 'flex', alignItems: 'center', width: { xs: 1, md: 'auto' }, minWidth: { md: 200 } }}>
         <TextField

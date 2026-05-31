@@ -21,7 +21,9 @@ import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { useGetAbsentToday } from 'src/actions/attendance';
 import { useGetAllEnrollments } from 'src/actions/enrollment';
+import { useGetLevels, useGetAllMemberships } from 'src/actions/level';
 import { deleteStudent, reviewStudent, useGetStudents } from 'src/actions/student';
 
 import { Label } from 'src/components/label';
@@ -43,24 +45,21 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
+import { getLateBadge } from '../enrollment-utils';
 import { StudentTableRow } from '../student-table-row';
 import { StudentFormDialog } from '../student-form-dialog';
-import { getStatusColor, useStudentStatus } from '../utils';
 import { StudentTableToolbar } from '../student-table-toolbar';
 
 // ----------------------------------------------------------------------
 
 export function StudentsListView() {
   const { t } = useTranslate(['students', 'common']);
-  const { options: statusOptions } = useStudentStatus();
-
-  const STATUS_OPTIONS = [{ value: 'all', label: t('common:tabs.all') }, ...statusOptions];
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { id: 'name', label: t('list.columns.student') },
     { id: 'branch', label: t('list.columns.branch'), width: 160 },
     { id: 'shift', label: t('list.columns.shift'), width: 140 },
-    { id: 'status', label: t('list.columns.status'), width: 110 },
+    { id: 'levelName', label: t('list.columns.level'), width: 160 },
     { id: '', width: 100 },
   ];
 
@@ -73,6 +72,13 @@ export function StudentsListView() {
   // Admin & teacher live on enrollments, not the student — load them to power
   // those two filters (and to derive their dropdown options).
   const { enrollments } = useGetAllEnrollments();
+  // A student's level lives on level memberships — load them for the Level
+  // column + filter. `levels` powers the filter's dropdown options.
+  const { memberships } = useGetAllMemberships();
+  const { levels } = useGetLevels();
+  // Student ids absent today (visibility-scoped by the API) — drives the
+  // "Absent today" view tab.
+  const { absentIds } = useGetAbsentToday();
 
   const [tableData, setTableData] = useState<IStudentItem[]>([]);
 
@@ -84,7 +90,9 @@ export function StudentsListView() {
     if (error) toast.error(error);
   }, [error]);
 
-  const statusTab = useUrlTab('all');
+  // The top tab is now a "view" (all / fired / absent today / late) rather than
+  // a plain status. URL-backed so a refresh keeps the user on the same view.
+  const viewTab = useUrlTab('all');
   const filters = useSetState<IStudentTableFilters>({
     name: '',
     status: 'all',
@@ -92,13 +100,9 @@ export function StudentsListView() {
     shift: 'all',
     admin: 'all',
     teacher: 'all',
+    level: 'all',
   });
-  // URL is the source of truth for the status tab so a refresh keeps the
-  // user on the same Pending/Active/etc. view — filters.state.status is unused.
-  const currentFilters: IStudentTableFilters = {
-    ...filters.state,
-    status: statusTab.value,
-  };
+  const currentFilters: IStudentTableFilters = filters.state;
 
   // Branch + shift options derived from the loaded students (no extra request).
   // Shift is matched by name (the same shift name repeats across branches).
@@ -148,12 +152,73 @@ export function StudentsListView() {
     };
   }, [enrollments]);
 
+  // Each student belongs to at most one level — map studentId → { id, name }.
+  const levelByStudent = useMemo(() => {
+    const map = new Map<string, { id: string; name: string }>();
+    memberships.forEach((m) => {
+      const sid = typeof m.studentId === 'string' ? m.studentId : m.studentId?._id;
+      const lvl = typeof m.levelId === 'object' ? m.levelId : null;
+      if (sid && lvl?._id) map.set(sid, { id: lvl._id, name: lvl.name });
+    });
+    return map;
+  }, [memberships]);
+
+  const levelOptions = useMemo(
+    () => levels.map((l) => ({ value: l._id ?? l.id, label: l.name })),
+    [levels]
+  );
+
+  // "Late" = student has an ACTIVE enrollment whose (startDate + course
+  // duration) is already in the past (same rule as the enrollment late badge).
+  const lateStudentIds = useMemo(() => {
+    const set = new Set<string>();
+    enrollments.forEach((e) => {
+      if (e.status !== 'ACTIVE') return;
+      const sid = typeof e.studentId === 'string' ? e.studentId : e.studentId?._id;
+      if (sid && getLateBadge(e.startDate, e.courseId)) set.add(sid);
+    });
+    return set;
+  }, [enrollments]);
+
+  // Counts shown next to each view tab.
+  const viewCounts = useMemo(
+    () => ({
+      all: students.length,
+      fired: students.filter((s) => s.fired).length,
+      absent: students.filter((s) => absentIds.has(s.id)).length,
+      late: students.filter((s) => lateStudentIds.has(s.id)).length,
+    }),
+    [students, absentIds, lateStudentIds]
+  );
+
+  const VIEW_OPTIONS = [
+    { value: 'all', label: t('list.views.all'), color: 'default' as const },
+    { value: 'fired', label: t('list.views.fired'), color: 'error' as const },
+    { value: 'absent', label: t('list.views.absent'), color: 'warning' as const },
+    { value: 'late', label: t('list.views.late'), color: 'error' as const },
+  ];
+
+  // Merge each student's level onto the row so the Level column + filter + sort
+  // can use it (levelName/levelId are UI-only fields, see IStudentItem).
+  const rows = useMemo(
+    () =>
+      tableData.map((s) => ({
+        ...s,
+        levelId: levelByStudent.get(s.id)?.id ?? '',
+        levelName: levelByStudent.get(s.id)?.name ?? '',
+      })),
+    [tableData, levelByStudent]
+  );
+
   const dataFiltered = applyFilter({
-    inputData: tableData,
+    inputData: rows,
     comparator: getComparator(table.order, table.orderBy),
     filters: currentFilters,
     studentAdmins,
     studentTeachers,
+    view: viewTab.value,
+    absentIds,
+    lateStudentIds,
   });
 
   const dataInPage = rowInPage(dataFiltered, table.page, table.rowsPerPage);
@@ -198,12 +263,12 @@ export function StudentsListView() {
     }
   }, [dataFiltered.length, dataInPage.length, table, t]);
 
-  const handleFilterStatus = useCallback(
+  const handleFilterView = useCallback(
     (_event: React.SyntheticEvent, newValue: string) => {
       table.onResetPage();
-      statusTab.setValue(newValue);
+      viewTab.setValue(newValue);
     },
-    [statusTab, table]
+    [viewTab, table]
   );
 
   const renderConfirmDialog = () => (
@@ -257,8 +322,8 @@ export function StudentsListView() {
 
         <Card>
           <Tabs
-            value={currentFilters.status}
-            onChange={handleFilterStatus}
+            value={viewTab.value}
+            onChange={handleFilterView}
             sx={[
               (theme) => ({
                 px: { md: 2.5 },
@@ -266,7 +331,7 @@ export function StudentsListView() {
               }),
             ]}
           >
-            {STATUS_OPTIONS.map((tab) => (
+            {VIEW_OPTIONS.map((tab) => (
               <Tab
                 key={tab.value}
                 iconPosition="end"
@@ -274,12 +339,10 @@ export function StudentsListView() {
                 label={tab.label}
                 icon={
                   <Label
-                    variant={(tab.value === currentFilters.status && 'filled') || 'soft'}
-                    color={tab.value === 'all' ? 'default' : getStatusColor(tab.value as any)}
+                    variant={(tab.value === viewTab.value && 'filled') || 'soft'}
+                    color={tab.color}
                   >
-                    {tab.value === 'all'
-                      ? students.length
-                      : students.filter((s) => s.status === tab.value).length}
+                    {viewCounts[tab.value as keyof typeof viewCounts]}
                   </Label>
                 }
               />
@@ -294,6 +357,7 @@ export function StudentsListView() {
               shifts: shiftOptions,
               admins: adminOptions,
               teachers: teacherOptions,
+              levels: levelOptions,
             }}
           />
 
@@ -401,6 +465,9 @@ type ApplyFilterProps = {
   comparator: (a: any, b: any) => number;
   studentAdmins: Map<string, Set<string>>;
   studentTeachers: Map<string, Set<string>>;
+  view: string;
+  absentIds: Set<string>;
+  lateStudentIds: Set<string>;
 };
 
 function applyFilter({
@@ -409,8 +476,11 @@ function applyFilter({
   filters,
   studentAdmins,
   studentTeachers,
+  view,
+  absentIds,
+  lateStudentIds,
 }: ApplyFilterProps) {
-  const { name, status, branch, shift, admin, teacher } = filters;
+  const { name, branch, shift, admin, teacher, level } = filters;
 
   const stabilizedThis = inputData.map((el, index) => [el, index] as const);
 
@@ -430,8 +500,13 @@ function applyFilter({
     );
   }
 
-  if (status !== 'all') {
-    data = data.filter((student) => student.status === status);
+  // Top view tab: all / fired / absent-today / late.
+  if (view === 'fired') {
+    data = data.filter((student) => student.fired);
+  } else if (view === 'absent') {
+    data = data.filter((student) => absentIds.has(student.id));
+  } else if (view === 'late') {
+    data = data.filter((student) => lateStudentIds.has(student.id));
   }
 
   if (branch !== 'all') {
@@ -449,6 +524,11 @@ function applyFilter({
 
   if (teacher !== 'all') {
     data = data.filter((student) => studentTeachers.get(student.id)?.has(teacher));
+  }
+
+  // Level lives on the membership, merged onto the row as `levelId`.
+  if (level !== 'all') {
+    data = data.filter((student) => student.levelId === level);
   }
 
   return data;

@@ -110,6 +110,33 @@ export function useGetLevelMembers(levelId?: string) {
 
 // ----------------------------------------------------------------------
 
+/** Every level membership (one per registered student) — powers the students
+ * list Level column + filter. */
+export function useGetAllMemberships() {
+  const [memberships, setMemberships] = useState<ILevelMembership[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchMemberships = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get<any[]>(`${endpoints.levels}/memberships`);
+      setMemberships((res.data ?? []).map(memberWithId));
+    } catch {
+      setMemberships([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMemberships();
+  }, [fetchMemberships]);
+
+  return { memberships, loading, refetch: fetchMemberships };
+}
+
+// ----------------------------------------------------------------------
+
 /** The level a student belongs to (0 or 1), via the flat membership lookup. */
 export function useGetStudentLevel(studentId?: string) {
   const [membership, setMembership] = useState<ILevelMembership | null>(null);

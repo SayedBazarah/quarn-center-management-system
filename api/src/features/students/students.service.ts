@@ -78,6 +78,23 @@ export class StudentsService {
     return student;
   }
 
+  /**
+   * From a set of student ids, return only those the actor is allowed to see
+   * (same visibility rules as the list). Used by cross-student aggregates such
+   * as "who is absent today". Owner/Admin get the full subset; Supervisor is
+   * narrowed to their branches, Teacher to actively-taught/self-created.
+   */
+  async filterVisibleStudentIds(ids: string[], actor: AuthUser): Promise<string[]> {
+    if (!ids.length) return [];
+    const scope: FilterQuery<Student> = {};
+    await this.applyVisibilityScope(scope, actor, {} as StudentQuery);
+    const docs = await this.studentModel
+      .find({ $and: [{ _id: { $in: ids } }, scope] })
+      .select('_id')
+      .lean();
+    return docs.map((d) => String(d._id));
+  }
+
   async create(dto: CreateStudentDto, createdBy: string) {
     await this.assertReferences(dto);
     if (dto.nationalId) {

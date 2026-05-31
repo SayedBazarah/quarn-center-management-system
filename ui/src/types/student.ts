@@ -59,6 +59,10 @@ export type IStudentItem = {
   } | null;
   createdAt: string;
   updatedAt: string;
+  // UI-only: the student's current level (derived from level memberships in the
+  // list view — not part of the API student payload).
+  levelId?: string;
+  levelName?: string;
 };
 
 export type IStudentTableFilters = {
@@ -68,6 +72,7 @@ export type IStudentTableFilters = {
   shift: string;
   admin: string;
   teacher: string;
+  level: string;
 };
 
 /** Payload posted to `POST /api/students`. */

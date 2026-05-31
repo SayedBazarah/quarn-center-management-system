@@ -79,6 +79,17 @@ export class AttendanceService {
   }
 
   /**
+   * Student ids marked absent today, scoped to the students the actor may see.
+   * Powers the students-list "Absent today" filter/count.
+   */
+  async absentToday(actor: AuthUser): Promise<string[]> {
+    const today = todayLocal();
+    const records = await this.attendanceModel.find({ date: today }).select('studentId').lean();
+    const ids = [...new Set(records.map((r) => String(r.studentId)))];
+    return this.studentsService.filterVisibleStudentIds(ids, actor);
+  }
+
+  /**
    * Total absent days for `year`, optionally restricted to a single `month`.
    * Class days (Sat–Thu) are hardcoded — Friday is the only off day.
    */

@@ -31,6 +31,13 @@ export class AttendanceController {
     return this.attendanceService.findByStudent(query, actor);
   }
 
+  @Get('absent-today')
+  @RequirePermissions('READ.STUDENT')
+  @ApiOperation({ summary: 'Student ids absent today (visibility-scoped)' })
+  absentToday(@CurrentUser() actor: AuthUser) {
+    return this.attendanceService.absentToday(actor);
+  }
+
   @Get('summary')
   @RequirePermissions('READ.STUDENT')
   @ApiOperation({ summary: 'Absent / scheduled-day counts for a year (or year+month)' })
