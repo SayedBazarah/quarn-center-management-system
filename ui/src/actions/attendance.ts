@@ -87,25 +87,23 @@ export function useGetAbsentToday() {
   const [absentIds, setAbsentIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
+  const fetchAbsent = useCallback(async () => {
     setLoading(true);
-    (async () => {
-      try {
-        const res = await axios.get<string[]>(`${endpoints.attendance}/absent-today`);
-        if (active) setAbsentIds(new Set(res.data ?? []));
-      } catch {
-        if (active) setAbsentIds(new Set());
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
+    try {
+      const res = await axios.get<string[]>(`${endpoints.attendance}/absent-today`);
+      setAbsentIds(new Set(res.data ?? []));
+    } catch {
+      setAbsentIds(new Set());
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { absentIds, loading };
+  useEffect(() => {
+    fetchAbsent();
+  }, [fetchAbsent]);
+
+  return { absentIds, loading, refetch: fetchAbsent };
 }
 
 // ----------------------------------------------------------------------

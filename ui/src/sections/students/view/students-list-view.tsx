@@ -19,11 +19,13 @@ import IconButton from '@mui/material/IconButton';
 import { paths } from 'src/routes/paths';
 import { useUrlTab } from 'src/routes/hooks';
 
+import { today } from 'src/utils/format-time';
+
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useGetAbsentToday } from 'src/actions/attendance';
 import { useGetAllEnrollments } from 'src/actions/enrollment';
 import { useGetLevels, useGetAllMemberships } from 'src/actions/level';
+import { markAbsent, useGetAbsentToday } from 'src/actions/attendance';
 import { deleteStudent, reviewStudent, useGetStudents } from 'src/actions/student';
 
 import { Label } from 'src/components/label';
@@ -45,6 +47,8 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
+import { usePermissions } from 'src/auth/hooks';
+
 import { getLateBadge } from '../enrollment-utils';
 import { StudentTableRow } from '../student-table-row';
 import { StudentFormDialog } from '../student-form-dialog';
@@ -54,6 +58,8 @@ import { StudentTableToolbar } from '../student-table-toolbar';
 
 export function StudentsListView() {
   const { t } = useTranslate(['students', 'common']);
+  const { has } = usePermissions();
+  const canMarkAbsent = has('MARK.ATTENDANCE');
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { id: 'name', label: t('list.columns.student') },
@@ -66,6 +72,7 @@ export function StudentsListView() {
   const table = useTable();
 
   const confirmDialog = useBoolean();
+  const absentConfirm = useBoolean();
   const createDialog = useBoolean();
 
   const { students, loading, error, refetch } = useGetStudents();
@@ -78,7 +85,7 @@ export function StudentsListView() {
   const { levels } = useGetLevels();
   // Student ids absent today (visibility-scoped by the API) — drives the
   // "Absent today" view tab.
-  const { absentIds } = useGetAbsentToday();
+  const { absentIds, refetch: refetchAbsent } = useGetAbsentToday();
 
   const [tableData, setTableData] = useState<IStudentItem[]>([]);
 
@@ -263,6 +270,20 @@ export function StudentsListView() {
     }
   }, [dataFiltered.length, dataInPage.length, table, t]);
 
+  // Mark every selected student absent for TODAY (Egypt time). Idempotent on the
+  // API, so re-marking an already-absent student is a no-op.
+  const handleMarkAbsentRows = useCallback(async () => {
+    const date = today('YYYY-MM-DD');
+    try {
+      await Promise.all(table.selected.map((id) => markAbsent(id, date)));
+      toast.success(t('list.bulk.absentSuccess', { count: table.selected.length }));
+      table.onSelectAllRows(false, []);
+      refetchAbsent();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('list.bulk.absentFailed'));
+    }
+  }, [table, t, refetchAbsent]);
+
   const handleFilterView = useCallback(
     (_event: React.SyntheticEvent, newValue: string) => {
       table.onResetPage();
@@ -294,6 +315,34 @@ export function StudentsListView() {
           }}
         >
           {t('common:actions.delete')}
+        </Button>
+      }
+    />
+  );
+
+  const renderAbsentConfirmDialog = () => (
+    <ConfirmDialog
+      open={absentConfirm.value}
+      onClose={absentConfirm.onFalse}
+      title={t('list.bulk.absentConfirmTitle')}
+      content={
+        <Trans
+          i18nKey="list.bulk.absentConfirmContent"
+          ns="students"
+          values={{ count: table.selected.length }}
+          components={{ strong: <strong /> }}
+        />
+      }
+      action={
+        <Button
+          variant="contained"
+          color="warning"
+          onClick={() => {
+            handleMarkAbsentRows();
+            absentConfirm.onFalse();
+          }}
+        >
+          {t('list.bulk.absentAction')}
         </Button>
       }
     />
@@ -373,11 +422,20 @@ export function StudentsListView() {
                 )
               }
               action={
-                <Tooltip title={t('common:actions.delete')}>
-                  <IconButton color="primary" onClick={confirmDialog.onTrue}>
-                    <Iconify icon="solar:trash-bin-trash-bold" />
-                  </IconButton>
-                </Tooltip>
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  {canMarkAbsent && (
+                    <Tooltip title={t('list.bulk.absentTooltip')}>
+                      <IconButton color="warning" onClick={absentConfirm.onTrue}>
+                        <Iconify icon="solar:calendar-date-bold" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  <Tooltip title={t('common:actions.delete')}>
+                    <IconButton color="primary" onClick={confirmDialog.onTrue}>
+                      <Iconify icon="solar:trash-bin-trash-bold" />
+                    </IconButton>
+                  </Tooltip>
+                </Box>
               }
             />
 
@@ -453,6 +511,7 @@ export function StudentsListView() {
       />
 
       {renderConfirmDialog()}
+      {renderAbsentConfirmDialog()}
     </>
   );
 }

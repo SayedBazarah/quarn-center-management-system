@@ -8,6 +8,14 @@
       "absent": "Absent today",
       "late": "Late"
     },
+    "bulk": {
+      "absentTooltip": "Register absent today",
+      "absentConfirmTitle": "Register absent",
+      "absentConfirmContent": "Mark <strong>{{count}}</strong> selected student(s) absent for today?",
+      "absentAction": "Register absent",
+      "absentSuccess": "{{count}} student(s) marked absent today",
+      "absentFailed": "Failed to register absence"
+    },
     "columns": {
       "student": "Student",
       "branch": "Branch",

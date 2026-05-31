@@ -8,6 +8,14 @@
       "absent": "غائبون اليوم",
       "late": "المتأخرون"
     },
+    "bulk": {
+      "absentTooltip": "تسجيل غياب اليوم",
+      "absentConfirmTitle": "تسجيل غياب",
+      "absentConfirmContent": "هل تريد تسجيل غياب <strong>{{count}}</strong> من الطلاب المحددين لهذا اليوم؟",
+      "absentAction": "تسجيل غياب",
+      "absentSuccess": "تم تسجيل غياب {{count}} من الطلاب اليوم",
+      "absentFailed": "تعذّر تسجيل الغياب"
+    },
     "columns": {
       "student": "الطالب",
       "branch": "الفرع",
