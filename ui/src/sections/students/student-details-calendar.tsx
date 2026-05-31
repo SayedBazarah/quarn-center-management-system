@@ -46,7 +46,7 @@ export function StudentDetailsCalendar({ student }: Props) {
   const billable = student.status === 'ACTIVE' || student.status === 'LATE';
   const shift = student.shiftId;
 
-  const [cursor, setCursor] = useState(() => dayjs().startOf('month'));
+  const [cursor, setCursor] = useState(() => dayjs().tz().startOf('month'));
   const [busyDate, setBusyDate] = useState<string | null>(null);
 
   const period = cursor.format('YYYY-MM');
@@ -80,7 +80,7 @@ export function StudentDetailsCalendar({ student }: Props) {
     return out;
   }, [cursor]);
 
-  const today = dayjs();
+  const today = dayjs().tz();
   const isFuture = (d: dayjs.Dayjs) => d.isAfter(today, 'day');
   const isPast = (d: dayjs.Dayjs) => d.isBefore(today, 'day');
   const isFriday = (d: dayjs.Dayjs) => d.day() === 5;
@@ -156,7 +156,7 @@ export function StudentDetailsCalendar({ student }: Props) {
             <Iconify icon="eva:arrow-ios-forward-fill" />
           </IconButton>
         </Tooltip>
-        <Button size="small" onClick={() => setCursor(dayjs().startOf('month'))}>
+        <Button size="small" onClick={() => setCursor(dayjs().tz().startOf('month'))}>
           {t('details.calendar.attendance.today')}
         </Button>
       </Box>

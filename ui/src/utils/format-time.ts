@@ -51,7 +51,8 @@ const INVALID_DATE = 'Invalid';
 // ----------------------------------------------------------------------
 
 export function today(template?: string): string {
-  return dayjs(new Date()).startOf('day').format(template);
+  // `.tz()` uses the app default (Egypt), set in utils/dayjs-config.
+  return dayjs().tz().startOf('day').format(template);
 }
 
 // ----------------------------------------------------------------------
@@ -65,7 +66,7 @@ export function today(template?: string): string {
 export function fDateTime(input: DateInput, template = FORMAT_PATTERNS.dateTime): string {
   if (!input) return '';
 
-  const date = dayjs(input);
+  const date = dayjs(input).tz();
   if (!date.isValid()) return INVALID_DATE;
 
   return date.format(template);
@@ -82,7 +83,7 @@ export function fDateTime(input: DateInput, template = FORMAT_PATTERNS.dateTime)
 export function fDate(input: DateInput, template = FORMAT_PATTERNS.date): string {
   if (!input) return '';
 
-  const date = dayjs(input);
+  const date = dayjs(input).tz();
   if (!date.isValid()) return INVALID_DATE;
 
   return date.format(template);
@@ -99,7 +100,7 @@ export function fDate(input: DateInput, template = FORMAT_PATTERNS.date): string
 export function fTime(input: DateInput, template = FORMAT_PATTERNS.time): string {
   if (!input) return '';
 
-  const date = dayjs(input);
+  const date = dayjs(input).tz();
   if (!date.isValid()) return INVALID_DATE;
 
   return date.format(template);

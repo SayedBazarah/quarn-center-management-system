@@ -37,8 +37,9 @@ export function getLateBadge(
   const unit = UNIT_MAP[course.durationUnit];
   if (!unit) return null;
 
-  const today = dayjs().startOf('day');
-  const end = dayjs(startDate).startOf('day').add(course.duration, unit);
+  // Count the day boundary in Egypt time (see utils/dayjs-config).
+  const today = dayjs().tz().startOf('day');
+  const end = dayjs(startDate).tz().startOf('day').add(course.duration, unit);
   if (!end.isBefore(today, 'day')) return null;
 
   const daysOverdue = today.diff(end, 'day');
