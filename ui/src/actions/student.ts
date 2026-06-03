@@ -167,7 +167,7 @@ export function useStudentFormOptions(enabled = true): StudentFormOptions {
             ? coursesRes.value.data.data.map(toOption)
             : [],
         admins: users
-          .filter((u: any) => ['Admin', 'Owner', 'Supervisor'].includes(roleName(u)))
+          .filter((u: any) => ['Admin', 'Supervisor'].includes(roleName(u)))
           .map(toStaffOption),
         teachers: users.filter((u: any) => roleName(u) === 'Teacher').map(toStaffOption),
       });

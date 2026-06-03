@@ -26,7 +26,9 @@
       "branch": "Branch",
       "shift": "Shift",
       "status": "Status",
-      "level": "Level"
+      "level": "Level",
+      "teacher": "Teacher",
+      "admin": "Admin / supervisor"
     },
     "toolbar": {
       "branch": "Branch",
@@ -206,8 +208,8 @@
     "fields": {
       "course": "Course",
       "level": "Level",
-      "admin": "Admin (optional)",
-      "teacher": "Teacher (optional)"
+      "admin": "Admin / supervisor",
+      "teacher": "Teacher"
     },
     "helper": "The monthly \"late\" countdown is measured from this date.",
     "noMoreCourses": "No more active courses available to enroll in.",

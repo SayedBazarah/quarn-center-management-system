@@ -59,10 +59,12 @@ export type IStudentItem = {
   } | null;
   createdAt: string;
   updatedAt: string;
-  // UI-only: the student's current level (derived from level memberships in the
-  // list view — not part of the API student payload).
+  // UI-only: the student's current level + its teacher/admin (derived from the
+  // active level enrollment in the list view — not part of the API student payload).
   levelId?: string;
   levelName?: string;
+  levelTeacher?: string;
+  levelAdmin?: string;
 };
 
 export type IStudentTableFilters = {

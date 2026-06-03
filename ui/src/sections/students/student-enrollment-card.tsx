@@ -310,9 +310,6 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
             value={enrollment.adminId?._id ?? ''}
             onChange={(event) => handleAssign('adminId', event.target.value)}
           >
-            <MenuItem value="">
-              <em>{t('common:misc.unassigned')}</em>
-            </MenuItem>
             {adminOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}
@@ -329,9 +326,6 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
             value={enrollment.teacherId?._id ?? ''}
             onChange={(event) => handleAssign('teacherId', event.target.value)}
           >
-            <MenuItem value="">
-              <em>{t('common:misc.unassigned')}</em>
-            </MenuItem>
             {teacherOptions.map((option) => (
               <MenuItem key={option.value} value={option.value}>
                 {option.label}

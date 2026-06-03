@@ -157,6 +157,10 @@ export function StudentTableRow({
 
         <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.levelName || '—'}</TableCell>
 
+        <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.levelTeacher || '—'}</TableCell>
+
+        <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.levelAdmin || '—'}</TableCell>
+
         <TableCell>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
             <Tooltip title={t('common:actions.viewDetails')} placement="top" arrow>

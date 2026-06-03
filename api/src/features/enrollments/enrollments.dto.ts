@@ -6,8 +6,9 @@ export const createEnrollmentSchema = z.object({
   studentId: objectId,
   courseId: objectId,
   startDate: z.coerce.date().optional(),
-  adminId: objectId.optional(),
-  teacherId: objectId.optional(),
+  // Every enrollment must have an admin/supervisor and a teacher.
+  adminId: objectId,
+  teacherId: objectId,
 });
 export type CreateEnrollmentDto = z.infer<typeof createEnrollmentSchema>;
 

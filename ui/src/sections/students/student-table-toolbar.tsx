@@ -87,10 +87,10 @@ export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
   );
 
   // Multi-select: empty selection means "all". Selected options render as chips.
+  // No empty placeholder — the floating label alone marks an unset filter.
   const renderMultiSelect = (
     id: string,
     label: string,
-    allLabel: string,
     value: string[],
     onChange: (event: SelectChangeEvent<string[]>) => void,
     items: IStudentOption[]
@@ -99,25 +99,19 @@ export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
       <InputLabel htmlFor={`filter-${id}-select`}>{label}</InputLabel>
       <Select
         multiple
-        displayEmpty
         label={label}
         value={value}
         onChange={onChange}
         inputProps={{ id: `filter-${id}-select` }}
-        renderValue={(selected) => {
-          if (!selected.length) {
-            return <Box sx={{ color: 'text.disabled' }}>{allLabel}</Box>;
-          }
-          return (
-            <Box sx={{ gap: 0.5, display: 'flex', flexWrap: 'wrap' }}>
-              {items
-                .filter((option) => selected.includes(option.value))
-                .map((option) => (
-                  <Chip key={option.value} size="small" variant="soft" label={option.label} />
-                ))}
-            </Box>
-          );
-        }}
+        renderValue={(selected) => (
+          <Box sx={{ gap: 0.5, display: 'flex', flexWrap: 'wrap' }}>
+            {items
+              .filter((option) => selected.includes(option.value))
+              .map((option) => (
+                <Chip key={option.value} size="small" variant="soft" label={option.label} />
+              ))}
+          </Box>
+        )}
         MenuProps={{ slotProps: { paper: { sx: { maxHeight: 240 } } } }}
       >
         {items.map((option) => (
@@ -169,10 +163,10 @@ export function StudentTableToolbar({ filters, options, onResetPage }: Props) {
         alignItems: { xs: 'flex-end', md: 'center' },
       }}
     >
-      {renderMultiSelect('branch', t('list.toolbar.branch'), t('list.toolbar.allBranches'), currentFilters.branch, handleFilterBranch, options.branches)}
-      {renderMultiSelect('shift', t('list.toolbar.shift'), t('list.toolbar.allShifts'), currentFilters.shift, handleFilterShift, options.shifts)}
-      {renderMultiSelect('admin', t('list.toolbar.admin'), t('list.toolbar.allAdmins'), currentFilters.admin, handleFilterAdmin, options.admins)}
-      {renderMultiSelect('teacher', t('list.toolbar.teacher'), t('list.toolbar.allTeachers'), currentFilters.teacher, handleFilterTeacher, options.teachers)}
+      {renderMultiSelect('branch', t('list.toolbar.branch'), currentFilters.branch, handleFilterBranch, options.branches)}
+      {renderMultiSelect('shift', t('list.toolbar.shift'), currentFilters.shift, handleFilterShift, options.shifts)}
+      {renderMultiSelect('admin', t('list.toolbar.admin'), currentFilters.admin, handleFilterAdmin, options.admins)}
+      {renderMultiSelect('teacher', t('list.toolbar.teacher'), currentFilters.teacher, handleFilterTeacher, options.teachers)}
       {renderSelect('level', t('list.toolbar.level'), t('list.toolbar.allLevels'), currentFilters.level, handleFilterLevel, options.levels)}
 
       <Box sx={{ gap: 2, flexGrow: 1, display: 'flex', alignItems: 'center', width: { xs: 1, md: 'auto' }, minWidth: { md: 200 } }}>

@@ -76,8 +76,11 @@ export function StudentEnrollDialog({
       course.isActive && !!course.isLevel === isLevel && !excludeCourseIds.includes(course._id)
   );
 
+  // An enrollment must have a course/level, a teacher and an admin/supervisor.
+  const canSubmit = !!courseId && !!teacherId && !!adminId;
+
   const handleSubmit = async () => {
-    if (!courseId) return;
+    if (!canSubmit) return;
     setSubmitting(true);
     try {
       await createEnrollment({
@@ -142,7 +145,7 @@ export function StudentEnrollDialog({
               }}
             />
 
-            <FormControl fullWidth>
+            <FormControl fullWidth required>
               <InputLabel id="enroll-admin-label">{t('enrollDialog.fields.admin')}</InputLabel>
               <Select
                 labelId="enroll-admin-label"
@@ -150,9 +153,6 @@ export function StudentEnrollDialog({
                 value={adminId}
                 onChange={(event) => setAdminId(event.target.value)}
               >
-                <MenuItem value="">
-                  <em>{t('common:misc.none')}</em>
-                </MenuItem>
                 {admins.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}
@@ -161,7 +161,7 @@ export function StudentEnrollDialog({
               </Select>
             </FormControl>
 
-            <FormControl fullWidth>
+            <FormControl fullWidth required>
               <InputLabel id="enroll-teacher-label">{t('enrollDialog.fields.teacher')}</InputLabel>
               <Select
                 labelId="enroll-teacher-label"
@@ -169,9 +169,6 @@ export function StudentEnrollDialog({
                 value={teacherId}
                 onChange={(event) => setTeacherId(event.target.value)}
               >
-                <MenuItem value="">
-                  <em>{t('common:misc.none')}</em>
-                </MenuItem>
                 {teachers.map((option) => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}
@@ -187,7 +184,7 @@ export function StudentEnrollDialog({
         <Button variant="outlined" color="inherit" onClick={onClose}>
           {t('common:actions.cancel')}
         </Button>
-        <Button variant="contained" onClick={handleSubmit} loading={submitting} disabled={!courseId}>
+        <Button variant="contained" onClick={handleSubmit} loading={submitting} disabled={!canSubmit}>
           {t('enrollDialog.enroll')}
         </Button>
       </DialogActions>

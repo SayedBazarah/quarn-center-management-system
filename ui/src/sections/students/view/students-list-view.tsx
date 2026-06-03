@@ -73,6 +73,8 @@ export function StudentsListView() {
     { id: 'branch', label: t('list.columns.branch'), width: 160 },
     { id: 'shift', label: t('list.columns.shift'), width: 140 },
     { id: 'levelName', label: t('list.columns.level'), width: 160 },
+    { id: 'levelTeacher', label: t('list.columns.teacher'), width: 160 },
+    { id: 'levelAdmin', label: t('list.columns.admin'), width: 160 },
     { id: '', width: 100 },
   ];
 
@@ -171,43 +173,49 @@ export function StudentsListView() {
   // A student's "level" is the level-course (course.isLevel) they're enrolled in.
   // Build studentId → { id, name } (prefer the ACTIVE one, else the most recent),
   // plus the level dropdown options — all from enrollments (no extra request).
-  const { levelByStudent, levelOptions, levelEnrollmentByStudent } = useMemo(() => {
-    const map = new Map<string, { id: string; name: string }>();
-    const seenActive = new Set<string>();
-    const opts = new Map<string, string>();
-    // studentId → id of their OPEN (active/pending) level enrollment — the one a
-    // bulk "Move" reassigns. At most one per student (one open enrollment/type).
-    const openLevelEnrollment = new Map<string, string>();
+  const { levelByStudent, levelOptions, levelEnrollmentByStudent, levelStaffByStudent } =
+    useMemo(() => {
+      const map = new Map<string, { id: string; name: string }>();
+      const seenActive = new Set<string>();
+      const opts = new Map<string, string>();
+      // studentId → id of their OPEN (active/pending) level enrollment — the one a
+      // bulk "Move" reassigns. At most one per student (one open enrollment/type).
+      const openLevelEnrollment = new Map<string, string>();
+      // studentId → teacher/admin names of their ACTIVE level enrollment (shown
+      // in the list columns; only populated when there's an active level).
+      const staff = new Map<string, { teacher: string; admin: string }>();
 
-    enrollments.forEach((e) => {
-      const course = e.courseId;
-      if (!course?.isLevel || !course._id) return;
-      opts.set(course._id, course.name);
+      enrollments.forEach((e) => {
+        const course = e.courseId;
+        if (!course?.isLevel || !course._id) return;
+        opts.set(course._id, course.name);
 
-      const sid = typeof e.studentId === 'string' ? e.studentId : e.studentId?._id;
-      if (!sid) return;
+        const sid = typeof e.studentId === 'string' ? e.studentId : e.studentId?._id;
+        if (!sid) return;
 
-      if (e.status === 'ACTIVE' || e.status === 'PENDING') {
-        openLevelEnrollment.set(sid, e._id);
-      }
+        if (e.status === 'ACTIVE' || e.status === 'PENDING') {
+          openLevelEnrollment.set(sid, e._id);
+        }
 
-      // First ACTIVE wins; otherwise keep the first seen (enrollments come sorted
-      // newest-first from the API) until an ACTIVE one shows up.
-      const isActive = e.status === 'ACTIVE';
-      if (isActive && !seenActive.has(sid)) {
-        map.set(sid, { id: course._id, name: course.name });
-        seenActive.add(sid);
-      } else if (!map.has(sid)) {
-        map.set(sid, { id: course._id, name: course.name });
-      }
-    });
+        // First ACTIVE wins; otherwise keep the first seen (enrollments come sorted
+        // newest-first from the API) until an ACTIVE one shows up.
+        const isActive = e.status === 'ACTIVE';
+        if (isActive && !seenActive.has(sid)) {
+          map.set(sid, { id: course._id, name: course.name });
+          staff.set(sid, { teacher: e.teacherId?.name ?? '', admin: e.adminId?.name ?? '' });
+          seenActive.add(sid);
+        } else if (!map.has(sid)) {
+          map.set(sid, { id: course._id, name: course.name });
+        }
+      });
 
-    return {
-      levelByStudent: map,
-      levelOptions: [...opts].map(([value, label]) => ({ value, label })),
-      levelEnrollmentByStudent: openLevelEnrollment,
-    };
-  }, [enrollments]);
+      return {
+        levelByStudent: map,
+        levelOptions: [...opts].map(([value, label]) => ({ value, label })),
+        levelEnrollmentByStudent: openLevelEnrollment,
+        levelStaffByStudent: staff,
+      };
+    }, [enrollments]);
 
   // "Late" = student has an ACTIVE enrollment whose (startDate + course
   // duration) is already in the past (same rule as the enrollment late badge).
@@ -247,8 +255,10 @@ export function StudentsListView() {
         ...s,
         levelId: levelByStudent.get(s.id)?.id ?? '',
         levelName: levelByStudent.get(s.id)?.name ?? '',
+        levelTeacher: levelStaffByStudent.get(s.id)?.teacher ?? '',
+        levelAdmin: levelStaffByStudent.get(s.id)?.admin ?? '',
       })),
-    [tableData, levelByStudent]
+    [tableData, levelByStudent, levelStaffByStudent]
   );
 
   const dataFiltered = applyFilter({
@@ -510,7 +520,7 @@ export function StudentsListView() {
             />
 
             <Scrollbar>
-              <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
+              <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1280 }}>
                 <TableHeadCustom
                   order={table.order}
                   orderBy={table.orderBy}
