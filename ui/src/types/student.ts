@@ -65,6 +65,8 @@ export type IStudentItem = {
   levelName?: string;
   levelTeacher?: string;
   levelAdmin?: string;
+  /** UI-only: true when the student has an active, overdue course/level enrollment. */
+  isLate?: boolean;
 };
 
 export type IStudentTableFilters = {

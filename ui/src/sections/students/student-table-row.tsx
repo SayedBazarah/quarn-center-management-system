@@ -20,6 +20,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { useTranslate } from 'src/locales';
 
+import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomPopover } from 'src/components/custom-popover';
@@ -141,9 +142,16 @@ export function StudentTableRow({
             </Avatar>
 
             <Stack sx={{ typography: 'body2', flex: '1 1 auto', alignItems: 'flex-start' }}>
-              <Link component={RouterLink} href={detailsHref} color="inherit" sx={{ cursor: 'pointer' }}>
-                {row.name}
-              </Link>
+              <Box sx={{ gap: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+                <Link component={RouterLink} href={detailsHref} color="inherit" sx={{ cursor: 'pointer' }}>
+                  {row.name}
+                </Link>
+                {row.isLate && (
+                  <Label variant="soft" color="error">
+                    {t('row.late')}
+                  </Label>
+                )}
+              </Box>
               <Box component="span" sx={{ color: 'text.disabled' }}>
                 {row.phone}
               </Box>

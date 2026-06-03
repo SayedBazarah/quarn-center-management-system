@@ -76,7 +76,8 @@
     }
   },
   "row": {
-    "reReview": "إعادة المراجعة"
+    "reReview": "إعادة المراجعة",
+    "late": "متأخر"
   },
   "statusLabels": {
     "PENDING": "قيد المراجعة",

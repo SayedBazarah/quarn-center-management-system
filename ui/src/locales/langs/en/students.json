@@ -76,7 +76,8 @@
     }
   },
   "row": {
-    "reReview": "Re-review"
+    "reReview": "Re-review",
+    "late": "Late"
   },
   "statusLabels": {
     "PENDING": "Pending",

@@ -136,16 +136,25 @@ export function StudentsListView() {
   // the Branch filter (or no branch is selected), so other branches' shifts
   // (e.g. same concept, different name) don't clutter the list.
   const shiftOptions = useMemo(() => {
-    const map = new Map<string, { name: string; branchId: string }>();
+    const map = new Map<string, { name: string; branchId: string; branchName: string }>();
     students.forEach((s) => {
       if (s.shiftId?._id) {
-        map.set(s.shiftId._id, { name: s.shiftId.name, branchId: s.branchId?._id ?? '' });
+        map.set(s.shiftId._id, {
+          name: s.shiftId.name,
+          branchId: s.branchId?._id ?? '',
+          branchName: s.branchId?.name ?? '',
+        });
       }
     });
     const branchSel = currentFilters.branch;
     return [...map.entries()]
       .filter(([, info]) => branchSel.length === 0 || branchSel.includes(info.branchId))
-      .map(([value, info]) => ({ value, label: info.name }));
+      // Label includes the branch so same-named shifts across branches are clear,
+      // e.g. "فترة صباحية (فرع رئيسي)".
+      .map(([value, info]) => ({
+        value,
+        label: info.branchName ? `${info.name} (${info.branchName})` : info.name,
+      }));
   }, [students, currentFilters.branch]);
 
   // When the branch selection narrows the available shifts, drop any selected
@@ -275,8 +284,9 @@ export function StudentsListView() {
         levelName: levelByStudent.get(s.id)?.name ?? '',
         levelTeacher: levelStaffByStudent.get(s.id)?.teacher ?? '',
         levelAdmin: levelStaffByStudent.get(s.id)?.admin ?? '',
+        isLate: lateStudentIds.has(s.id),
       })),
-    [tableData, levelByStudent, levelStaffByStudent]
+    [tableData, levelByStudent, levelStaffByStudent, lateStudentIds]
   );
 
   const dataFiltered = applyFilter({
