@@ -74,6 +74,9 @@ export const PERMISSIONS = [
 
   // Reports (pass 2)
   { code: 'READ.REPORTS', name: 'View reports', group: 'Reports' },
+  // Financial report — restricted to Owner + Accountant (separate from the
+  // general operational reports above).
+  { code: 'READ.FINANCE', name: 'View financial reports', group: 'Reports' },
 ] as const satisfies readonly PermissionDef[];
 
 export type PermissionCode = (typeof PERMISSIONS)[number]['code'];

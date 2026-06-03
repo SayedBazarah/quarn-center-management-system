@@ -39,7 +39,7 @@ export class ReportsController {
   }
 
   @Get('finance')
-  @RequirePermissions('READ.REPORTS')
+  @RequirePermissions('READ.FINANCE')
   @ApiOperation({ summary: 'Money collected today / in range / all-time + current month expected-vs-collected + recent payments' })
   finance(@Query(new ZodQueryPipe(reportRangeQuerySchema)) query: ReportRangeQuery) {
     return this.reportsService.financeReport(query);

@@ -95,6 +95,8 @@ export function useNavData(): NavSectionProps['data'] {
   const canReadCourse = has('READ.COURSE');
   const canReadPayment = has('READ.PAYMENT');
   const canReadReports = has('READ.REPORTS');
+  // The financial report is restricted to Owner + Accountant.
+  const canReadFinance = has('READ.FINANCE');
 
   return useMemo(() => {
     const students = { title: t('items.students'), path: paths.dashboard.students, icon: ICONS.user };
@@ -138,32 +140,40 @@ export function useNavData(): NavSectionProps['data'] {
       },
     ];
 
-    if (canReadReports) {
-      sections.push({
-        subheader: t('reports:groupTitle'),
-        items: [
-          {
-            title: t('reports:students.title'),
-            path: paths.dashboard.reports.students,
-            icon: ICONS.analytics,
-          },
-          {
-            title: t('reports:branches.title'),
-            path: paths.dashboard.reports.branches,
-            icon: ICONS.banking,
-          },
-          {
-            title: t('reports:staff.title'),
-            path: paths.dashboard.reports.staff,
-            icon: ICONS.user,
-          },
-          {
-            title: t('reports:finance.title'),
-            path: paths.dashboard.reports.finance,
-            icon: ICONS.banking,
-          },
-        ],
-      });
+    // Finance is gated separately (Owner + Accountant); the rest share READ.REPORTS.
+    const reportItems = [
+      ...(canReadReports
+        ? [
+            {
+              title: t('reports:students.title'),
+              path: paths.dashboard.reports.students,
+              icon: ICONS.analytics,
+            },
+            {
+              title: t('reports:branches.title'),
+              path: paths.dashboard.reports.branches,
+              icon: ICONS.banking,
+            },
+            {
+              title: t('reports:staff.title'),
+              path: paths.dashboard.reports.staff,
+              icon: ICONS.user,
+            },
+          ]
+        : []),
+      ...(canReadFinance
+        ? [
+            {
+              title: t('reports:finance.title'),
+              path: paths.dashboard.reports.finance,
+              icon: ICONS.banking,
+            },
+          ]
+        : []),
+    ];
+
+    if (reportItems.length) {
+      sections.push({ subheader: t('reports:groupTitle'), items: reportItems });
     }
 
     return sections;
@@ -177,5 +187,6 @@ export function useNavData(): NavSectionProps['data'] {
     canReadCourse,
     canReadPayment,
     canReadReports,
+    canReadFinance,
   ]);
 }

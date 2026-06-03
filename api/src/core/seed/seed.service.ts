@@ -115,6 +115,9 @@ export class SeedService implements OnModuleInit {
       // pendingChange/PENDING approval flow in StudentsService) AND mark
       // attendance for students they actively teach.
       Teacher: ['CREATE.STUDENT', 'UPDATE.STUDENT', 'MARK.ATTENDANCE'],
+      // The financial report is restricted to Accountant (+ Owner via
+      // super-admin) — added after the role was first seeded.
+      Accountant: ['READ.FINANCE'],
     };
 
     // Also reconcile MARK.ATTENDANCE for Admin + Supervisor (added later than

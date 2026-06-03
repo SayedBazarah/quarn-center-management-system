@@ -114,6 +114,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       'COLLECT.SUBSCRIPTION',
       'GRANT.SCHOLARSHIP',
       'READ.REPORTS',
+      'READ.FINANCE',
     ],
   },
 ];

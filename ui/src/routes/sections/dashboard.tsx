@@ -57,6 +57,16 @@ function FrontDeskRedirect({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * Guards the financial report — only Owner + Accountant (READ.FINANCE) may reach
+ * it, even by typing the URL. Anyone else is sent to the dashboard root.
+ */
+function RequireFinance({ children }: { children: React.ReactNode }) {
+  const { has } = usePermissions();
+  if (!has('READ.FINANCE')) return <Navigate to={paths.dashboard.root} replace />;
+  return <>{children}</>;
+}
+
 const dashboardLayout = () => (
   <DashboardLayout>
     <SuspenseOutlet />
@@ -160,9 +170,9 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: 'reports/finance',
         element: (
-          <FrontDeskRedirect>
+          <RequireFinance>
             <ReportsFinancePage />
-          </FrontDeskRedirect>
+          </RequireFinance>
         ),
       },
     ],
