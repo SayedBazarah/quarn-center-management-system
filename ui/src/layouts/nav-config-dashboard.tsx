@@ -107,38 +107,37 @@ export function useNavData(): NavSectionProps['data'] {
       return [{ subheader: t('subheaders.management'), items: [students, courses] }];
     }
 
-    const sections: NavSectionProps['data'] = [
-      {
-        subheader: t('subheaders.overview'),
-        items: [
-          {
-            title: t('items.analytics'),
-            path: paths.dashboard.analytics,
-            icon: ICONS.analytics,
-            info: <Label>v{CONFIG.appVersion}</Label>,
-          },
-        ],
-      },
-      {
-        subheader: t('subheaders.management'),
-        items: [
-          ...(canReadStudent ? [students] : []),
-          ...(canApprove
-            ? [{ title: t('items.approvals'), path: paths.dashboard.approvals, icon: ICONS.order }]
-            : []),
-          ...(canReadUser
-            ? [{ title: t('items.users'), path: paths.dashboard.users, icon: ICONS.lock }]
-            : []),
-          ...(canReadBranch
-            ? [{ title: t('items.branches'), path: paths.dashboard.branches, icon: ICONS.banking }]
-            : []),
-          ...(canReadCourse ? [courses] : []),
-          ...(canReadPayment
-            ? [{ title: t('items.subscriptions'), path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
-            : []),
-        ],
-      },
-    ];
+    const overviewSection = {
+      subheader: t('subheaders.overview'),
+      items: [
+        {
+          title: t('items.analytics'),
+          path: paths.dashboard.analytics,
+          icon: ICONS.analytics,
+          info: <Label>v{CONFIG.appVersion}</Label>,
+        },
+      ],
+    };
+
+    const managementSection = {
+      subheader: t('subheaders.management'),
+      items: [
+        ...(canReadStudent ? [students] : []),
+        ...(canApprove
+          ? [{ title: t('items.approvals'), path: paths.dashboard.approvals, icon: ICONS.order }]
+          : []),
+        ...(canReadUser
+          ? [{ title: t('items.users'), path: paths.dashboard.users, icon: ICONS.lock }]
+          : []),
+        ...(canReadBranch
+          ? [{ title: t('items.branches'), path: paths.dashboard.branches, icon: ICONS.banking }]
+          : []),
+        ...(canReadCourse ? [courses] : []),
+        ...(canReadPayment
+          ? [{ title: t('items.subscriptions'), path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
+          : []),
+      ],
+    };
 
     // Finance is gated separately (Owner + Accountant); the rest share READ.REPORTS.
     const reportItems = [
@@ -172,11 +171,12 @@ export function useNavData(): NavSectionProps['data'] {
         : []),
     ];
 
-    if (reportItems.length) {
-      sections.push({ subheader: t('reports:groupTitle'), items: reportItems });
-    }
+    // Reports sit above Management (below the Overview/analytics landing).
+    const reportsSection = reportItems.length
+      ? [{ subheader: t('reports:groupTitle'), items: reportItems }]
+      : [];
 
-    return sections;
+    return [overviewSection, ...reportsSection, managementSection];
   }, [
     t,
     frontDeskOnly,
