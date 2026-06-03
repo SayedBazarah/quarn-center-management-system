@@ -132,13 +132,31 @@ export function StudentsListView() {
   // Key by shift _id (not name) so a renamed shift shows once with its current
   // name. Matching by name would list both old and new after a rename, because
   // shifts are per-branch documents and the same name can diverge across them.
+  // Scoped to the selected branch(es): a shift only appears when its branch is in
+  // the Branch filter (or no branch is selected), so other branches' shifts
+  // (e.g. same concept, different name) don't clutter the list.
   const shiftOptions = useMemo(() => {
-    const map = new Map<string, string>();
+    const map = new Map<string, { name: string; branchId: string }>();
     students.forEach((s) => {
-      if (s.shiftId?._id) map.set(s.shiftId._id, s.shiftId.name);
+      if (s.shiftId?._id) {
+        map.set(s.shiftId._id, { name: s.shiftId.name, branchId: s.branchId?._id ?? '' });
+      }
     });
-    return [...map.entries()].map(([value, label]) => ({ value, label }));
-  }, [students]);
+    const branchSel = currentFilters.branch;
+    return [...map.entries()]
+      .filter(([, info]) => branchSel.length === 0 || branchSel.includes(info.branchId))
+      .map(([value, info]) => ({ value, label: info.name }));
+  }, [students, currentFilters.branch]);
+
+  // When the branch selection narrows the available shifts, drop any selected
+  // shift that's no longer in scope (otherwise it would filter invisibly).
+  useEffect(() => {
+    const valid = new Set(shiftOptions.map((o) => o.value));
+    const pruned = currentFilters.shift.filter((id) => valid.has(id));
+    if (pruned.length !== currentFilters.shift.length) {
+      filters.setState({ shift: pruned });
+    }
+  }, [shiftOptions, currentFilters.shift, filters]);
 
   // Admin/teacher options + per-student lookup maps, built from enrollments.
   const { adminOptions, teacherOptions, studentAdmins, studentTeachers } = useMemo(() => {
