@@ -50,25 +50,23 @@ export function useGetAllEnrollments() {
   const [enrollments, setEnrollments] = useState<IEnrollmentItem[]>([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    let active = true;
+  const fetchAll = useCallback(async () => {
     setLoading(true);
-    (async () => {
-      try {
-        const res = await axios.get<any[]>(endpoints.enrollments);
-        if (active) setEnrollments((res.data ?? []).map(withId));
-      } catch {
-        if (active) setEnrollments([]);
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
+    try {
+      const res = await axios.get<any[]>(endpoints.enrollments);
+      setEnrollments((res.data ?? []).map(withId));
+    } catch {
+      setEnrollments([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return { enrollments, loading };
+  useEffect(() => {
+    fetchAll();
+  }, [fetchAll]);
+
+  return { enrollments, loading, refetch: fetchAll };
 }
 
 /**

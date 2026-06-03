@@ -14,7 +14,12 @@
       "absentConfirmContent": "Mark <strong>{{count}}</strong> selected student(s) absent for today?",
       "absentAction": "Register absent",
       "absentSuccess": "{{count}} student(s) marked absent today",
-      "absentFailed": "Failed to register absence"
+      "absentFailed": "Failed to register absence",
+      "moveTooltip": "Change level teacher/admin",
+      "moveSuccess": "Updated the level assignment for {{count}} student(s)",
+      "moveSkipped": "{{count}} selected student(s) had no active level and were skipped",
+      "moveNoLevel": "None of the selected students have an active level to update",
+      "moveFailed": "Failed to update the level assignment"
     },
     "columns": {
       "student": "Student",
@@ -186,6 +191,14 @@
       "collectedBy": "Collected by {{name}}",
       "reasonPrefix": "Reason: {{reason}}"
     }
+  },
+  "moveDialog": {
+    "title": "Change level teacher/admin",
+    "subtitle": "Apply a new teacher and/or admin to the active level of {{count}} selected student(s). Leave a field on \"No change\" to keep it as is.",
+    "teacher": "Teacher",
+    "admin": "Admin",
+    "noChange": "No change",
+    "submit": "Apply"
   },
   "enrollDialog": {
     "title": "Enroll to course",

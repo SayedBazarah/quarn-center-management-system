@@ -23,9 +23,14 @@ import { today } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useGetAllEnrollments } from 'src/actions/enrollment';
 import { markAbsent, useGetAbsentToday } from 'src/actions/attendance';
-import { deleteStudent, reviewStudent, useGetStudents } from 'src/actions/student';
+import { updateEnrollment, useGetAllEnrollments } from 'src/actions/enrollment';
+import {
+  deleteStudent,
+  reviewStudent,
+  useGetStudents,
+  useStudentFormOptions,
+} from 'src/actions/student';
 
 import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
@@ -50,6 +55,7 @@ import { usePermissions } from 'src/auth/hooks';
 
 import { getLateBadge } from '../enrollment-utils';
 import { StudentTableRow } from '../student-table-row';
+import { StudentMoveDialog } from '../student-move-dialog';
 import { StudentFormDialog } from '../student-form-dialog';
 import { StudentTableToolbar } from '../student-table-toolbar';
 
@@ -59,6 +65,8 @@ export function StudentsListView() {
   const { t } = useTranslate(['students', 'common']);
   const { has } = usePermissions();
   const canMarkAbsent = has('MARK.ATTENDANCE');
+  // Reassigning the level's teacher/admin is an enrollment update.
+  const canMove = has('UPDATE.ENROLLMENT');
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { id: 'name', label: t('list.columns.student') },
@@ -73,11 +81,15 @@ export function StudentsListView() {
   const confirmDialog = useBoolean();
   const absentConfirm = useBoolean();
   const createDialog = useBoolean();
+  const moveDialog = useBoolean();
 
   const { students, loading, error, refetch } = useGetStudents();
   // Admin & teacher live on enrollments, not the student — load them to power
   // those two filters (and to derive their dropdown options).
-  const { enrollments } = useGetAllEnrollments();
+  const { enrollments, refetch: refetchEnrollments } = useGetAllEnrollments();
+  // Full active staff lists for the bulk "Move" dialog (all branches — selected
+  // students may span several). Only fetched for users who can reassign.
+  const { admins: moveAdmins, teachers: moveTeachers } = useStudentFormOptions(canMove);
   // Student ids absent today (visibility-scoped by the API) — drives the
   // "Absent today" view tab.
   const { absentIds, refetch: refetchAbsent } = useGetAbsentToday();
@@ -159,10 +171,13 @@ export function StudentsListView() {
   // A student's "level" is the level-course (course.isLevel) they're enrolled in.
   // Build studentId → { id, name } (prefer the ACTIVE one, else the most recent),
   // plus the level dropdown options — all from enrollments (no extra request).
-  const { levelByStudent, levelOptions } = useMemo(() => {
+  const { levelByStudent, levelOptions, levelEnrollmentByStudent } = useMemo(() => {
     const map = new Map<string, { id: string; name: string }>();
     const seenActive = new Set<string>();
     const opts = new Map<string, string>();
+    // studentId → id of their OPEN (active/pending) level enrollment — the one a
+    // bulk "Move" reassigns. At most one per student (one open enrollment/type).
+    const openLevelEnrollment = new Map<string, string>();
 
     enrollments.forEach((e) => {
       const course = e.courseId;
@@ -171,6 +186,11 @@ export function StudentsListView() {
 
       const sid = typeof e.studentId === 'string' ? e.studentId : e.studentId?._id;
       if (!sid) return;
+
+      if (e.status === 'ACTIVE' || e.status === 'PENDING') {
+        openLevelEnrollment.set(sid, e._id);
+      }
+
       // First ACTIVE wins; otherwise keep the first seen (enrollments come sorted
       // newest-first from the API) until an ACTIVE one shows up.
       const isActive = e.status === 'ACTIVE';
@@ -185,6 +205,7 @@ export function StudentsListView() {
     return {
       levelByStudent: map,
       levelOptions: [...opts].map(([value, label]) => ({ value, label })),
+      levelEnrollmentByStudent: openLevelEnrollment,
     };
   }, [enrollments]);
 
@@ -296,6 +317,35 @@ export function StudentsListView() {
       toast.error(err instanceof Error ? err.message : t('list.bulk.absentFailed'));
     }
   }, [table, t, refetchAbsent]);
+
+  // Bulk-reassign the level teacher and/or admin for the selected students.
+  // Targets each student's OPEN level enrollment; students without one are
+  // skipped (and reported). For non-approvers the change is queued for approval.
+  const handleMoveRows = useCallback(
+    async (values: { teacherId?: string; adminId?: string }) => {
+      const targetIds = table.selected
+        .map((sid) => levelEnrollmentByStudent.get(sid))
+        .filter((id): id is string => !!id);
+      const skipped = table.selected.length - targetIds.length;
+
+      if (targetIds.length === 0) {
+        toast.error(t('list.bulk.moveNoLevel'));
+        return;
+      }
+
+      try {
+        await Promise.all(targetIds.map((id) => updateEnrollment(id, values)));
+        toast.success(t('list.bulk.moveSuccess', { count: targetIds.length }));
+        if (skipped > 0) toast.warning(t('list.bulk.moveSkipped', { count: skipped }));
+        moveDialog.onFalse();
+        table.onSelectAllRows(false, []);
+        refetchEnrollments();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : t('list.bulk.moveFailed'));
+      }
+    },
+    [table, levelEnrollmentByStudent, moveDialog, refetchEnrollments, t]
+  );
 
   const handleFilterView = useCallback(
     (_event: React.SyntheticEvent, newValue: string) => {
@@ -443,6 +493,13 @@ export function StudentsListView() {
                       </IconButton>
                     </Tooltip>
                   )}
+                  {canMove && (
+                    <Tooltip title={t('list.bulk.moveTooltip')}>
+                      <IconButton color="info" onClick={moveDialog.onTrue}>
+                        <Iconify icon="solar:transfer-horizontal-bold-duotone" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   <Tooltip title={t('common:actions.delete')}>
                     <IconButton color="primary" onClick={confirmDialog.onTrue}>
                       <Iconify icon="solar:trash-bin-trash-bold" />
@@ -521,6 +578,15 @@ export function StudentsListView() {
           createDialog.onFalse();
           refetch();
         }}
+      />
+
+      <StudentMoveDialog
+        open={moveDialog.value}
+        onClose={moveDialog.onFalse}
+        count={table.selected.length}
+        admins={moveAdmins}
+        teachers={moveTeachers}
+        onSubmit={handleMoveRows}
       />
 
       {renderConfirmDialog()}
