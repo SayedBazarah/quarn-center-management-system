@@ -68,10 +68,11 @@ export type IStudentItem = {
 export type IStudentTableFilters = {
   name: string;
   status: string;
-  branch: string;
-  shift: string;
-  admin: string;
-  teacher: string;
+  // Multi-select filters — empty array means "no filter" (show all).
+  branch: string[];
+  shift: string[];
+  admin: string[];
+  teacher: string[];
   level: string;
 };
 

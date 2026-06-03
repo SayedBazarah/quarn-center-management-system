@@ -103,10 +103,10 @@ export function StudentsListView() {
   const filters = useSetState<IStudentTableFilters>({
     name: '',
     status: 'all',
-    branch: 'all',
-    shift: 'all',
-    admin: 'all',
-    teacher: 'all',
+    branch: [],
+    shift: [],
+    admin: [],
+    teacher: [],
     level: 'all',
   });
   const currentFilters: IStudentTableFilters = filters.state;
@@ -568,21 +568,29 @@ function applyFilter({
     data = data.filter((student) => lateStudentIds.has(student.id));
   }
 
-  if (branch !== 'all') {
-    data = data.filter((student) => student.branchId?._id === branch);
+  // Multi-select filters: an empty array means "no filter". A student matches if
+  // its value is among the selected ones (OR within a filter).
+  if (branch.length) {
+    data = data.filter((student) => !!student.branchId && branch.includes(student.branchId._id));
   }
 
-  if (shift !== 'all') {
-    data = data.filter((student) => student.shiftId?.name === shift);
+  if (shift.length) {
+    data = data.filter((student) => !!student.shiftId && shift.includes(student.shiftId.name));
   }
 
   // Admin/teacher come from the student's enrollments (one student → many).
-  if (admin !== 'all') {
-    data = data.filter((student) => studentAdmins.get(student.id)?.has(admin));
+  if (admin.length) {
+    data = data.filter((student) => {
+      const ids = studentAdmins.get(student.id);
+      return !!ids && admin.some((a) => ids.has(a));
+    });
   }
 
-  if (teacher !== 'all') {
-    data = data.filter((student) => studentTeachers.get(student.id)?.has(teacher));
+  if (teacher.length) {
+    data = data.filter((student) => {
+      const ids = studentTeachers.get(student.id);
+      return !!ids && teacher.some((tch) => ids.has(tch));
+    });
   }
 
   // Level lives on the membership, merged onto the row as `levelId`.
