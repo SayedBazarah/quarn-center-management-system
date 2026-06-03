@@ -2,13 +2,13 @@ import type { Theme, SxProps } from '@mui/material/styles';
 import type { TablePaginationProps } from '@mui/material/TablePagination';
 
 import Box from '@mui/material/Box';
-import Switch from '@mui/material/Switch';
 import TablePagination from '@mui/material/TablePagination';
-import FormControlLabel from '@mui/material/FormControlLabel';
 
 // ----------------------------------------------------------------------
 
 export type TablePaginationCustomProps = TablePaginationProps & {
+  // Kept for call-site compatibility; the compact/dense toggle is intentionally
+  // not rendered (compact mode is always off).
   dense?: boolean;
   sx?: SxProps<Theme>;
   onChangeDense?: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -29,25 +29,6 @@ export function TablePaginationCustom({
         {...other}
         sx={{ borderTopColor: 'transparent' }}
       />
-
-      {onChangeDense && (
-        <FormControlLabel
-          label="Dense"
-          control={
-            <Switch
-              checked={dense}
-              onChange={onChangeDense}
-              slotProps={{ input: { id: 'dense-switch' } }}
-            />
-          }
-          sx={{
-            pl: 2,
-            py: 1.5,
-            top: 0,
-            position: { sm: 'absolute' },
-          }}
-        />
-      )}
     </Box>
   );
 }

@@ -39,7 +39,8 @@ export type UseTableProps = {
 };
 
 export function useTable(props?: UseTableProps): UseTableReturn {
-  const [dense, setDense] = useState(props?.defaultDense ?? true);
+  // Compact/dense mode is off by default (the toggle was removed from the UI).
+  const [dense, setDense] = useState(props?.defaultDense ?? false);
 
   const [page, setPage] = useState(props?.defaultCurrentPage ?? 0);
 
