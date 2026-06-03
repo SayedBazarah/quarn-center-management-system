@@ -14,6 +14,8 @@ export type ICourseItem = {
   order: number;
   description?: string;
   isActive: boolean;
+  /** A course flagged as a complete "level" (levels & courses share this model). */
+  isLevel: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -21,6 +23,8 @@ export type ICourseItem = {
 export type ICourseTableFilters = {
   name: string;
   status: string;
+  /** 'all' | 'level' | 'course' — narrows by the isLevel flag. */
+  type: string;
 };
 
 export type ICourseCreateInput = {
@@ -31,4 +35,5 @@ export type ICourseCreateInput = {
   order: number;
   description?: string;
   isActive: boolean;
+  isLevel: boolean;
 };

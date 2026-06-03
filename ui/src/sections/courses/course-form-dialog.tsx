@@ -40,6 +40,7 @@ function makeCourseFormSchema(t: TFn) {
     order: zod.coerce.number().int(),
     description: zod.string().optional(),
     isActive: zod.boolean(),
+    isLevel: zod.boolean(),
   });
 }
 
@@ -54,6 +55,7 @@ const emptyValues: CourseFormSchemaType = {
   order: 0,
   description: '',
   isActive: true,
+  isLevel: false,
 };
 
 function toFormValues(course?: ICourseItem): CourseFormSchemaType {
@@ -66,6 +68,7 @@ function toFormValues(course?: ICourseItem): CourseFormSchemaType {
     order: course.order ?? 0,
     description: course.description ?? '',
     isActive: course.isActive,
+    isLevel: course.isLevel ?? false,
   };
 }
 
@@ -187,6 +190,8 @@ export function CourseFormDialog({ open, onClose, onSuccess, currentCourse }: Pr
               multiline
               rows={3}
             />
+
+            <Field.Switch name="isLevel" label={t('dialog.fields.isLevel')} />
 
             <Field.Switch name="isActive" label={t('dialog.fields.active')} />
           </Box>

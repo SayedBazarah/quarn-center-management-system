@@ -8,8 +8,6 @@ import { Shift, ShiftSchema } from '../../models/shift.schema';
 import { Course, CourseSchema } from '../../models/course.schema';
 import { Student, StudentSchema } from '../../models/student.schema';
 import { Enrollment, EnrollmentSchema } from '../../models/enrollment.schema';
-import { Level, LevelSchema } from '../../models/level.schema';
-import { LevelMembership, LevelMembershipSchema } from '../../models/level-membership.schema';
 import { Payment, PaymentSchema } from '../../models/payment.schema';
 import { Attendance, AttendanceSchema } from '../../models/attendance.schema';
 import { ActivityLog, ActivityLogSchema } from '../../models/activity-log.schema';
@@ -31,8 +29,6 @@ import { ActivityLog, ActivityLogSchema } from '../../models/activity-log.schema
       { name: Course.name, schema: CourseSchema },
       { name: Student.name, schema: StudentSchema },
       { name: Enrollment.name, schema: EnrollmentSchema },
-      { name: Level.name, schema: LevelSchema },
-      { name: LevelMembership.name, schema: LevelMembershipSchema },
       { name: Payment.name, schema: PaymentSchema },
       { name: Attendance.name, schema: AttendanceSchema },
       { name: ActivityLog.name, schema: ActivityLogSchema },

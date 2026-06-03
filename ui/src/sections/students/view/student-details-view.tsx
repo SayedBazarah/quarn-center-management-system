@@ -108,15 +108,11 @@ export function StudentDetailsView({ id }: Props) {
       ? student.status === 'REJECTED' || student.status === 'DROPOUT'
       : student.status === 'REJECTED' && !!student.createdBy && student.createdBy === userId);
 
-  // The Payments tab is for fee-handling roles (Owner/Admin/Accountant); the
-  // Level tab needs READ.LEVEL (Owner/Admin). Hide each from roles that lack the
-  // permission (e.g. Supervisor/Teacher).
+  // The Payments tab is for fee-handling roles (Owner/Admin/Accountant); hide it
+  // from roles that lack the permission. The Level tab is just enrollments in
+  // level-courses, so it follows the same visibility as the Courses tab.
   const canReadPayment = has('READ.PAYMENT');
-  const canReadLevel = has('READ.LEVEL');
-  const visibleTabs = TABS.filter(
-    (tab) =>
-      (tab.value !== 'payments' || canReadPayment) && (tab.value !== 'level' || canReadLevel)
-  );
+  const visibleTabs = TABS.filter((tab) => tab.value !== 'payments' || canReadPayment);
 
   return (
     <DashboardContent>
@@ -190,7 +186,7 @@ export function StudentDetailsView({ id }: Props) {
 
       {tabs.value === 'info' && <StudentDetailsInfo student={student} />}
       {tabs.value === 'courses' && <StudentDetailsCourses student={student} />}
-      {tabs.value === 'level' && canReadLevel && <StudentDetailsLevel student={student} />}
+      {tabs.value === 'level' && <StudentDetailsLevel student={student} />}
       {tabs.value === 'payments' && canReadPayment && <StudentDetailsPayments student={student} />}
       {tabs.value === 'calendar' && <StudentDetailsCalendar student={student} />}
       {tabs.value === 'logs' && <StudentDetailsLogs student={student} />}

@@ -113,11 +113,12 @@ export class DemoSeedService {
   }
 
   private async seedCourses() {
+    // Some entries are complete "levels" (isLevel), the rest are plain courses.
     const defs = [
-      { name: 'Noorani Qaida', duration: 3, durationUnit: DurationUnit.MONTH, price: 0, order: 1 },
-      { name: 'Tajweed', duration: 6, durationUnit: DurationUnit.MONTH, price: 500, order: 2 },
-      { name: 'Hifz (Memorization)', duration: 24, durationUnit: DurationUnit.MONTH, price: 800, order: 3 },
-      { name: 'Tafsir', duration: 12, durationUnit: DurationUnit.MONTH, price: 600, order: 4 },
+      { name: 'Noorani Qaida', duration: 3, durationUnit: DurationUnit.MONTH, price: 0, order: 1, isLevel: true },
+      { name: 'Tajweed', duration: 6, durationUnit: DurationUnit.MONTH, price: 500, order: 2, isLevel: false },
+      { name: 'Hifz (Memorization)', duration: 24, durationUnit: DurationUnit.MONTH, price: 800, order: 3, isLevel: true },
+      { name: 'Tafsir', duration: 12, durationUnit: DurationUnit.MONTH, price: 600, order: 4, isLevel: false },
     ];
     const courses = await Promise.all(
       defs.map((d) => this.upsert(this.courseModel, { name: d.name }, { ...d, isActive: true })),

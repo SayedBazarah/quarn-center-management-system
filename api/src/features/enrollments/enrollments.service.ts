@@ -47,7 +47,7 @@ export class EnrollmentsService {
           { path: 'shiftId', select: 'name' },
         ],
       })
-      .populate('courseId', 'name duration durationUnit price')
+      .populate('courseId', 'name duration durationUnit price isLevel')
       .populate('adminId', 'name username')
       .populate('teacherId', 'name username')
       .populate('notes.authorId', 'name')
@@ -83,7 +83,7 @@ export class EnrollmentsService {
           { path: 'shiftId', select: 'name' },
         ],
       })
-      .populate('courseId', 'name duration durationUnit price')
+      .populate('courseId', 'name duration durationUnit price isLevel')
       .populate('adminId', 'name username')
       .populate('teacherId', 'name username')
       .populate('pendingChange.adminId', 'name username')
@@ -97,7 +97,7 @@ export class EnrollmentsService {
     const enrollment = await this.enrollmentModel
       .findById(id)
       .populate('studentId', 'name phone')
-      .populate('courseId', 'name duration durationUnit price')
+      .populate('courseId', 'name duration durationUnit price isLevel')
       .populate('adminId', 'name username')
       .populate('teacherId', 'name username')
       .populate('notes.authorId', 'name')
@@ -109,7 +109,7 @@ export class EnrollmentsService {
   async create(dto: CreateEnrollmentDto, actor: AuthUser) {
     const [student, course] = await Promise.all([
       this.studentModel.findById(dto.studentId).select('branchId status').lean(),
-      this.courseModel.exists({ _id: dto.courseId }),
+      this.courseModel.findById(dto.courseId).select('isLevel').lean(),
     ]);
     if (!student) throw new BadRequestException('Student does not exist');
     if (!course) throw new BadRequestException('Course does not exist');
@@ -126,16 +126,26 @@ export class EnrollmentsService {
 
     await this.assertStaff(dto.adminId, dto.teacherId);
 
-    // One open enrollment at a time: the student's current enrollment must be
-    // finished (completed/dropped) — or a pending one resolved — before they can
-    // be enrolled in a new course.
-    const openEnrollment = await this.enrollmentModel.exists({
-      studentId: dto.studentId,
-      status: { $in: [EnrollmentStatus.ACTIVE, EnrollmentStatus.PENDING] },
-    });
-    if (openEnrollment) {
+    // One open enrollment per type: a student may have one open level AND one
+    // open course at a time. The current open enrollment of the SAME type
+    // (level vs course) must be finished (completed/dropped) — or a pending one
+    // resolved — before they can be enrolled in another of that type.
+    const isLevel = !!course.isLevel;
+    const openEnrollments = await this.enrollmentModel
+      .find({
+        studentId: dto.studentId,
+        status: { $in: [EnrollmentStatus.ACTIVE, EnrollmentStatus.PENDING] },
+      })
+      .populate('courseId', 'isLevel')
+      .lean();
+    const sameTypeOpen = openEnrollments.some(
+      (e) => !!(e.courseId as any)?.isLevel === isLevel,
+    );
+    if (sameTypeOpen) {
       throw new ConflictException(
-        'Student already has an active or pending enrollment. Resolve it before enrolling in a new course.',
+        isLevel
+          ? 'Student already has an active or pending level. Resolve it before enrolling in a new level.'
+          : 'Student already has an active or pending course enrollment. Resolve it before enrolling in a new course.',
       );
     }
 

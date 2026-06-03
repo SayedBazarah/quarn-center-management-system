@@ -25,9 +25,12 @@ import { StudentEnrollmentCard } from './student-enrollment-card';
 
 // ----------------------------------------------------------------------
 
-type Props = { student: IStudentItem };
+// `isLevel` flips this tab between the two flavors of enrollment: regular courses
+// (false) and complete "levels" (true). Both share the enrollment model/UI —
+// only the course's `isLevel` flag and the labels differ.
+type Props = { student: IStudentItem; isLevel?: boolean };
 
-export function StudentDetailsCourses({ student }: Props) {
+export function StudentDetailsCourses({ student, isLevel = false }: Props) {
   const { t } = useTranslate('students');
   const enrollDialog = useBoolean();
 
@@ -39,25 +42,31 @@ export function StudentDetailsCourses({ student }: Props) {
   // Owner enroll directly; Supervisor's enrollments are queued for approval).
   const canEnroll = has('CREATE.ENROLLMENT');
 
+  // Translation key prefix — the Level tab reuses parallel `details.level.*` keys.
+  const tk = (key: string) => t(`${isLevel ? 'details.level' : 'details.courses'}.${key}`);
+
   useEffect(() => {
     if (error) toast.error(error);
   }, [error]);
 
-  const openCourseIds = enrollments
+  // Only this flavor (level vs course) of the student's enrollments.
+  const typedEnrollments = enrollments.filter((e) => !!e.courseId?.isLevel === isLevel);
+
+  const openCourseIds = typedEnrollments
     .filter((e) => (e.status === 'ACTIVE' || e.status === 'PENDING') && e.courseId?._id)
     .map((e) => e.courseId!._id);
 
-  // A student can only have one open enrollment at a time — the current one must
-  // be finished (completed/dropped) or resolved before enrolling in a new course.
+  // One open enrollment per type — the current one (of this flavor) must be
+  // finished (completed/dropped) or resolved before enrolling in a new one.
   // A student must also be accepted (active) before they can be enrolled at all.
-  const hasOpenEnrollment = enrollments.some(
+  const hasOpenEnrollment = typedEnrollments.some(
     (e) => e.status === 'ACTIVE' || e.status === 'PENDING'
   );
   const studentActive = student.status === 'ACTIVE';
   const enrollDisabledReason = !studentActive
-    ? t('details.courses.blockedNotActive')
+    ? tk('blockedNotActive')
     : hasOpenEnrollment
-      ? t('details.courses.blockedFinishFirst')
+      ? tk('blockedFinishFirst')
       : '';
 
   // Only staff who work in the student's branch can be assigned (staff may
@@ -80,7 +89,7 @@ export function StudentDetailsCourses({ student }: Props) {
                 onClick={enrollDialog.onTrue}
                 disabled={!!enrollDisabledReason}
               >
-                {t('details.courses.enroll')}
+                {tk('enroll')}
               </Button>
             </Box>
           </Tooltip>
@@ -89,17 +98,17 @@ export function StudentDetailsCourses({ student }: Props) {
 
       {loading ? (
         <LoadingScreen />
-      ) : enrollments.length === 0 ? (
+      ) : typedEnrollments.length === 0 ? (
         <Card>
           <EmptyContent
-            title={t('details.courses.emptyTitle')}
-            description={t('details.courses.emptySubtitle')}
+            title={tk('emptyTitle')}
+            description={tk('emptySubtitle')}
             sx={{ py: 8 }}
           />
         </Card>
       ) : (
         <Stack spacing={3}>
-          {enrollments.map((enrollment) => (
+          {typedEnrollments.map((enrollment) => (
             <StudentEnrollmentCard
               key={enrollment.id}
               enrollment={enrollment}
@@ -115,6 +124,7 @@ export function StudentDetailsCourses({ student }: Props) {
         open={enrollDialog.value}
         onClose={enrollDialog.onFalse}
         studentId={student.id}
+        isLevel={isLevel}
         excludeCourseIds={openCourseIds}
         admins={branchAdmins}
         teachers={branchTeachers}

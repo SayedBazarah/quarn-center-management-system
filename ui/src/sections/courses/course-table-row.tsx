@@ -17,6 +17,8 @@ import IconButton from '@mui/material/IconButton';
 
 import { RouterLink } from 'src/routes/components';
 
+import { useTranslate } from 'src/locales';
+
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
@@ -35,6 +37,7 @@ type Props = {
 };
 
 export function CourseTableRow({ row, selected, detailsHref, onSelectRow, onDeleteRow }: Props) {
+  const { t } = useTranslate('courses');
   const menuActions = usePopover();
   const confirmDialog = useBoolean();
 
@@ -108,6 +111,12 @@ export function CourseTableRow({ row, selected, detailsHref, onSelectRow, onDele
               </Link>
             </Stack>
           </Box>
+        </TableCell>
+
+        <TableCell>
+          <Label variant="soft" color={row.isLevel ? 'info' : 'default'}>
+            {t(row.isLevel ? 'type.level' : 'type.course')}
+          </Label>
         </TableCell>
 
         <TableCell sx={{ whiteSpace: 'nowrap' }}>{fDuration(row.duration, row.durationUnit)}</TableCell>

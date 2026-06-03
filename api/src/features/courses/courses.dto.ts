@@ -10,6 +10,7 @@ export const createCourseSchema = z.object({
   order: z.coerce.number().int().default(0),
   description: z.string().trim().max(500).optional(),
   isActive: z.boolean().default(true),
+  isLevel: z.boolean().default(false),
 });
 export type CreateCourseDto = z.infer<typeof createCourseSchema>;
 
@@ -18,5 +19,6 @@ export type UpdateCourseDto = z.infer<typeof updateCourseSchema>;
 
 export const courseQuerySchema = paginationSchema.extend({
   isActive: z.coerce.boolean().optional(),
+  isLevel: z.coerce.boolean().optional(),
 });
 export type CourseQuery = z.infer<typeof courseQuerySchema>;

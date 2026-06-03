@@ -35,7 +35,6 @@ export const endpoints = {
   students: '/api/students',
   branches: '/api/branches',
   courses: '/api/courses',
-  levels: '/api/levels',
   users: '/api/users',
   roles: '/api/roles',
   enrollments: '/api/enrollments',

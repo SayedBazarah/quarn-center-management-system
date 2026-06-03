@@ -32,6 +32,8 @@ type Props = {
   onClose: () => void;
   onSuccess: () => void;
   studentId: string;
+  /** Enroll into a level (course.isLevel) vs a regular course — filters + labels. */
+  isLevel?: boolean;
   /** Courses the student is already actively enrolled in (excluded from the list). */
   excludeCourseIds: string[];
   admins: IStudentOption[];
@@ -43,6 +45,7 @@ export function StudentEnrollDialog({
   onClose,
   onSuccess,
   studentId,
+  isLevel = false,
   excludeCourseIds,
   admins,
   teachers,
@@ -69,7 +72,8 @@ export function StudentEnrollDialog({
   }, [open]);
 
   const available = courses.filter(
-    (course) => course.isActive && !excludeCourseIds.includes(course._id)
+    (course) =>
+      course.isActive && !!course.isLevel === isLevel && !excludeCourseIds.includes(course._id)
   );
 
   const handleSubmit = async () => {
@@ -96,20 +100,24 @@ export function StudentEnrollDialog({
 
   return (
     <Dialog fullWidth maxWidth="xs" open={open} onClose={onClose}>
-      <DialogTitle sx={{ pb: 2 }}>{t('enrollDialog.title')}</DialogTitle>
+      <DialogTitle sx={{ pb: 2 }}>
+        {t(isLevel ? 'enrollDialog.titleLevel' : 'enrollDialog.title')}
+      </DialogTitle>
 
       <DialogContent>
         {!loading && available.length === 0 ? (
           <Alert severity="info" sx={{ mt: 1 }}>
-            {t('enrollDialog.noMoreCourses')}
+            {t(isLevel ? 'enrollDialog.noMoreLevels' : 'enrollDialog.noMoreCourses')}
           </Alert>
         ) : (
           <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
             <FormControl fullWidth>
-              <InputLabel id="enroll-course-label">{t('enrollDialog.fields.course')}</InputLabel>
+              <InputLabel id="enroll-course-label">
+                {t(isLevel ? 'enrollDialog.fields.level' : 'enrollDialog.fields.course')}
+              </InputLabel>
               <Select
                 labelId="enroll-course-label"
-                label={t('enrollDialog.fields.course')}
+                label={t(isLevel ? 'enrollDialog.fields.level' : 'enrollDialog.fields.course')}
                 value={courseId}
                 onChange={(event) => setCourseId(event.target.value)}
                 disabled={loading}

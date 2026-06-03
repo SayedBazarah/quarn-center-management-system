@@ -1,24 +1,37 @@
 {
   "list": {
-    "title": "الدورات",
-    "newButton": "دورة جديدة",
+    "title": "المراحل والدورات",
+    "newButton": "إضافة جديد",
+    "searchPlaceholder": "ابحث بالاسم...",
     "columns": {
-      "course": "الدورة",
+      "course": "الاسم",
+      "type": "النوع",
       "duration": "المدة",
       "price": "السعر",
       "order": "الترتيب",
       "status": "الحالة"
+    },
+    "toolbar": {
+      "type": "النوع",
+      "allTypes": "كل الأنواع",
+      "onlyLevels": "المراحل فقط",
+      "onlyCourses": "الدورات فقط"
     }
   },
+  "type": {
+    "level": "مرحلة",
+    "course": "دورة"
+  },
   "dialog": {
-    "titleNew": "دورة جديدة",
-    "titleEdit": "تعديل الدورة",
-    "create": "إنشاء الدورة",
+    "titleNew": "إضافة جديد",
+    "titleEdit": "تعديل",
+    "create": "إنشاء",
     "fields": {
-      "name": "اسم الدورة",
+      "name": "الاسم",
       "duration": "المدة (اختياري)",
       "description": "الوصف (اختياري)",
-      "active": "دورة نشطة"
+      "active": "نشط",
+      "isLevel": "هذه مرحلة كاملة (وليست مجرد دورة)"
     },
     "validation": {
       "nameMin": "يجب ألا يقل الاسم عن حرفين",

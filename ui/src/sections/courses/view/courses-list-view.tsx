@@ -59,6 +59,7 @@ export function CoursesListView() {
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { id: 'name', label: t('list.columns.course') },
+    { id: 'isLevel', label: t('list.columns.type'), width: 120 },
     { id: 'duration', label: t('list.columns.duration'), width: 160 },
     { id: 'price', label: t('list.columns.price'), width: 160 },
     { id: 'order', label: t('list.columns.order'), width: 100 },
@@ -84,7 +85,7 @@ export function CoursesListView() {
   }, [error]);
 
   const statusTab = useUrlTab('all');
-  const filters = useSetState<ICourseTableFilters>({ name: '', status: 'all' });
+  const filters = useSetState<ICourseTableFilters>({ name: '', status: 'all', type: 'all' });
   // URL is the source of truth for the status tab; filters.state.status unused.
   const currentFilters: ICourseTableFilters = { ...filters.state, status: statusTab.value };
 
@@ -325,7 +326,7 @@ type ApplyFilterProps = {
 };
 
 function applyFilter({ inputData, comparator, filters }: ApplyFilterProps) {
-  const { name, status } = filters;
+  const { name, status, type } = filters;
 
   const stabilizedThis = inputData.map((el, index) => [el, index] as const);
 
@@ -344,6 +345,10 @@ function applyFilter({ inputData, comparator, filters }: ApplyFilterProps) {
 
   if (status !== 'all') {
     data = data.filter((course) => (status === 'active' ? course.isActive : !course.isActive));
+  }
+
+  if (type !== 'all') {
+    data = data.filter((course) => (type === 'level' ? course.isLevel : !course.isLevel));
   }
 
   return data;

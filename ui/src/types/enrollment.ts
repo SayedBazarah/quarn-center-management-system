@@ -23,6 +23,8 @@ export type IEnrollmentCourse = {
   duration?: number;
   durationUnit?: string;
   price?: number;
+  /** True when this course is actually a complete level. */
+  isLevel?: boolean;
 };
 
 export type IEnrollmentStaff = { _id: string; name: string; username?: string };

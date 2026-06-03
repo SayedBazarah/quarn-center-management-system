@@ -14,6 +14,7 @@ export class CoursesService {
     const filter: FilterQuery<Course> = {};
     if (query.search) filter.name = { $regex: query.search, $options: 'i' };
     if (query.isActive !== undefined) filter.isActive = query.isActive;
+    if (query.isLevel !== undefined) filter.isLevel = query.isLevel;
 
     const [data, total] = await Promise.all([
       this.courseModel

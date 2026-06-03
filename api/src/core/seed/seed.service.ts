@@ -121,14 +121,6 @@ export class SeedService implements OnModuleInit {
     // their original seed). Merge into the existing grant entries.
     grants.Admin = [...(grants.Admin ?? []), 'MARK.ATTENDANCE'];
     grants.Supervisor = [...(grants.Supervisor ?? []), 'MARK.ATTENDANCE'];
-    // Levels (added after Admin was first seeded) — full CRUD for Admin.
-    grants.Admin = [
-      ...grants.Admin,
-      'CREATE.LEVEL',
-      'READ.LEVEL',
-      'UPDATE.LEVEL',
-      'DELETE.LEVEL',
-    ];
     // Permissions a role must NOT have (revoked by the approval model).
     const revokes: Record<string, PermissionCode[]> = {
       // Only Admin/Owner approve now.
@@ -140,6 +132,21 @@ export class SeedService implements OnModuleInit {
 
     const toIds = (codes: PermissionCode[] = []) =>
       codes.map((code) => permissionIds.get(code)).filter((id): id is Types.ObjectId => !!id);
+
+    // Permissions removed from the catalog entirely (the Levels feature was
+    // merged into Courses). Pull any lingering ones from every non-owner role so
+    // the access model converges on existing installs. (On a fresh DB these docs
+    // don't exist, so this is a no-op.)
+    const removedCodes = ['CREATE.LEVEL', 'READ.LEVEL', 'UPDATE.LEVEL', 'DELETE.LEVEL'];
+    const removedIds = removedCodes
+      .map((code) => permissionIds.get(code))
+      .filter((id): id is Types.ObjectId => !!id);
+    if (removedIds.length) {
+      await this.roleModel.updateMany(
+        { isSuperAdmin: { $ne: true } },
+        { $pull: { permissions: { $in: removedIds } } },
+      );
+    }
 
     const roleNames = new Set([...Object.keys(grants), ...Object.keys(revokes)]);
     for (const roleName of roleNames) {

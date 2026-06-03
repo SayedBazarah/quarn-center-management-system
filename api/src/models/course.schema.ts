@@ -25,6 +25,13 @@ export class Course extends Document {
 
   @Prop({ default: true })
   isActive!: boolean;
+
+  /**
+   * A course that is actually a complete "level". Levels and courses share this
+   * one model — `isLevel` is the only thing that tells them apart.
+   */
+  @Prop({ default: false })
+  isLevel!: boolean;
 }
 
 export const CourseSchema = SchemaFactory.createForClass(Course);

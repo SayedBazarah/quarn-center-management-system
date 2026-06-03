@@ -66,11 +66,6 @@ export const paths = {
       root: `${ROOTS.DASHBOARD}/courses`,
       details: (id: string) => `${ROOTS.DASHBOARD}/courses/${id}`,
     },
-    levels: `${ROOTS.DASHBOARD}/levels`,
-    level: {
-      root: `${ROOTS.DASHBOARD}/levels`,
-      details: (id: string) => `${ROOTS.DASHBOARD}/levels/${id}`,
-    },
     account: `${ROOTS.DASHBOARD}/account`,
     changePassword: `${ROOTS.DASHBOARD}/account/change-password`,
     reports: {

@@ -24,7 +24,6 @@ import { today } from 'src/utils/format-time';
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetAllEnrollments } from 'src/actions/enrollment';
-import { useGetLevels, useGetAllMemberships } from 'src/actions/level';
 import { markAbsent, useGetAbsentToday } from 'src/actions/attendance';
 import { deleteStudent, reviewStudent, useGetStudents } from 'src/actions/student';
 
@@ -79,10 +78,6 @@ export function StudentsListView() {
   // Admin & teacher live on enrollments, not the student — load them to power
   // those two filters (and to derive their dropdown options).
   const { enrollments } = useGetAllEnrollments();
-  // A student's level lives on level memberships — load them for the Level
-  // column + filter. `levels` powers the filter's dropdown options.
-  const { memberships } = useGetAllMemberships();
-  const { levels } = useGetLevels();
   // Student ids absent today (visibility-scoped by the API) — drives the
   // "Absent today" view tab.
   const { absentIds, refetch: refetchAbsent } = useGetAbsentToday();
@@ -112,7 +107,6 @@ export function StudentsListView() {
   const currentFilters: IStudentTableFilters = filters.state;
 
   // Branch + shift options derived from the loaded students (no extra request).
-  // Shift is matched by name (the same shift name repeats across branches).
   const branchOptions = useMemo(() => {
     const map = new Map<string, string>();
     students.forEach((s) => {
@@ -121,12 +115,15 @@ export function StudentsListView() {
     return [...map.entries()].map(([value, label]) => ({ value, label }));
   }, [students]);
 
+  // Key by shift _id (not name) so a renamed shift shows once with its current
+  // name. Matching by name would list both old and new after a rename, because
+  // shifts are per-branch documents and the same name can diverge across them.
   const shiftOptions = useMemo(() => {
-    const set = new Set<string>();
+    const map = new Map<string, string>();
     students.forEach((s) => {
-      if (s.shiftId?.name) set.add(s.shiftId.name);
+      if (s.shiftId?._id) map.set(s.shiftId._id, s.shiftId.name);
     });
-    return [...set].map((name) => ({ value: name, label: name }));
+    return [...map.entries()].map(([value, label]) => ({ value, label }));
   }, [students]);
 
   // Admin/teacher options + per-student lookup maps, built from enrollments.
@@ -159,21 +156,37 @@ export function StudentsListView() {
     };
   }, [enrollments]);
 
-  // Each student belongs to at most one level — map studentId → { id, name }.
-  const levelByStudent = useMemo(() => {
+  // A student's "level" is the level-course (course.isLevel) they're enrolled in.
+  // Build studentId → { id, name } (prefer the ACTIVE one, else the most recent),
+  // plus the level dropdown options — all from enrollments (no extra request).
+  const { levelByStudent, levelOptions } = useMemo(() => {
     const map = new Map<string, { id: string; name: string }>();
-    memberships.forEach((m) => {
-      const sid = typeof m.studentId === 'string' ? m.studentId : m.studentId?._id;
-      const lvl = typeof m.levelId === 'object' ? m.levelId : null;
-      if (sid && lvl?._id) map.set(sid, { id: lvl._id, name: lvl.name });
-    });
-    return map;
-  }, [memberships]);
+    const seenActive = new Set<string>();
+    const opts = new Map<string, string>();
 
-  const levelOptions = useMemo(
-    () => levels.map((l) => ({ value: l._id ?? l.id, label: l.name })),
-    [levels]
-  );
+    enrollments.forEach((e) => {
+      const course = e.courseId;
+      if (!course?.isLevel || !course._id) return;
+      opts.set(course._id, course.name);
+
+      const sid = typeof e.studentId === 'string' ? e.studentId : e.studentId?._id;
+      if (!sid) return;
+      // First ACTIVE wins; otherwise keep the first seen (enrollments come sorted
+      // newest-first from the API) until an ACTIVE one shows up.
+      const isActive = e.status === 'ACTIVE';
+      if (isActive && !seenActive.has(sid)) {
+        map.set(sid, { id: course._id, name: course.name });
+        seenActive.add(sid);
+      } else if (!map.has(sid)) {
+        map.set(sid, { id: course._id, name: course.name });
+      }
+    });
+
+    return {
+      levelByStudent: map,
+      levelOptions: [...opts].map(([value, label]) => ({ value, label })),
+    };
+  }, [enrollments]);
 
   // "Late" = student has an ACTIVE enrollment whose (startDate + course
   // duration) is already in the past (same rule as the enrollment late badge).
@@ -575,7 +588,7 @@ function applyFilter({
   }
 
   if (shift.length) {
-    data = data.filter((student) => !!student.shiftId && shift.includes(student.shiftId.name));
+    data = data.filter((student) => !!student.shiftId && shift.includes(student.shiftId._id));
   }
 
   // Admin/teacher come from the student's enrollments (one student → many).

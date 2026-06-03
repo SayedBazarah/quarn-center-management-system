@@ -1,24 +1,37 @@
 {
   "list": {
-    "title": "Courses",
+    "title": "Levels & Courses",
     "newButton": "New course",
+    "searchPlaceholder": "Search by name...",
     "columns": {
-      "course": "Course",
+      "course": "Name",
+      "type": "Type",
       "duration": "Duration",
       "price": "Price",
       "order": "Order",
       "status": "Status"
+    },
+    "toolbar": {
+      "type": "Type",
+      "allTypes": "All types",
+      "onlyLevels": "Levels only",
+      "onlyCourses": "Courses only"
     }
+  },
+  "type": {
+    "level": "Level",
+    "course": "Course"
   },
   "dialog": {
     "titleNew": "New course",
     "titleEdit": "Edit course",
     "create": "Create course",
     "fields": {
-      "name": "Course name",
+      "name": "Name",
       "duration": "Duration (optional)",
       "description": "Description (optional)",
-      "active": "Active course"
+      "active": "Active",
+      "isLevel": "This is a complete level (not just a course)"
     },
     "validation": {
       "nameMin": "Name must be at least 2 characters",

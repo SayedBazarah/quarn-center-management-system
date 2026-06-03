@@ -116,14 +116,11 @@
     },
     "level": {
       "title": "Level",
-      "teacher": "Teacher",
-      "joined": "Joined",
-      "viewLevel": "View level",
-      "addButton": "Add to level",
-      "changeButton": "Move to another level",
-      "notActive": "Only active students can be added to a level.",
-      "emptyTitle": "Not registered in a level",
-      "emptySubtitle": "Use \"Add to level\" to register this student into a level with a teacher."
+      "enroll": "Enroll to level",
+      "emptyTitle": "Not enrolled in any level",
+      "emptySubtitle": "Use \"Enroll to level\" to enroll this student in a level. Each enrollment has its own admin, teacher and notes.",
+      "blockedNotActive": "This student must be accepted (active) before they can be enrolled in a level.",
+      "blockedFinishFirst": "Finish the current level (mark it completed or dropped) before enrolling in a new one."
     },
     "calendar": {
       "weekly": "Weekly schedule",
@@ -192,13 +189,16 @@
   },
   "enrollDialog": {
     "title": "Enroll to course",
+    "titleLevel": "Enroll to level",
     "fields": {
       "course": "Course",
+      "level": "Level",
       "admin": "Admin (optional)",
       "teacher": "Teacher (optional)"
     },
     "helper": "The monthly \"late\" countdown is measured from this date.",
     "noMoreCourses": "No more active courses available to enroll in.",
+    "noMoreLevels": "No more active levels available to enroll in.",
     "enroll": "Enroll",
     "toast": {
       "enrolled": "Student enrolled!",

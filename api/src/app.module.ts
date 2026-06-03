@@ -21,7 +21,6 @@ import { BranchesModule } from './features/branches/branches.module';
 import { CoursesModule } from './features/courses/courses.module';
 import { StudentsModule } from './features/students/students.module';
 import { EnrollmentsModule } from './features/enrollments/enrollments.module';
-import { LevelsModule } from './features/levels/levels.module';
 import { PaymentsModule } from './features/payments/payments.module';
 import { AttendanceModule } from './features/attendance/attendance.module';
 import { ReportsModule } from './features/reports/reports.module';
@@ -61,7 +60,6 @@ const staticImports: DynamicModule[] = uiDistPath
     CoursesModule,
     StudentsModule,
     EnrollmentsModule,
-    LevelsModule,
     PaymentsModule,
     AttendanceModule,
     ReportsModule,
