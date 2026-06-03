@@ -121,6 +121,7 @@ function cleanPayload(payload: ICourseCreateInput) {
     price: payload.price,
     order: payload.order,
     isActive: payload.isActive,
+    isLevel: payload.isLevel,
   };
   if (payload.duration !== undefined && payload.duration !== null) body.duration = payload.duration;
   if (payload.description) body.description = payload.description;
