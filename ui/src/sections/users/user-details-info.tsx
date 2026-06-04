@@ -48,7 +48,9 @@ export function UserDetailsInfo({ user }: Props) {
               label={t('common:fields.role')}
               value={
                 <Label variant="soft" color={getRoleColor(user.roleId?.name)}>
-                  {user.roleId?.name ?? '—'}
+                  {user.roleId?.name
+                    ? t(`common:roles.names.${user.roleId.name}`, { defaultValue: user.roleId.name })
+                    : '—'}
                 </Label>
               }
             />

@@ -129,7 +129,9 @@ export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDelete
 
         <TableCell>
           <Label variant="soft" color={getRoleColor(row.roleId?.name)}>
-            {row.roleId?.name ?? '—'}
+            {row.roleId?.name
+              ? t(`common:roles.names.${row.roleId.name}`, { defaultValue: row.roleId.name })
+              : '—'}
           </Label>
         </TableCell>
 

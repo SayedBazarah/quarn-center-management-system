@@ -67,7 +67,7 @@ export function UserTableToolbar({ filters, options, onResetPage }: Props) {
           <MenuItem value="all">{t('list.toolbar.allRoles')}</MenuItem>
           {options.roles.map((option) => (
             <MenuItem key={option.value} value={option.value}>
-              {option.label}
+              {t(`common:roles.names.${option.label}`, { defaultValue: option.label })}
             </MenuItem>
           ))}
         </Select>
