@@ -21,6 +21,8 @@ import { createUser, updateUser, useUserFormOptions } from 'src/actions/user';
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 
+import { usePermissions } from 'src/auth/hooks';
+
 import { GENDER_OPTIONS } from './utils';
 
 // ----------------------------------------------------------------------
@@ -99,6 +101,9 @@ type Props = {
 
 export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props) {
   const { t } = useTranslate(['users', 'common']);
+  const { has } = usePermissions();
+  // A non-approver's (Admin) create/update goes to the Owner for approval.
+  const needsApproval = !has('ACCEPT.USER');
   const isEdit = !!currentUser;
 
   const { roles, branches } = useUserFormOptions(open);
@@ -135,10 +140,10 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
     try {
       if (isEdit) {
         await updateUser(currentUser!.id, payload);
-        toast.success(t('dialog.toast.updated'));
+        toast.success(needsApproval ? t('dialog.toast.updateSubmitted') : t('dialog.toast.updated'));
       } else {
         await createUser(payload);
-        toast.success(t('dialog.toast.created'));
+        toast.success(needsApproval ? t('dialog.toast.submitted') : t('dialog.toast.created'));
       }
       onSuccess();
     } catch (err) {

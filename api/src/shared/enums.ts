@@ -20,6 +20,14 @@ export const StudentStatus = {
 } as const;
 export type StudentStatus = (typeof StudentStatus)[keyof typeof StudentStatus];
 
+/** Staff account approval state. New users created by a non-Owner stay PENDING
+ *  (cannot log in) until the Owner approves them. */
+export const UserStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+} as const;
+export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];
+
 export const DurationUnit = {
   DAY: 'DAY',
   WEEK: 'WEEK',

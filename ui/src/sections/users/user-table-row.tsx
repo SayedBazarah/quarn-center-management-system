@@ -140,9 +140,24 @@ export function UserTableRow({ row, selected, detailsHref, onSelectRow, onDelete
         </TableCell>
 
         <TableCell>
-          <Label variant="soft" color={row.isActive ? 'success' : 'default'}>
-            {row.isActive ? t('common:status.active') : t('common:status.inactive')}
-          </Label>
+          <Box sx={{ gap: 0.5, display: 'flex', flexWrap: 'wrap' }}>
+            {row.status === 'PENDING' ? (
+              <Label variant="soft" color="warning">
+                {t('status.pending')}
+              </Label>
+            ) : (
+              <Label variant="soft" color={row.isActive ? 'success' : 'default'}>
+                {row.isActive ? t('common:status.active') : t('common:status.inactive')}
+              </Label>
+            )}
+            {row.status !== 'PENDING' && row.pendingChange && (
+              <Tooltip title={t('status.pendingChangeTip')} arrow>
+                <Label variant="soft" color="info">
+                  {t('status.pendingChange')}
+                </Label>
+              </Tooltip>
+            )}
+          </Box>
         </TableCell>
 
         <TableCell>

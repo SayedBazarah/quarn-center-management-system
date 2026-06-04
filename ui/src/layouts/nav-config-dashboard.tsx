@@ -88,7 +88,7 @@ export const navData: NavSectionProps['data'] = [
 export function useNavData(): NavSectionProps['data'] {
   const { has, hasAny, frontDeskOnly, isSuperAdmin } = usePermissions();
   const { t } = useTranslate(['nav', 'reports']);
-  const canApprove = hasAny('ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT');
+  const canApprove = hasAny('ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT', 'ACCEPT.USER');
   const canReadStudent = has('READ.STUDENT');
   const canReadUser = has('READ.USER');
   const canReadBranch = has('READ.BRANCH');

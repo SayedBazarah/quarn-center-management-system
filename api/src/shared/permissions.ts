@@ -21,6 +21,8 @@ export const PERMISSIONS = [
   { code: 'READ.USER', name: 'View users', group: 'Users' },
   { code: 'UPDATE.USER', name: 'Update user', group: 'Users' },
   { code: 'DELETE.USER', name: 'Delete user', group: 'Users' },
+  // Owner-only: approve/reject users an Admin created or edited.
+  { code: 'ACCEPT.USER', name: 'Accept/reject user', group: 'Users' },
 
   // Roles & permissions
   { code: 'CREATE.ROLE', name: 'Create role', group: 'Roles' },

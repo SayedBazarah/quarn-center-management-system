@@ -1,4 +1,9 @@
 {
+  "status": {
+    "pending": "Pending approval",
+    "pendingChange": "Edit pending",
+    "pendingChangeTip": "An edit to this user is awaiting Owner approval."
+  },
   "list": {
     "title": "Users",
     "newButton": "New user",
@@ -42,6 +47,8 @@
     "toast": {
       "created": "User created!",
       "updated": "User updated!",
+      "submitted": "User submitted for owner approval",
+      "updateSubmitted": "Changes submitted for owner approval",
       "createFailed": "Failed to create user",
       "updateFailed": "Failed to update user"
     }

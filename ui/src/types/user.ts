@@ -21,6 +21,14 @@ export type IUserItem = {
   roleId?: IRoleRef | null;
   branchIds: IBranchRef[];
   isActive: boolean;
+  /** Approval state — PENDING users (Admin-created, not yet Owner-approved) can't log in. */
+  status?: 'PENDING' | 'ACTIVE';
+  /** An Admin's staged edit awaiting Owner approval. */
+  pendingChange?: {
+    changes: Record<string, unknown>;
+    requestedBy?: { _id: string; name: string; username?: string } | string | null;
+    requestedAt?: string;
+  } | null;
   lastLoginAt?: string | null;
   createdAt: string;
   updatedAt: string;

@@ -61,6 +61,9 @@ export class JwtAuthGuard implements CanActivate {
     if (user.isActive === false) {
       throw new UnauthorizedException('Account is disabled', 'ACCOUNT_DISABLED');
     }
+    if (user.status === 'PENDING') {
+      throw new UnauthorizedException('Account is awaiting approval', 'ACCOUNT_PENDING');
+    }
     if ((user.tokenVersion ?? 0) !== payload.tokenVersion) {
       throw new UnauthorizedException('Session is no longer valid', 'TOKEN_INVALID');
     }

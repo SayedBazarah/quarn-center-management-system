@@ -2,7 +2,8 @@
   "title": "الموافقات",
   "tabs": {
     "students": "طلاب جدد",
-    "enrollments": "التسجيلات والتغييرات"
+    "enrollments": "التسجيلات والتغييرات",
+    "users": "المستخدمون"
   },
   "students": {
     "columns": {
@@ -36,11 +37,42 @@
       "rejectFailed": "تعذّر رفض الطالب"
     }
   },
+  "users": {
+    "columns": {
+      "user": "المستخدم",
+      "role": "الدور",
+      "created": "تاريخ الإنشاء",
+      "actions": "إجراءات"
+    },
+    "emptyTitle": "لا يوجد مستخدمون في انتظار الموافقة",
+    "emptySubtitle": "سيظهر هنا المستخدمون الذين أنشأهم أو عدّلهم المشرف الإداري لمراجعة المالك.",
+    "newSectionTitle": "مستخدمون جدد",
+    "editsSectionTitle": "تعديلات في انتظار الموافقة",
+    "edit": {
+      "badge": "تعديل قيد المراجعة",
+      "requestedBy": "طلبه {{name}}",
+      "requested": "تم الطلب",
+      "diffEmpty": "لا توجد تغييرات ظاهرة.",
+      "roleChanged": "سيتم تغيير الدور",
+      "branchesChanged": "سيتم تغيير الفروع",
+      "enabled": "سيتم تفعيله",
+      "disabled": "سيتم تعطيله",
+      "passwordChanged": "سيتم تغيير كلمة المرور"
+    },
+    "toast": {
+      "accepted": "تمت الموافقة على {{name}}",
+      "acceptFailed": "تعذّرت الموافقة على المستخدم",
+      "rejected": "تم رفض {{name}}",
+      "rejectFailed": "تعذّر رفض المستخدم"
+    }
+  },
   "rejectDialog": {
     "title": "سبب الرفض",
     "reason": "السبب (اختياري)",
     "rejectStudent": "رفض {{name}}",
     "rejectStudentFallback": "رفض الطالب",
+    "rejectUser": "رفض {{name}}",
+    "rejectUserFallback": "رفض المستخدم",
     "rejectEnrollment": "رفض التسجيل",
     "rejectCompletion": "رفض طلب الإكمال",
     "rejectChange": "رفض التغيير"

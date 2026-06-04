@@ -6,6 +6,7 @@ import { paths } from 'src/routes/paths';
 import { useUrlTab } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
+import { useGetPendingUsers } from 'src/actions/user';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetPendingStudents } from 'src/actions/student';
 import { useGetPendingEnrollments } from 'src/actions/enrollment';
@@ -16,6 +17,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { usePermissions } from 'src/auth/hooks';
 
+import { ApprovalsUsersTab } from '../approvals-users-tab';
 import { ApprovalsStudentsTab } from '../approvals-students-tab';
 import { ApprovalsEnrollmentsTab } from '../approvals-enrollments-tab';
 
@@ -36,11 +38,17 @@ export function ApprovalsView() {
   const { has } = usePermissions();
   const canApproveStudents = has('ACCEPT.STUDENT');
   const canApproveEnrollments = has('ACCEPT.ENROLLMENT');
+  const canApproveUsers = has('ACCEPT.USER');
 
   const students = useGetPendingStudents();
   const enrollments = useGetPendingEnrollments();
+  const users = useGetPendingUsers();
 
-  const defaultTab = canApproveStudents ? 'students' : 'enrollments';
+  const defaultTab = canApproveStudents
+    ? 'students'
+    : canApproveEnrollments
+      ? 'enrollments'
+      : 'users';
   const tabs = useUrlTab(defaultTab);
   const tab = tabs.value;
 
@@ -76,6 +84,14 @@ export function ApprovalsView() {
             iconPosition="start"
           />
         )}
+        {canApproveUsers && (
+          <Tab
+            value="users"
+            label={tabLabel(t('tabs.users'), users.users.length, tab === 'users')}
+            icon={<Iconify icon="solar:user-id-bold" />}
+            iconPosition="start"
+          />
+        )}
       </Tabs>
 
       {tab === 'students' && canApproveStudents && (
@@ -93,6 +109,15 @@ export function ApprovalsView() {
           loading={enrollments.loading}
           error={enrollments.error}
           onChanged={enrollments.refetch}
+        />
+      )}
+
+      {tab === 'users' && canApproveUsers && (
+        <ApprovalsUsersTab
+          users={users.users}
+          loading={users.loading}
+          error={users.error}
+          onChanged={users.refetch}
         />
       )}
     </DashboardContent>

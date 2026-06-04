@@ -31,6 +31,9 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException('Invalid username or password', 'INVALID_CREDENTIALS');
     if (!user.isActive) throw new UnauthorizedException('Account is disabled', 'ACCOUNT_DISABLED');
+    if (user.status === 'PENDING') {
+      throw new UnauthorizedException('Account is awaiting approval', 'ACCOUNT_PENDING');
+    }
 
     const valid = await this.hashService.verify(user.password, password);
     if (!valid) {

@@ -41,6 +41,12 @@ export const updateUserSchema = z
   .partial();
 export type UpdateUserDto = z.infer<typeof updateUserSchema>;
 
+/** Optional reason supplied when the Owner rejects a pending user. */
+export const userRejectSchema = z.object({
+  reason: z.string().trim().max(200).optional(),
+});
+export type UserRejectDto = z.infer<typeof userRejectSchema>;
+
 export const userQuerySchema = paginationSchema.extend({
   roleId: objectId.optional(),
   branchId: objectId.optional(),

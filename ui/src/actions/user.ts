@@ -193,3 +193,42 @@ export async function updateUser(id: string, payload: IUserCreateInput) {
 export async function deleteUser(id: string) {
   await axios.delete(`${endpoints.users}/${id}`);
 }
+
+// ----------------------------------------------------------------------
+// Owner approval of users (Admin-created/edited users await approval).
+// ----------------------------------------------------------------------
+
+export function useGetPendingUsers() {
+  const [users, setUsers] = useState<IUserItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchPending = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await axios.get<any[]>(`${endpoints.users}/pending`);
+      setUsers((res.data ?? []).map(withId));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load pending users');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPending();
+  }, [fetchPending]);
+
+  return { users, loading, error, refetch: fetchPending };
+}
+
+export async function acceptUser(id: string) {
+  const res = await axios.post(`${endpoints.users}/${id}/accept`);
+  return res.data;
+}
+
+export async function rejectUser(id: string, reason?: string) {
+  const res = await axios.post(`${endpoints.users}/${id}/reject`, reason ? { reason } : {});
+  return res.data;
+}

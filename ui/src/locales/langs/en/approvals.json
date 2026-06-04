@@ -2,7 +2,8 @@
   "title": "Approvals",
   "tabs": {
     "students": "New students",
-    "enrollments": "Enrollments & changes"
+    "enrollments": "Enrollments & changes",
+    "users": "Users"
   },
   "students": {
     "columns": {
@@ -36,11 +37,42 @@
       "rejectFailed": "Failed to reject student"
     }
   },
+  "users": {
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "emptyTitle": "No users awaiting approval",
+    "emptySubtitle": "Users created or edited by an admin will appear here for the owner to review.",
+    "newSectionTitle": "New users",
+    "editsSectionTitle": "Edits awaiting approval",
+    "edit": {
+      "badge": "Edit pending",
+      "requestedBy": "Requested by {{name}}",
+      "requested": "Requested",
+      "diffEmpty": "No visible changes.",
+      "roleChanged": "Role will change",
+      "branchesChanged": "Branches will change",
+      "enabled": "Will be enabled",
+      "disabled": "Will be disabled",
+      "passwordChanged": "Password will change"
+    },
+    "toast": {
+      "accepted": "{{name}} approved",
+      "acceptFailed": "Failed to approve user",
+      "rejected": "{{name}} rejected",
+      "rejectFailed": "Failed to reject user"
+    }
+  },
   "rejectDialog": {
     "title": "Reject reason",
     "reason": "Reason (optional)",
     "rejectStudent": "Reject {{name}}",
     "rejectStudentFallback": "Reject student",
+    "rejectUser": "Reject {{name}}",
+    "rejectUserFallback": "Reject user",
     "rejectEnrollment": "Reject enrollment",
     "rejectCompletion": "Reject completion request",
     "rejectChange": "Reject change"

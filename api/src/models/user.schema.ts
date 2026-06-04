@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema, Types } from 'mongoose';
-import { Gender, enumValues } from '../shared/enums';
+import { Gender, UserStatus, enumValues } from '../shared/enums';
 
 /**
  * A system user — covers every staff role (Owner / Admin / Supervisor /
@@ -50,6 +50,49 @@ export class User extends Document {
 
   @Prop({ default: true })
   isActive!: boolean;
+
+  /**
+   * Approval state. Defaults to ACTIVE so existing/seeded/Owner-created users are
+   * unaffected; a user an Admin creates is set to PENDING (can't log in) until
+   * the Owner approves. See [[quran-approvals]] pattern.
+   */
+  @Prop({ enum: enumValues(UserStatus), default: UserStatus.ACTIVE, index: true })
+  status!: UserStatus;
+
+  /**
+   * An Admin's staged create/update awaiting Owner approval. `changes` is a
+   * partial of the user fields (password pre-hashed if present). Cleared on
+   * accept/reject.
+   */
+  @Prop({
+    type: {
+      changes: { type: MongooseSchema.Types.Mixed, required: true },
+      requestedBy: { type: MongooseSchema.Types.ObjectId, ref: 'User', required: true },
+      requestedAt: { type: Date, required: true },
+    },
+    default: null,
+    _id: false,
+  })
+  pendingChange?: {
+    changes: Record<string, unknown>;
+    requestedBy: Types.ObjectId;
+    requestedAt: Date;
+  } | null;
+
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', default: null })
+  acceptedBy?: Types.ObjectId | null;
+
+  @Prop({ type: Date, default: null })
+  acceptedAt?: Date | null;
+
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', default: null })
+  rejectedBy?: Types.ObjectId | null;
+
+  @Prop({ type: Date, default: null })
+  rejectedAt?: Date | null;
+
+  @Prop({ trim: true, maxlength: 200 })
+  rejectionReason?: string;
 
   /** Bumped to invalidate all outstanding tokens (logout-all / password change). */
   @Prop({ default: 1 })
