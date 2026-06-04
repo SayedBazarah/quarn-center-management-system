@@ -58,7 +58,7 @@ export function RejectReasonDialog({ open, title, label, onClose, onConfirm }: P
           label={label ?? t('rejectDialog.reason')}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          placeholder="Briefly explain the reason..."
+          placeholder={t('rejectDialog.placeholder')}
         />
       </DialogContent>
       <DialogActions>

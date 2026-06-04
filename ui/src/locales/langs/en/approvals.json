@@ -69,6 +69,7 @@
   "rejectDialog": {
     "title": "Reject reason",
     "reason": "Reason (optional)",
+    "placeholder": "Briefly explain the reason...",
     "rejectStudent": "Reject {{name}}",
     "rejectStudentFallback": "Reject student",
     "rejectUser": "Reject {{name}}",

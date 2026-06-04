@@ -5,11 +5,8 @@ import { paginationSchema } from '../../shared/dto/pagination.dto';
 
 const passwordField = z
   .string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(128)
-  .refine((p) => /[a-z]/.test(p), 'Must contain a lowercase letter')
-  .refine((p) => /[A-Z]/.test(p), 'Must contain an uppercase letter')
-  .refine((p) => /\d/.test(p), 'Must contain a number');
+  .min(6, 'Password must be at least 6 characters')
+  .max(128);
 
 export const createUserSchema = z.object({
   name: z.string().trim().min(3).max(100),

@@ -114,7 +114,7 @@ export function UserDetailsStudents({ user }: Props) {
 
                   <TableCell>
                     <Label variant="soft" color={statusColor(enrollment.status)}>
-                      {enrollment.status}
+                      {t(`common:enrollmentStatus.${enrollment.status}`, { defaultValue: enrollment.status })}
                     </Label>
                   </TableCell>
                 </TableRow>

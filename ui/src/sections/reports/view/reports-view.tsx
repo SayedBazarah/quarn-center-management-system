@@ -1,11 +1,14 @@
 import Box from '@mui/material/Box';
+import Tab from '@mui/material/Tab';
 import Card from '@mui/material/Card';
+import Tabs from '@mui/material/Tabs';
 import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useUrlTab } from 'src/routes/hooks';
 
 import { fDateTime } from 'src/utils/format-time';
 
@@ -20,28 +23,49 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { usePermissions } from 'src/auth/hooks';
 
-import { FinanceReportView } from './finance-report-view';
+import { StaffReportBody } from './staff-report-view';
+import { StudentsReportBody } from './students-report-view';
+import { BranchesReportBody } from './branches-report-view';
 import { KpiTile, useReportRange, ReportRangePicker } from '../report-shell';
+import { FinanceReportBody, FinanceReportView } from './finance-report-view';
 
 // ----------------------------------------------------------------------
 
 export function ReportsView() {
-  const { roleName } = usePermissions();
+  const { roleName, isSuperAdmin } = usePermissions();
 
-  // Accountant gets the financial report; everyone else the role-aware overview.
-  if (roleName === 'Accountant') {
-    return <FinanceReportView />;
-  }
-
-  return <OverviewReport isTeacher={roleName === 'Teacher'} />;
+  // Owner gets the full tabbed reports; Accountant the finance report; everyone
+  // else the role-aware activity overview.
+  if (isSuperAdmin) return <OwnerReports />;
+  if (roleName === 'Accountant') return <FinanceReportView />;
+  return <OverviewPage isTeacher={roleName === 'Teacher'} />;
 }
 
 // ----------------------------------------------------------------------
 
-function OverviewReport({ isTeacher }: { isTeacher: boolean }) {
+function OverviewPage({ isTeacher }: { isTeacher: boolean }) {
   const { t } = useTranslate(['reports', 'common']);
-  const range = useReportRange();
-  const { data, loading } = useGetReportOverview({ from: range.from, to: range.to });
+  return (
+    <DashboardContent>
+      <CustomBreadcrumbs
+        heading={t('overview.title')}
+        links={[
+          { name: t('common:breadcrumbs.dashboard'), href: paths.dashboard.root },
+          { name: t('overview.title') },
+        ]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
+      <OverviewBody isTeacher={isTeacher} />
+    </DashboardContent>
+  );
+}
+
+// Owner-only: the activity overview + the detailed Students/Branches/Staff/Finance
+// reports as tabs on the one Reports page.
+function OwnerReports() {
+  const { t } = useTranslate(['reports', 'common']);
+  const tabs = useUrlTab('overview');
+  const tab = tabs.value;
 
   return (
     <DashboardContent>
@@ -54,6 +78,32 @@ function OverviewReport({ isTeacher }: { isTeacher: boolean }) {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
+      <Tabs value={tab} onChange={tabs.onChange} sx={{ mb: 3 }}>
+        <Tab value="overview" label={t('overview.tabs.overview')} />
+        <Tab value="students" label={t('students.title')} />
+        <Tab value="branches" label={t('branches.title')} />
+        <Tab value="staff" label={t('staff.title')} />
+        <Tab value="finance" label={t('finance.title')} />
+      </Tabs>
+
+      {tab === 'overview' && <OverviewBody isTeacher={false} />}
+      {tab === 'students' && <StudentsReportBody />}
+      {tab === 'branches' && <BranchesReportBody />}
+      {tab === 'staff' && <StaffReportBody />}
+      {tab === 'finance' && <FinanceReportBody />}
+    </DashboardContent>
+  );
+}
+
+// ----------------------------------------------------------------------
+
+function OverviewBody({ isTeacher }: { isTeacher: boolean }) {
+  const { t } = useTranslate(['reports', 'common']);
+  const range = useReportRange();
+  const { data, loading } = useGetReportOverview({ from: range.from, to: range.to });
+
+  return (
+    <>
       <ReportRangePicker
         fromValue={range.fromValue}
         toValue={range.toValue}
@@ -128,6 +178,6 @@ function OverviewReport({ isTeacher }: { isTeacher: boolean }) {
           )}
         </Card>
       )}
-    </DashboardContent>
+    </>
   );
 }

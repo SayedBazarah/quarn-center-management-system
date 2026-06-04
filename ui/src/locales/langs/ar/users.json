@@ -38,7 +38,7 @@
       "nameMin": "يجب ألا يقل الاسم عن 3 أحرف",
       "usernameMin": "يجب ألا يقل اسم المستخدم عن 3 أحرف",
       "usernameChars": "أحرف صغيرة وأرقام و _ و . فقط",
-      "passwordMin": "يجب ألا تقل كلمة المرور عن 8 أحرف",
+      "passwordMin": "يجب ألا تقل كلمة المرور عن 6 أحرف",
       "passwordLower": "يجب أن تحتوي على حرف صغير",
       "passwordUpper": "يجب أن تحتوي على حرف كبير",
       "passwordDigit": "يجب أن تحتوي على رقم",
@@ -89,7 +89,8 @@
         "Students": "الطلاب",
         "Enrollments": "التسجيلات",
         "Payments": "المدفوعات",
-        "Reports": "التقارير"
+        "Reports": "التقارير",
+        "Attendance": "الحضور"
       },
       "names": {
         "CREATE": {
@@ -110,7 +111,8 @@
           "STUDENT": "عرض الطلاب",
           "ENROLLMENT": "عرض التسجيلات",
           "PAYMENT": "عرض المدفوعات",
-          "REPORTS": "عرض التقارير"
+          "REPORTS": "عرض التقارير",
+          "FINANCE": "عرض التقارير المالية"
         },
         "UPDATE": {
           "USER": "تعديل المستخدم",
@@ -132,11 +134,13 @@
         },
         "ACCEPT": {
           "STUDENT": "قبول/رفض الطالب",
-          "ENROLLMENT": "قبول/رفض التسجيل"
+          "ENROLLMENT": "قبول/رفض التسجيل",
+          "USER": "قبول/رفض المستخدم"
         },
         "REVIEW": { "STUDENT": "إعادة مراجعة الطالب" },
         "FIRE": { "STUDENT": "فصل الطالب" },
         "REACTIVATE": { "STUDENT": "إعادة تنشيط الطالب" },
+        "MARK": { "ATTENDANCE": "تسجيل الحضور" },
         "COLLECT": {
           "REGISTRATION": "تحصيل رسوم التسجيل",
           "SUBSCRIPTION": "تحصيل الاشتراك الشهري"

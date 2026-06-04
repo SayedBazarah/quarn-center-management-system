@@ -3,6 +3,17 @@
     "name": "نظام القرآن",
     "tagline": "إدارة مركز تحفيظ القرآن"
   },
+  "table": {
+    "rowsPerPage": "عدد الصفوف بالصفحة",
+    "displayedRows": "{{from}}–{{to}} من {{count}}"
+  },
+  "enrollmentStatus": {
+    "PENDING": "قيد المراجعة",
+    "ACTIVE": "نشط",
+    "COMPLETED": "مكتمل",
+    "DROPPED": "منسحب",
+    "REJECTED": "مرفوض"
+  },
   "actions": {
     "new": "جديد",
     "create": "إنشاء",

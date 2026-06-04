@@ -40,8 +40,15 @@
     "tooltip": "{{count}} past bill is unpaid",
     "tooltip_plural": "{{count}} past bills are unpaid"
   },
+  "undo": {
+    "title": "Undo payment",
+    "content": "Remove the recorded subscription for <strong>{{name}}</strong>? This marks them as unpaid for this month again.",
+    "tooltip": "Undo payment"
+  },
   "collectDialog": {
     "title": "Collect subscription",
+    "intro": "Collecting <strong>{{name}}</strong>'s subscription for <strong>{{month}}</strong>.",
+    "amountHelper": "Default is the shift fee ({{fee}}). Adjust for a partial or discounted payment.",
     "fields": {
       "note": "Note (optional)"
     },

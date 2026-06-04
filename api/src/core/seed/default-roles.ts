@@ -52,7 +52,6 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       'UPDATE.ENROLLMENT',
       'DELETE.ENROLLMENT',
       'ACCEPT.ENROLLMENT',
-      'READ.PAYMENT',
       'MARK.ATTENDANCE',
       'READ.REPORTS',
     ],

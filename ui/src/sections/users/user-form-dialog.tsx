@@ -30,12 +30,7 @@ import { GENDER_OPTIONS } from './utils';
 type TFn = (key: string) => string;
 
 function makeStrongPassword(t: TFn) {
-  return zod
-    .string()
-    .min(8, { error: t('dialog.validation.passwordMin') })
-    .refine((p) => /[a-z]/.test(p), { error: t('dialog.validation.passwordLower') })
-    .refine((p) => /[A-Z]/.test(p), { error: t('dialog.validation.passwordUpper') })
-    .refine((p) => /\d/.test(p), { error: t('dialog.validation.passwordDigit') });
+  return zod.string().min(6, { error: t('dialog.validation.passwordMin') });
 }
 
 function makeSchema(isEdit: boolean, t: TFn) {

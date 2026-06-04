@@ -22,7 +22,7 @@
     "submit": "Update password",
     "validation": {
       "currentRequired": "Current password is required",
-      "newMin": "Password must be at least 8 characters",
+      "newMin": "Password must be at least 6 characters",
       "newLower": "Must contain a lowercase letter",
       "newUpper": "Must contain an uppercase letter",
       "newDigit": "Must contain a number",

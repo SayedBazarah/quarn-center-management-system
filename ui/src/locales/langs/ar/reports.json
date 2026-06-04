@@ -9,6 +9,7 @@
   },
   "overview": {
     "title": "التقارير",
+    "tabs": { "overview": "نظرة عامة" },
     "feedTitle": "النشاط الأخير",
     "feedEmpty": "لا يوجد نشاط في النطاق المحدد.",
     "totals": {

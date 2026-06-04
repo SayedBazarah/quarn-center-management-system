@@ -42,8 +42,8 @@ export function JwtSignInView() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const defaultValues: SignInSchemaType = {
-    username: 'owner',
-    password: 'ChangeMe123!',
+    username: '',
+    password: '',
   };
 
   const schema = useMemo(
@@ -130,13 +130,6 @@ export function JwtSignInView() {
         description={t('signIn.description')}
         sx={{ textAlign: { xs: 'center', md: 'left' } }}
       />
-
-      <Alert severity="info" sx={{ mb: 3 }}>
-        {t('signIn.demoHint', {
-          username: defaultValues.username,
-          password: defaultValues.password,
-        })}
-      </Alert>
 
       {!!errorMessage && (
         <Alert severity="error" sx={{ mb: 3 }}>

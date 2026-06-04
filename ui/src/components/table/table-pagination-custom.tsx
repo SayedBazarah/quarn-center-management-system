@@ -4,6 +4,8 @@ import type { TablePaginationProps } from '@mui/material/TablePagination';
 import Box from '@mui/material/Box';
 import TablePagination from '@mui/material/TablePagination';
 
+import { useTranslate } from 'src/locales';
+
 // ----------------------------------------------------------------------
 
 export type TablePaginationCustomProps = TablePaginationProps & {
@@ -21,11 +23,21 @@ export function TablePaginationCustom({
   rowsPerPageOptions = [25, 50, 100],
   ...other
 }: TablePaginationCustomProps) {
+  const { t } = useTranslate('common');
+
   return (
     <Box sx={[{ position: 'relative' }, ...(Array.isArray(sx) ? sx : [sx])]}>
       <TablePagination
         rowsPerPageOptions={rowsPerPageOptions}
         component="div"
+        labelRowsPerPage={t('table.rowsPerPage')}
+        labelDisplayedRows={({ from, to, count }) =>
+          t('table.displayedRows', {
+            from,
+            to,
+            count: count === -1 ? `${to}+` : count,
+          })
+        }
         {...other}
         sx={{ borderTopColor: 'transparent' }}
       />

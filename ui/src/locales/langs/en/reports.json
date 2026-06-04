@@ -9,6 +9,7 @@
   },
   "overview": {
     "title": "Reports",
+    "tabs": { "overview": "Overview" },
     "feedTitle": "Recent activity",
     "feedEmpty": "No activity in the selected range.",
     "totals": {

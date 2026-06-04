@@ -282,7 +282,7 @@ export function StudentEnrollmentCard({ enrollment, admins, teachers, onChanged 
         )}
 
         <Label variant="soft" color={statusColor(enrollment.status)}>
-          {enrollment.status}
+          {t(`common:enrollmentStatus.${enrollment.status}`, { defaultValue: enrollment.status })}
         </Label>
 
         {showMenu && (

@@ -27,15 +27,9 @@ import { KpiTile, useReportRange, ReportRangePicker } from '../report-shell';
 
 // ----------------------------------------------------------------------
 
+// Standalone wrapper (Accountant) — DashboardContent + breadcrumbs + body.
 export function FinanceReportView() {
   const { t } = useTranslate(['reports', 'common']);
-  const range = useReportRange();
-  const { data, loading } = useGetFinanceReport({ from: range.from, to: range.to });
-
-  const periodLabel = data
-    ? dayjs(`${data.currentMonth.period}-01`).format('MMMM YYYY')
-    : '';
-
   return (
     <DashboardContent>
       <CustomBreadcrumbs
@@ -47,7 +41,23 @@ export function FinanceReportView() {
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
+      <FinanceReportBody />
+    </DashboardContent>
+  );
+}
 
+// Body only — rendered inside the Owner's tabbed Reports page.
+export function FinanceReportBody() {
+  const { t } = useTranslate(['reports', 'common']);
+  const range = useReportRange();
+  const { data, loading } = useGetFinanceReport({ from: range.from, to: range.to });
+
+  const periodLabel = data
+    ? dayjs(`${data.currentMonth.period}-01`).format('MMMM YYYY')
+    : '';
+
+  return (
+    <>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         {t('finance.subtitle')}
       </Typography>
@@ -212,7 +222,7 @@ export function FinanceReportView() {
           </Card>
         </Box>
       )}
-    </DashboardContent>
+    </>
   );
 }
 

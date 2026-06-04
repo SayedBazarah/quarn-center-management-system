@@ -131,6 +131,15 @@
       "blockedFinishFirst": "Finish the current level (mark it completed or dropped) before enrolling in a new one."
     },
     "calendar": {
+      "days": {
+        "Sat": "Sat",
+        "Sun": "Sun",
+        "Mon": "Mon",
+        "Tue": "Tue",
+        "Wed": "Wed",
+        "Thu": "Thu",
+        "Fri": "Fri"
+      },
       "weekly": "Weekly schedule",
       "weeklyHelper": "Recurring class time based on the assigned <strong>{{shift}}</strong> shift.",
       "noShift": "No shift assigned, so there is no recurring schedule yet.",

@@ -46,9 +46,9 @@ export function RegistrationCollectDialog({
 
   const METHODS: { value: PaymentMethod; label: string }[] = [
     { value: 'CASH', label: t('common:paymentMethods.cash') },
-    { value: 'CARD', label: 'Card' },
+    { value: 'CARD', label: t('common:paymentMethods.CARD') },
     { value: 'TRANSFER', label: t('common:paymentMethods.bankTransfer') },
-    { value: 'OTHER', label: 'Other' },
+    { value: 'OTHER', label: t('common:paymentMethods.OTHER') },
   ];
 
   const [amount, setAmount] = useState<string>(String(fee));

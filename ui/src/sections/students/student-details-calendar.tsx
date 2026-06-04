@@ -333,7 +333,7 @@ export function StudentDetailsCalendar({ student }: Props) {
                         : { opacity: 0.6 },
                     ]}
                   >
-                    <Typography variant="subtitle2">{day}</Typography>
+                    <Typography variant="subtitle2">{t(`details.calendar.days.${day}`)}</Typography>
                     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                       {isClassDay ? `${shift.startTime ?? '—'}–${shift.endTime ?? '—'}` : t('common:misc.off')}
                     </Typography>
@@ -374,7 +374,7 @@ export function StudentDetailsCalendar({ student }: Props) {
                   variant="caption"
                   sx={{ textAlign: 'center', color: 'text.secondary' }}
                 >
-                  {d}
+                  {t(`details.calendar.days.${d}`)}
                 </Typography>
               ))}
             </Box>

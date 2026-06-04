@@ -51,10 +51,7 @@ export function ChangePasswordView() {
             .min(1, { message: t('changePassword.validation.currentRequired') }),
           newPassword: zod
             .string()
-            .min(8, { message: t('changePassword.validation.newMin') })
-            .regex(/[a-z]/, { message: t('changePassword.validation.newLower') })
-            .regex(/[A-Z]/, { message: t('changePassword.validation.newUpper') })
-            .regex(/\d/, { message: t('changePassword.validation.newDigit') }),
+            .min(6, { message: t('changePassword.validation.newMin') }),
           confirmPassword: zod.string(),
         })
         .refine((values) => values.newPassword === values.confirmPassword, {

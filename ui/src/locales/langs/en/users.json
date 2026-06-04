@@ -38,7 +38,7 @@
       "nameMin": "Name must be at least 3 characters",
       "usernameMin": "Username must be at least 3 characters",
       "usernameChars": "Lowercase letters, numbers, _ and . only",
-      "passwordMin": "Password must be at least 8 characters",
+      "passwordMin": "Password must be at least 6 characters",
       "passwordLower": "Must contain a lowercase letter",
       "passwordUpper": "Must contain an uppercase letter",
       "passwordDigit": "Must contain a number",
@@ -89,7 +89,8 @@
         "Students": "Students",
         "Enrollments": "Enrollments",
         "Payments": "Payments",
-        "Reports": "Reports"
+        "Reports": "Reports",
+        "Attendance": "Attendance"
       },
       "names": {
         "CREATE": {
@@ -110,7 +111,8 @@
           "STUDENT": "View students",
           "ENROLLMENT": "View enrollments",
           "PAYMENT": "View payments",
-          "REPORTS": "View reports"
+          "REPORTS": "View reports",
+          "FINANCE": "View financial reports"
         },
         "UPDATE": {
           "USER": "Update user",
@@ -132,11 +134,13 @@
         },
         "ACCEPT": {
           "STUDENT": "Accept/reject student",
-          "ENROLLMENT": "Accept/reject enrollment"
+          "ENROLLMENT": "Accept/reject enrollment",
+          "USER": "Accept/reject user"
         },
         "REVIEW": { "STUDENT": "Re-review student" },
         "FIRE": { "STUDENT": "Fire student" },
         "REACTIVATE": { "STUDENT": "Reactivate student" },
+        "MARK": { "ATTENDANCE": "Mark attendance" },
         "COLLECT": {
           "REGISTRATION": "Collect registration fee",
           "SUBSCRIPTION": "Collect monthly subscription"

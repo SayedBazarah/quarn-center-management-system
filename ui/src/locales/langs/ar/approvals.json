@@ -69,6 +69,7 @@
   "rejectDialog": {
     "title": "سبب الرفض",
     "reason": "السبب (اختياري)",
+    "placeholder": "اشرح السبب باختصار...",
     "rejectStudent": "رفض {{name}}",
     "rejectStudentFallback": "رفض الطالب",
     "rejectUser": "رفض {{name}}",

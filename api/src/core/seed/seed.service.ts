@@ -131,6 +131,9 @@ export class SeedService implements OnModuleInit {
       // Teachers may only read + add notes on enrollments; they don't manage
       // enrollments and never gain ACCEPT.STUDENT.
       Teacher: ['CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT', 'DELETE.ENROLLMENT', 'ACCEPT.STUDENT'],
+      // Payments/subscriptions are Accountant/Owner only — Admin no longer sees
+      // the Subscriptions page or the student Payments tab.
+      Admin: ['READ.PAYMENT'],
     };
 
     const toIds = (codes: PermissionCode[] = []) =>

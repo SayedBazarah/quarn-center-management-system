@@ -2,6 +2,7 @@
 import type { PaymentMethod } from 'src/types/payment';
 
 import dayjs from 'dayjs';
+import { Trans } from 'react-i18next';
 import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
@@ -49,9 +50,9 @@ export function SubscriptionCollectDialog({
 
   const METHODS: { value: PaymentMethod; label: string }[] = [
     { value: 'CASH', label: t('common:paymentMethods.cash') },
-    { value: 'CARD', label: 'Card' },
+    { value: 'CARD', label: t('common:paymentMethods.CARD') },
     { value: 'TRANSFER', label: t('common:paymentMethods.bankTransfer') },
-    { value: 'OTHER', label: 'Other' },
+    { value: 'OTHER', label: t('common:paymentMethods.OTHER') },
   ];
 
   const [amount, setAmount] = useState<string>(String(fee));
@@ -95,8 +96,12 @@ export function SubscriptionCollectDialog({
       <DialogContent>
         <Box sx={{ pt: 1, gap: 3, display: 'flex', flexDirection: 'column' }}>
           <Alert severity="info" sx={{ mb: 0 }}>
-            Collecting <strong>{studentName}</strong>&apos;s subscription for{' '}
-            <strong>{monthLabel}</strong>.
+            <Trans
+              i18nKey="collectDialog.intro"
+              ns="subscriptions"
+              values={{ name: studentName, month: monthLabel }}
+              components={{ strong: <strong /> }}
+            />
           </Alert>
 
           <TextField
@@ -105,7 +110,7 @@ export function SubscriptionCollectDialog({
             label={t('common:fields.amount')}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
-            helperText={`Default is the shift fee (${fee.toLocaleString()}). Adjust for a partial or discounted payment.`}
+            helperText={t('collectDialog.amountHelper', { fee: fee.toLocaleString() })}
             slotProps={{ htmlInput: { min: 0 } }}
           />
 

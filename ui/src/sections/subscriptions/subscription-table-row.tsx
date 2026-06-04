@@ -1,5 +1,6 @@
 import type { ISubscriptionRow } from 'src/types/payment';
 
+import { Trans } from 'react-i18next';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
@@ -34,7 +35,7 @@ type Props = {
 
 export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, onUndo }: Props) {
   const confirmUndo = useBoolean();
-  const { t } = useTranslate('subscriptions');
+  const { t } = useTranslate(['subscriptions', 'common']);
   const { student, fee, paid, amount, payment } = row;
   const arrears = row.unpaidPastMonths ?? 0;
 
@@ -42,12 +43,14 @@ export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, 
     <ConfirmDialog
       open={confirmUndo.value}
       onClose={confirmUndo.onFalse}
-      title="Undo payment"
+      title={t('undo.title')}
       content={
-        <>
-          Remove the recorded subscription for <strong>{student.name}</strong>? This marks them as
-          unpaid for this month again.
-        </>
+        <Trans
+          i18nKey="undo.content"
+          ns="subscriptions"
+          values={{ name: student.name }}
+          components={{ strong: <strong /> }}
+        />
       }
       action={
         <Button
@@ -58,7 +61,7 @@ export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, 
             confirmUndo.onFalse();
           }}
         >
-          Undo
+          {t('common:actions.undo')}
         </Button>
       }
     />
@@ -108,14 +111,14 @@ export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, 
 
         <TableCell>
           <Label variant="soft" color={paid ? 'success' : 'warning'}>
-            {paid ? 'Paid' : 'Unpaid'}
+            {paid ? t('common:status.paid') : t('common:status.unpaid')}
           </Label>
         </TableCell>
 
         <TableCell sx={{ whiteSpace: 'nowrap', color: 'text.secondary' }}>
           {paid && payment ? (
             <Stack sx={{ typography: 'caption' }}>
-              <Box component="span">{payment.collectedBy?.name ?? 'Unknown'}</Box>
+              <Box component="span">{payment.collectedBy?.name ?? t('common:misc.unknown')}</Box>
               <Box component="span" sx={{ color: 'text.disabled' }}>
                 {fDate(payment.collectedAt)}
               </Box>
@@ -128,7 +131,7 @@ export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, 
         <TableCell align="right">
           {paid ? (
             canCollect && (
-              <Tooltip title="Undo payment" placement="top" arrow>
+              <Tooltip title={t('undo.tooltip')} placement="top" arrow>
                 <IconButton color="default" onClick={confirmUndo.onTrue}>
                   <Iconify icon="solar:trash-bin-trash-bold" />
                 </IconButton>
@@ -143,7 +146,7 @@ export function SubscriptionTableRow({ row, detailsHref, canCollect, onCollect, 
               onClick={onCollect}
               disabled={!canCollect}
             >
-              Collect
+              {t('common:actions.collect')}
             </Button>
           )}
         </TableCell>

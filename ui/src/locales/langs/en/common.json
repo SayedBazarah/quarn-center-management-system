@@ -3,6 +3,17 @@
     "name": "Quran System",
     "tagline": "Quran center management"
   },
+  "table": {
+    "rowsPerPage": "Rows per page",
+    "displayedRows": "{{from}}–{{to}} of {{count}}"
+  },
+  "enrollmentStatus": {
+    "PENDING": "Pending",
+    "ACTIVE": "Active",
+    "COMPLETED": "Completed",
+    "DROPPED": "Dropped",
+    "REJECTED": "Rejected"
+  },
   "actions": {
     "new": "New",
     "create": "Create",
