@@ -184,7 +184,7 @@ export function UserFormDialog({ open, onClose, onSuccess, currentUser }: Props)
             <Field.Select name="roleId" label={t('common:fields.role')}>
               {roles.map((option) => (
                 <MenuItem key={option.value} value={option.value}>
-                  {option.label}
+                  {t(`common:roles.names.${option.label}`, { defaultValue: option.label })}
                 </MenuItem>
               ))}
             </Field.Select>
