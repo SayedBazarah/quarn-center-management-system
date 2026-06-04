@@ -44,4 +44,14 @@ export class ReportsController {
   finance(@Query(new ZodQueryPipe(reportRangeQuerySchema)) query: ReportRangeQuery) {
     return this.reportsService.financeReport(query);
   }
+
+  @Get('overview')
+  @RequirePermissions('READ.REPORTS')
+  @ApiOperation({ summary: 'Role-aware overview: scoped totals + an activity feed tailored to the actor role' })
+  overview(
+    @Query(new ZodQueryPipe(reportRangeQuerySchema)) query: ReportRangeQuery,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.reportsService.overviewReport(actor, query);
+  }
 }

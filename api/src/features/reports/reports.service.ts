@@ -7,6 +7,7 @@ import { User } from '../../models/user.schema';
 import { Role } from '../../models/role.schema';
 import { Branch } from '../../models/branch.schema';
 import { Shift } from '../../models/shift.schema';
+import { Course } from '../../models/course.schema';
 import { Payment } from '../../models/payment.schema';
 import { Enrollment } from '../../models/enrollment.schema';
 import { Attendance } from '../../models/attendance.schema';
@@ -22,6 +23,31 @@ import { ReportRangeQuery } from './reports.dto';
 
 const DEFAULT_RANGE_DAYS = 30;
 
+// Admin-level actions surfaced in the Owner's activity feed.
+const OWNER_FEED_ACTIONS = [
+  'ACCEPT.STUDENT',
+  'ACCEPT.ENROLLMENT',
+  'CREATE.STUDENT',
+  'UPDATE.STUDENT',
+  'CREATE.ENROLLMENT',
+  'UPDATE.ENROLLMENT',
+  'CREATE.COURSE',
+  'UPDATE.COURSE',
+  'CREATE.USER',
+];
+
+/** One enriched activity-feed row. */
+type FeedEntry = {
+  id: string;
+  createdAt: Date;
+  action: string;
+  actorName: string;
+  actorRole: string | null;
+  resource: string | null;
+  targetName: string | null;
+  status: number | null;
+};
+
 @Injectable()
 export class ReportsService {
   constructor(
@@ -34,6 +60,7 @@ export class ReportsService {
     @InjectModel(Attendance.name) private readonly attendanceModel: Model<Attendance>,
     @InjectModel(ActivityLog.name) private readonly activityLogModel: Model<ActivityLog>,
     @InjectModel(Shift.name) private readonly shiftModel: Model<Shift>,
+    @InjectModel(Course.name) private readonly courseModel: Model<Course>,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -656,6 +683,177 @@ export class ReportsService {
       })),
     };
   }
+
+  // -------------------------------------------------------------------------
+  // OVERVIEW — role-aware: scoped totals + an activity feed tailored per role.
+  // Teacher: totals only. Supervisor: feed of the teachers he works with.
+  // Admin: feed of actions on his branch. Owner: feed of admin-level actions.
+  // (Accountant uses the finance report, not this endpoint.)
+  // -------------------------------------------------------------------------
+  async overviewReport(actor: AuthUser, query: ReportRangeQuery) {
+    const { from, to } = resolveRange(query);
+    const role = actor.roleName;
+    const scoped = !actor.isSuperAdmin && SCOPED_ROLES.has(role);
+
+    // 1) Resolve the set of students this actor can see.
+    const studentFilter: Record<string, any> = {};
+    if (scoped) {
+      if (role === 'Teacher') {
+        const taught = await this.enrollmentModel
+          .find({ teacherId: new Types.ObjectId(actor.id), status: EnrollmentStatus.ACTIVE })
+          .select('studentId')
+          .lean();
+        studentFilter._id = { $in: taught.map((e: any) => e.studentId) };
+      } else if (actor.branchIds?.length) {
+        studentFilter.branchId = { $in: actor.branchIds.map((b) => new Types.ObjectId(b)) };
+      } else {
+        studentFilter._id = { $in: [] }; // scoped role with no branch sees nothing
+      }
+    }
+
+    const scopedStudents = await this.studentModel.find(studentFilter).select('_id').lean();
+    const scopedStudentIds = scopedStudents.map((s: any) => s._id);
+    const limitToScope = scoped; // Owner is unscoped
+
+    // 2) Totals.
+    const [totalStudents, absentsInRange, activeEnrollments] = await Promise.all([
+      this.studentModel.countDocuments({
+        ...studentFilter,
+        status: { $ne: StudentStatus.REJECTED },
+      }),
+      this.attendanceModel.countDocuments({
+        date: { $gte: toDateOnly(from), $lte: toDateOnly(to) },
+        ...(limitToScope ? { studentId: { $in: scopedStudentIds } } : {}),
+      }),
+      this.enrollmentModel
+        .find({
+          status: EnrollmentStatus.ACTIVE,
+          ...(limitToScope ? { studentId: { $in: scopedStudentIds } } : {}),
+        })
+        .select('studentId startDate courseId')
+        .populate('courseId', 'duration durationUnit')
+        .lean(),
+    ]);
+
+    const lateSet = new Set<string>();
+    for (const e of activeEnrollments as any[]) {
+      if (isEnrollmentLate(e.startDate, e.courseId)) lateSet.add(String(e.studentId));
+    }
+
+    const totals = { totalStudents, absentsInRange, lateStudents: lateSet.size };
+
+    // 3) Activity feed (skipped for Teacher).
+    const feed = role === 'Teacher' ? [] : await this.buildFeed(actor, role, from, to, scopedStudentIds);
+
+    return { role, range: { from: from.toISOString(), to: to.toISOString() }, totals, feed };
+  }
+
+  /** Build the role-scoped, name-enriched activity feed (newest first, capped). */
+  private async buildFeed(
+    actor: AuthUser,
+    role: string,
+    from: Date,
+    to: Date,
+    scopedStudentIds: Types.ObjectId[],
+  ): Promise<FeedEntry[]> {
+    const match: Record<string, any> = {
+      createdAt: { $gte: from, $lte: to },
+      status: { $lt: 400 }, // successful actions only
+    };
+
+    if (actor.isSuperAdmin || role === 'Owner') {
+      match.action = { $in: OWNER_FEED_ACTIONS };
+    } else if (role === 'Supervisor') {
+      // Teachers the supervisor works with = teachers on enrollments he admins.
+      const teacherIds = await this.enrollmentModel
+        .distinct('teacherId', { adminId: new Types.ObjectId(actor.id), teacherId: { $ne: null } });
+      if (!teacherIds.length) return [];
+      match.actorId = { $in: teacherIds };
+    } else if (role === 'Admin') {
+      // Actions whose target is one of the admin's branch students/enrollments.
+      const enrInBranch = await this.enrollmentModel
+        .find({ studentId: { $in: scopedStudentIds } })
+        .select('_id')
+        .lean();
+      const targetIds = [...scopedStudentIds, ...enrInBranch.map((e: any) => e._id)];
+      if (!targetIds.length) return [];
+      match.resourceId = { $in: targetIds };
+    } else {
+      return [];
+    }
+
+    const logs = await this.activityLogModel
+      .find(match)
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+    if (!logs.length) return [];
+
+    // Enrich: actor names/roles + target names (batched per resource type).
+    const actorIds = [...new Set(logs.map((l: any) => String(l.actorId)))];
+    const actors = await this.userModel
+      .find({ _id: { $in: actorIds } })
+      .select('name roleId')
+      .populate('roleId', 'name')
+      .lean();
+    const actorMap = new Map<string, { name: string; role: string | null }>(
+      actors.map((u: any) => [String(u._id), { name: u.name, role: u.roleId?.name ?? null }]),
+    );
+
+    const idsByResource: Record<string, Types.ObjectId[]> = {};
+    for (const l of logs as any[]) {
+      if (l.resourceId && l.resource) (idsByResource[l.resource] ??= []).push(l.resourceId);
+    }
+    const nameMap = new Map<string, string>(); // `${resource}:${id}` -> name
+    const put = (resource: string, id: any, name?: string) => {
+      if (name) nameMap.set(`${resource}:${String(id)}`, name);
+    };
+
+    await Promise.all([
+      idsByResource.student &&
+        this.studentModel
+          .find({ _id: { $in: idsByResource.student } })
+          .select('name')
+          .lean()
+          .then((rows) => rows.forEach((r: any) => put('student', r._id, r.name))),
+      idsByResource.enrollment &&
+        this.enrollmentModel
+          .find({ _id: { $in: idsByResource.enrollment } })
+          .select('studentId')
+          .populate('studentId', 'name')
+          .lean()
+          .then((rows) => rows.forEach((r: any) => put('enrollment', r._id, r.studentId?.name))),
+      idsByResource.course &&
+        this.courseModel
+          .find({ _id: { $in: idsByResource.course } })
+          .select('name')
+          .lean()
+          .then((rows) => rows.forEach((r: any) => put('course', r._id, r.name))),
+      idsByResource.user &&
+        this.userModel
+          .find({ _id: { $in: idsByResource.user } })
+          .select('name')
+          .lean()
+          .then((rows) => rows.forEach((r: any) => put('user', r._id, r.name))),
+      idsByResource.branch &&
+        this.branchModel
+          .find({ _id: { $in: idsByResource.branch } })
+          .select('name')
+          .lean()
+          .then((rows) => rows.forEach((r: any) => put('branch', r._id, r.name))),
+    ]);
+
+    return (logs as any[]).map((l) => ({
+      id: String(l._id),
+      createdAt: l.createdAt,
+      action: l.action,
+      actorName: actorMap.get(String(l.actorId))?.name ?? 'Unknown',
+      actorRole: actorMap.get(String(l.actorId))?.role ?? null,
+      resource: l.resource ?? null,
+      targetName: l.resourceId ? nameMap.get(`${l.resource}:${String(l.resourceId)}`) ?? null : null,
+      status: l.status ?? null,
+    }));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -682,4 +880,20 @@ function startOfDay(ymd: string): Date {
 function endOfDay(ymd: string): Date {
   const [y, m, d] = ymd.split('-').map(Number);
   return new Date(y, m - 1, d, 23, 59, 59, 999);
+}
+
+/** Server port of the UI's `getLateBadge` rule: late iff (start + duration·unit)
+ *  is already in the past. `course` is the populated enrollment course. */
+function isEnrollmentLate(
+  startDate: any,
+  course?: { duration?: number; durationUnit?: string } | null,
+): boolean {
+  if (!startDate || !course?.duration || !course?.durationUnit) return false;
+  const end = new Date(startDate);
+  const n = course.duration;
+  if (course.durationUnit === 'DAY') end.setDate(end.getDate() + n);
+  else if (course.durationUnit === 'WEEK') end.setDate(end.getDate() + n * 7);
+  else if (course.durationUnit === 'MONTH') end.setMonth(end.getMonth() + n);
+  else return false;
+  return end.getTime() < Date.now();
 }

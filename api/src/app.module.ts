@@ -24,6 +24,7 @@ import { EnrollmentsModule } from './features/enrollments/enrollments.module';
 import { PaymentsModule } from './features/payments/payments.module';
 import { AttendanceModule } from './features/attendance/attendance.module';
 import { ReportsModule } from './features/reports/reports.module';
+import { BackupModule } from './features/backup/backup.module';
 
 const uiDistPath = process.env.UI_DIST_PATH;
 
@@ -63,6 +64,7 @@ const staticImports: DynamicModule[] = uiDistPath
     PaymentsModule,
     AttendanceModule,
     ReportsModule,
+    BackupModule,
     ...staticImports,
   ],
 })

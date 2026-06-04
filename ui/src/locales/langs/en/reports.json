@@ -7,6 +7,37 @@
     "loading": "Loading...",
     "lastNDays": "Last {{n}} days"
   },
+  "overview": {
+    "title": "Reports",
+    "feedTitle": "Recent activity",
+    "feedEmpty": "No activity in the selected range.",
+    "totals": {
+      "totalStudents": "Total students",
+      "lateStudents": "Late students",
+      "absents": "Absences (range)"
+    }
+  },
+  "actions": {
+    "CREATE_STUDENT": "added student",
+    "UPDATE_STUDENT": "updated student",
+    "DELETE_STUDENT": "deleted student",
+    "ACCEPT_STUDENT": "accepted student",
+    "REVIEW_STUDENT": "sent student for re-review",
+    "FIRE_STUDENT": "fired student",
+    "REACTIVATE_STUDENT": "reactivated student",
+    "CREATE_ENROLLMENT": "enrolled",
+    "UPDATE_ENROLLMENT": "updated enrollment of",
+    "DELETE_ENROLLMENT": "removed enrollment of",
+    "ACCEPT_ENROLLMENT": "accepted enrollment of",
+    "MARK_ATTENDANCE": "marked absent",
+    "CREATE_COURSE": "added course/level",
+    "UPDATE_COURSE": "updated course/level",
+    "CREATE_USER": "added user",
+    "UPDATE_USER": "updated user",
+    "COLLECT_REGISTRATION": "collected registration fee",
+    "COLLECT_SUBSCRIPTION": "collected subscription",
+    "GRANT_SCHOLARSHIP": "granted scholarship"
+  },
   "students": {
     "title": "Student report",
     "subtitle": "Totals, breakdown by branch and status, plus what changed in the selected range.",

@@ -100,6 +100,8 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       // The whole point of the Calendar tab — teacher marks per-day absences
       // for students they actively teach.
       'MARK.ATTENDANCE',
+      // The role-aware Reports page (teacher sees their own late/absent totals).
+      'READ.REPORTS',
     ],
   },
   {

@@ -7,6 +7,37 @@
     "loading": "جارٍ التحميل...",
     "lastNDays": "آخر {{n}} يوم"
   },
+  "overview": {
+    "title": "التقارير",
+    "feedTitle": "النشاط الأخير",
+    "feedEmpty": "لا يوجد نشاط في النطاق المحدد.",
+    "totals": {
+      "totalStudents": "إجمالي الطلاب",
+      "lateStudents": "الطلاب المتأخرون",
+      "absents": "الغيابات (النطاق)"
+    }
+  },
+  "actions": {
+    "CREATE_STUDENT": "أضاف طالباً",
+    "UPDATE_STUDENT": "عدّل بيانات طالب",
+    "DELETE_STUDENT": "حذف طالباً",
+    "ACCEPT_STUDENT": "قبِل طالباً",
+    "REVIEW_STUDENT": "أعاد طالباً للمراجعة",
+    "FIRE_STUDENT": "فصل طالباً",
+    "REACTIVATE_STUDENT": "أعاد تفعيل طالب",
+    "CREATE_ENROLLMENT": "سجّل في دورة/مرحلة",
+    "UPDATE_ENROLLMENT": "حدّث تسجيل",
+    "DELETE_ENROLLMENT": "ألغى تسجيل",
+    "ACCEPT_ENROLLMENT": "قبِل تسجيل",
+    "MARK_ATTENDANCE": "سجّل غياب",
+    "CREATE_COURSE": "أضاف دورة/مرحلة",
+    "UPDATE_COURSE": "حدّث دورة/مرحلة",
+    "CREATE_USER": "أضاف مستخدماً",
+    "UPDATE_USER": "حدّث مستخدماً",
+    "COLLECT_REGISTRATION": "حصّل رسوم تسجيل",
+    "COLLECT_SUBSCRIPTION": "حصّل اشتراكاً",
+    "GRANT_SCHOLARSHIP": "منح منحة"
+  },
   "students": {
     "title": "تقرير الطلاب",
     "subtitle": "إجماليات الطلاب، تقسيم بالفرع والحالة، وما تغير في النطاق المحدد.",

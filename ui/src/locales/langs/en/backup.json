@@ -1,0 +1,21 @@
+{
+  "title": "Backup",
+  "download": {
+    "title": "Download backup",
+    "description": "Create and download a full backup of all data to your device. Keep as many backup files as you like.",
+    "button": "Download backup",
+    "success": "Backup downloaded",
+    "failed": "Failed to create the backup"
+  },
+  "restore": {
+    "title": "Restore from backup",
+    "description": "Upload a backup file you downloaded earlier to roll the system back to that version.",
+    "warning": "Restoring replaces ALL current data with the backup's data. This cannot be undone.",
+    "button": "Upload backup file",
+    "confirmTitle": "Restore from this backup?",
+    "confirmBody": "All current data will be replaced with the contents of this backup. You may need to sign in again afterwards.",
+    "confirmAction": "Restore",
+    "success": "Backup restored successfully",
+    "failed": "Failed to restore the backup"
+  }
+}

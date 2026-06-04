@@ -4,6 +4,26 @@
 
 export type IReportRange = { from: string; to: string };
 
+// --- Overview (role-aware) ---------------------------------------------
+
+export type IReportFeedEntry = {
+  id: string;
+  createdAt: string;
+  action: string;
+  actorName: string;
+  actorRole?: string | null;
+  resource?: string | null;
+  targetName?: string | null;
+  status?: number | null;
+};
+
+export type IReportOverview = {
+  role: string;
+  range: IReportRange;
+  totals: { totalStudents: number; absentsInRange: number; lateStudents: number };
+  feed: IReportFeedEntry[];
+};
+
 // --- Students -----------------------------------------------------------
 
 export type IStudentStatusCount = { status: string; count: number };

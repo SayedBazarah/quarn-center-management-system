@@ -30,10 +30,8 @@ const CoursesPage = lazy(() => import('src/pages/dashboard/courses'));
 const CourseDetailsPage = lazy(() => import('src/pages/dashboard/course-details'));
 const AccountPage = lazy(() => import('src/pages/dashboard/account'));
 const ChangePasswordPage = lazy(() => import('src/pages/dashboard/change-password'));
-const ReportsStaffPage = lazy(() => import('src/pages/dashboard/reports-staff'));
-const ReportsFinancePage = lazy(() => import('src/pages/dashboard/reports-finance'));
-const ReportsStudentsPage = lazy(() => import('src/pages/dashboard/reports-students'));
-const ReportsBranchesPage = lazy(() => import('src/pages/dashboard/reports-branches'));
+const ReportsPage = lazy(() => import('src/pages/dashboard/reports'));
+const BackupPage = lazy(() => import('src/pages/dashboard/backup'));
 
 // ----------------------------------------------------------------------
 
@@ -58,12 +56,22 @@ function FrontDeskRedirect({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Guards the financial report — only Owner + Accountant (READ.FINANCE) may reach
- * it, even by typing the URL. Anyone else is sent to the dashboard root.
+ * Guards the (role-aware) Reports page — anyone who can read reports OR the
+ * financial report (Owner/Admin/Supervisor/Teacher/Accountant). Others are
+ * sent to the dashboard root.
  */
-function RequireFinance({ children }: { children: React.ReactNode }) {
+function RequireReports({ children }: { children: React.ReactNode }) {
   const { has } = usePermissions();
-  if (!has('READ.FINANCE')) return <Navigate to={paths.dashboard.root} replace />;
+  if (!has('READ.REPORTS') && !has('READ.FINANCE')) {
+    return <Navigate to={paths.dashboard.root} replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Guards the Backup page — Owner only (backup/restore touches the whole DB). */
+function RequireOwner({ children }: { children: React.ReactNode }) {
+  const { isSuperAdmin } = usePermissions();
+  if (!isSuperAdmin) return <Navigate to={paths.dashboard.root} replace />;
   return <>{children}</>;
 }
 
@@ -141,38 +149,21 @@ export const dashboardRoutes: RouteObject[] = [
       // Account pages — open to every authenticated user (no FrontDeskRedirect).
       { path: 'account', element: <AccountPage /> },
       { path: 'account/change-password', element: <ChangePasswordPage /> },
-      // Reports — three separate pages, all gated behind FrontDeskRedirect
-      // (Supervisor/Teacher are kept out of admin/accountant pages).
+      // Reports — a single role-aware page (each role sees its own sections).
       {
-        path: 'reports/students',
+        path: 'reports',
         element: (
-          <FrontDeskRedirect>
-            <ReportsStudentsPage />
-          </FrontDeskRedirect>
+          <RequireReports>
+            <ReportsPage />
+          </RequireReports>
         ),
       },
       {
-        path: 'reports/branches',
+        path: 'backup',
         element: (
-          <FrontDeskRedirect>
-            <ReportsBranchesPage />
-          </FrontDeskRedirect>
-        ),
-      },
-      {
-        path: 'reports/staff',
-        element: (
-          <FrontDeskRedirect>
-            <ReportsStaffPage />
-          </FrontDeskRedirect>
-        ),
-      },
-      {
-        path: 'reports/finance',
-        element: (
-          <RequireFinance>
-            <ReportsFinancePage />
-          </RequireFinance>
+          <RequireOwner>
+            <BackupPage />
+          </RequireOwner>
         ),
       },
     ],

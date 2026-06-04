@@ -2,6 +2,7 @@ import type {
   IStaffReport,
   IFinanceReport,
   IStudentsReport,
+  IReportOverview,
   IBranchesReport,
 } from 'src/types/report';
 
@@ -111,6 +112,36 @@ export function useGetBranchesReport(params: IReportRangeParams) {
       setLoading(false);
     }
   }, [from, to, branchId, shiftId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, loading, error, refetch: fetchData };
+}
+
+// ----------------------------------------------------------------------
+
+export function useGetReportOverview(params: IReportRangeParams) {
+  const [data, setData] = useState<IReportOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const { from, to } = params;
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await axios.get<IReportOverview>(`${endpoints.reports}/overview`, {
+        params: buildParams({ from, to }),
+      });
+      setData(res.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load report');
+    } finally {
+      setLoading(false);
+    }
+  }, [from, to]);
 
   useEffect(() => {
     fetchData();

@@ -1,16 +1,16 @@
 import { useTranslate } from 'src/locales';
 
-import { StaffReportView } from 'src/sections/reports/view';
+import { ReportsView } from 'src/sections/reports/view';
 
 // ----------------------------------------------------------------------
 
 export default function Page() {
   const { t } = useTranslate(['reports', 'common']);
-  const title = `${t('staff.title')} | ${t('common:breadcrumbs.dashboard')} - ${t('common:app.name')}`;
+  const title = `${t('groupTitle')} | ${t('common:breadcrumbs.dashboard')} - ${t('common:app.name')}`;
   return (
     <>
       <title>{title}</title>
-      <StaffReportView />
+      <ReportsView />
     </>
   );
 }

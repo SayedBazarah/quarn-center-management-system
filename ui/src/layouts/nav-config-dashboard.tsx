@@ -86,7 +86,7 @@ export const navData: NavSectionProps['data'] = [
  * the dashboard layout so the sidebar reflects what the user can actually do.
  */
 export function useNavData(): NavSectionProps['data'] {
-  const { has, hasAny, frontDeskOnly } = usePermissions();
+  const { has, hasAny, frontDeskOnly, isSuperAdmin } = usePermissions();
   const { t } = useTranslate(['nav', 'reports']);
   const canApprove = hasAny('ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT');
   const canReadStudent = has('READ.STUDENT');
@@ -102,22 +102,19 @@ export function useNavData(): NavSectionProps['data'] {
     const students = { title: t('items.students'), path: paths.dashboard.students, icon: ICONS.user };
     const courses = { title: t('items.courses'), path: paths.dashboard.courses, icon: ICONS.course };
 
-    // Supervisors & Teachers see only the Students and Courses pages.
-    if (frontDeskOnly) {
-      return [{ subheader: t('subheaders.management'), items: [students, courses] }];
-    }
-
-    const overviewSection = {
-      subheader: t('subheaders.overview'),
+    const reportsItem = {
+      subheader: t('reports:groupTitle'),
       items: [
-        {
-          title: t('items.analytics'),
-          path: paths.dashboard.analytics,
-          icon: ICONS.analytics,
-          info: <Label>v{CONFIG.appVersion}</Label>,
-        },
+        { title: t('reports:groupTitle'), path: paths.dashboard.reports, icon: ICONS.analytics },
       ],
     };
+
+    // Supervisors & Teachers see only Students, Courses and (their) Reports.
+    if (frontDeskOnly) {
+      const sections = [{ subheader: t('subheaders.management'), items: [students, courses] }];
+      if (canReadReports || canReadFinance) sections.unshift(reportsItem);
+      return sections;
+    }
 
     const managementSection = {
       subheader: t('subheaders.management'),
@@ -136,47 +133,18 @@ export function useNavData(): NavSectionProps['data'] {
         ...(canReadPayment
           ? [{ title: t('items.subscriptions'), path: paths.dashboard.subscriptions, icon: ICONS.invoice }]
           : []),
+        // Owner-only: full database backup / restore.
+        ...(isSuperAdmin
+          ? [{ title: t('items.backup'), path: paths.dashboard.backup, icon: ICONS.folder }]
+          : []),
       ],
     };
 
-    // Finance is gated separately (Owner + Accountant); the rest share READ.REPORTS.
-    const reportItems = [
-      ...(canReadReports
-        ? [
-            {
-              title: t('reports:students.title'),
-              path: paths.dashboard.reports.students,
-              icon: ICONS.analytics,
-            },
-            {
-              title: t('reports:branches.title'),
-              path: paths.dashboard.reports.branches,
-              icon: ICONS.banking,
-            },
-            {
-              title: t('reports:staff.title'),
-              path: paths.dashboard.reports.staff,
-              icon: ICONS.user,
-            },
-          ]
-        : []),
-      ...(canReadFinance
-        ? [
-            {
-              title: t('reports:finance.title'),
-              path: paths.dashboard.reports.finance,
-              icon: ICONS.banking,
-            },
-          ]
-        : []),
-    ];
+    // A single role-aware Reports page, shown above Management for those who can
+    // read reports (Owner/Admin) or the financial report (Accountant).
+    const reportsSection = canReadReports || canReadFinance ? [reportsItem] : [];
 
-    // Reports sit above Management (below the Overview/analytics landing).
-    const reportsSection = reportItems.length
-      ? [{ subheader: t('reports:groupTitle'), items: reportItems }]
-      : [];
-
-    return [overviewSection, ...reportsSection, managementSection];
+    return [...reportsSection, managementSection];
   }, [
     t,
     frontDeskOnly,
@@ -188,5 +156,6 @@ export function useNavData(): NavSectionProps['data'] {
     canReadPayment,
     canReadReports,
     canReadFinance,
+    isSuperAdmin,
   ]);
 }
