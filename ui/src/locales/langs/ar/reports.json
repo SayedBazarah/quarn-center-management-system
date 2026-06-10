@@ -113,7 +113,7 @@
     "perDayTitle": "الإجراءات يومياً",
     "columns": {
       "name": "الاسم",
-      "role": "الدور",
+      "role": "الوظيفة",
       "status": "الحالة",
       "lastLogin": "آخر دخول",
       "lastActive": "آخر نشاط",
