@@ -25,7 +25,7 @@ export function useGetStudents() {
     setLoading(true);
     setError(null);
     try {
-      const res = await axios.get<Paginated<any>>(endpoints.students, { params: { limit: 100 } });
+      const res = await axios.get<Paginated<any>>(endpoints.students, { params: { limit: 100000 } });
       setStudents(res.data.data.map(withId));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load students');

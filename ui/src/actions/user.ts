@@ -23,7 +23,7 @@ export function useGetUsers() {
     setLoading(true);
     setError(null);
     try {
-      const res = await axios.get<Paginated<any>>(endpoints.users, { params: { limit: 100 } });
+      const res = await axios.get<Paginated<any>>(endpoints.users, { params: { limit: 100000 } });
       setUsers(res.data.data.map(withId));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load users');

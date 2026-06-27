@@ -24,7 +24,7 @@ export function useGetCourses() {
     setLoading(true);
     setError(null);
     try {
-      const res = await axios.get<Paginated<any>>(endpoints.courses, { params: { limit: 100 } });
+      const res = await axios.get<Paginated<any>>(endpoints.courses, { params: { limit: 100000 } });
       setCourses(res.data.data.map(withId));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load courses');
