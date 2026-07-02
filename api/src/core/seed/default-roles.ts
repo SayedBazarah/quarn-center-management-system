@@ -82,20 +82,25 @@ export const DEFAULT_ROLES: DefaultRole[] = [
   {
     name: 'Teacher',
     description:
-      'Read access to assigned students and courses; may register and edit students (with approval) and add notes to enrollments.',
+      'Read access to assigned students and courses; may register and edit students and enroll them in courses (with approval) and add notes to enrollments.',
     permissions: [
       'READ.BRANCH',
       'READ.SHIFT',
       'READ.COURSE',
+      // Needed so the enroll dialog can populate the admin/teacher assignment
+      // dropdowns (staff come from /api/users).
+      'READ.USER',
       'READ.STUDENT',
       // Branch-scoped + approval-gated in StudentsService: a Teacher's new
       // students stay PENDING and their edits stage as student.pendingChange
       // until an Admin/Owner approves.
       'CREATE.STUDENT',
       'UPDATE.STUDENT',
-      // READ.ENROLLMENT also gates adding notes (the only enrollment write a
-      // teacher has).
+      // READ.ENROLLMENT gates adding notes; CREATE.ENROLLMENT lets a teacher
+      // register a student in a course/level — the enrollment is created PENDING
+      // and awaits an Admin/Owner approval (same flow as a Supervisor).
       'READ.ENROLLMENT',
+      'CREATE.ENROLLMENT',
       // The whole point of the Calendar tab — teacher marks per-day absences
       // for students they actively teach.
       'MARK.ATTENDANCE',

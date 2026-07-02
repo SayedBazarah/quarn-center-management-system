@@ -113,8 +113,18 @@ export class SeedService implements OnModuleInit {
       Supervisor: ['CREATE.STUDENT', 'REVIEW.STUDENT', 'CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT'],
       // Teacher can now register + edit students (both go through the
       // pendingChange/PENDING approval flow in StudentsService) AND mark
-      // attendance for students they actively teach.
-      Teacher: ['CREATE.STUDENT', 'UPDATE.STUDENT', 'MARK.ATTENDANCE', 'READ.REPORTS'],
+      // attendance for students they actively teach. They may also enroll a
+      // student in a course/level (CREATE.ENROLLMENT — created PENDING, awaits
+      // an approver, same as a Supervisor) which needs READ.USER to populate the
+      // enroll dialog's admin/teacher dropdowns.
+      Teacher: [
+        'CREATE.STUDENT',
+        'UPDATE.STUDENT',
+        'MARK.ATTENDANCE',
+        'READ.REPORTS',
+        'CREATE.ENROLLMENT',
+        'READ.USER',
+      ],
       // The financial report is restricted to Accountant (+ Owner via
       // super-admin) — added after the role was first seeded.
       Accountant: ['READ.FINANCE'],
@@ -128,9 +138,10 @@ export class SeedService implements OnModuleInit {
     const revokes: Record<string, PermissionCode[]> = {
       // Only Admin/Owner approve now.
       Supervisor: ['ACCEPT.STUDENT', 'ACCEPT.ENROLLMENT'],
-      // Teachers may only read + add notes on enrollments; they don't manage
-      // enrollments and never gain ACCEPT.STUDENT.
-      Teacher: ['CREATE.ENROLLMENT', 'UPDATE.ENROLLMENT', 'DELETE.ENROLLMENT', 'ACCEPT.STUDENT'],
+      // Teachers may enroll students (CREATE.ENROLLMENT, approval-gated) and add
+      // notes, but they don't reassign or remove enrollments and never gain
+      // ACCEPT.STUDENT.
+      Teacher: ['UPDATE.ENROLLMENT', 'DELETE.ENROLLMENT', 'ACCEPT.STUDENT'],
       // Payments/subscriptions are Accountant/Owner only — Admin no longer sees
       // the Subscriptions page or the student Payments tab.
       Admin: ['READ.PAYMENT'],
